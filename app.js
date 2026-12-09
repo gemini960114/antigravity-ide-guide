@@ -673,12 +673,12 @@
         '<summary class="advanced-drawer-summary">展開五種多代理模式詳細規格對比（協作方式、驗證機制、時間尺度、適用方案）</summary>' +
         '<div class="advanced-drawer-body">' +
           '<div class="table-wrap" style="margin:0;">' +
-            '<table class="doc-table">' +
+            '<table class="doc-table matrix-table">' +
               '<thead><tr><th>模式</th><th>最適合情境</th><th>協作方式（Coordination）</th><th>驗證機制（Verification）</th><th>時間尺度（Horizon）</th><th>適用方案（Plan tier）</th><th>支援介面／IDE 備註</th></tr></thead>' +
               '<tbody>' + matrixRowsHtml + '</tbody>' +
             '</table>' +
           '</div>' +
-          '<p class="table-scroll-hint" style="margin:6px 0 0;">提示：手機版表格可左右滑動檢視完整欄位</p>' +
+          '<p class="table-scroll-hint matrix-scroll-hint">提示：若表格未顯示全寬，可左右滑動檢視全部 7 個欄位</p>' +
         '</div>' +
       '</details>'
     );
@@ -1022,16 +1022,19 @@
     }
 
     if (pathPart === "sec-combo-lab" || pathPart === "sec-plus-vs-at" || pathPart === "sec-each-symbol") {
-      return { chapterId: "symbols", targetId: pathPart, openAdvanced: false };
+      return { chapterId: "symbols", targetId: pathPart, openAdvanced: openAdv };
     }
     if (pathPart === "sec-decision-map" || pathPart === "sec-platform" || pathPart === "sec-refs") {
-      return { chapterId: "overview", targetId: pathPart, openAdvanced: false };
+      return { chapterId: "overview", targetId: pathPart, openAdvanced: openAdv };
     }
     if (pathPart === "sec-samples-pack" || pathPart === "sec-warmup" || pathPart === "sec-vitepress-templates" || pathPart === "sec-dayzero") {
-      return { chapterId: "quickstart", targetId: pathPart, openAdvanced: false };
+      return { chapterId: "quickstart", targetId: pathPart, openAdvanced: openAdv };
     }
-    if (pathPart === "sec-multi-agent" || pathPart === "sec-advanced-list") {
-      return { chapterId: "advanced-no-ui", targetId: pathPart, openAdvanced: false };
+    if (pathPart === "sec-multi-agent" || pathPart === "sec-advanced-list" || stripped === "multi-agent-matrix") {
+      return { chapterId: "advanced-no-ui", targetId: stripped === "multi-agent-matrix" ? "item-multi-agent-matrix" : pathPart, openAdvanced: openAdv };
+    }
+    if ((DATA.multiAgentCards || []).some(function (c) { return c.id === pathPart; })) {
+      return { chapterId: "advanced-no-ui", targetId: pathPart, openAdvanced: openAdv };
     }
 
     return { chapterId: "overview", targetId: null, openAdvanced: false };
@@ -1079,7 +1082,12 @@
       var target = document.getElementById("item-" + scrollTargetId) || document.getElementById(scrollTargetId);
       if (target) {
         if (openAdvancedTarget) {
-          var drawer = target.querySelector(".advanced-drawer");
+          var drawer = target.classList && target.classList.contains("advanced-drawer")
+            ? target
+            : target.querySelector(".advanced-drawer");
+          if (!drawer && (scrollTargetId === "sec-multi-agent" || scrollTargetId.indexOf("ma-") === 0)) {
+            drawer = document.getElementById("item-multi-agent-matrix");
+          }
           if (drawer) drawer.open = true;
         }
         highlightElement(target);
@@ -1136,16 +1144,69 @@
     }
   }
 
+  function getExtraSearchItems() {
+    var extras = [];
+    var matrixText = (DATA.multiAgentMatrix || []).map(function (r) {
+      return [r.mode, r.bestFor, r.coordination, r.verification, r.horizon, r.planTier, r.surfaces].join(" ");
+    }).join(" ");
+    var ytRefs = (DATA.references || []).map(function (ref) {
+      return ref.title + " " + ref.url;
+    }).join(" ");
+
+    extras.push({
+      id: "sec-multi-agent",
+      chapterId: "advanced-no-ui",
+      category: "多代理選擇指南",
+      name: "多代理 5 選 1 指南（Subagents / boost / swarm / teamwork / run-workflow）",
+      alias: "多代理這幾個，怎麼選？ 雙開協作 實戰教學",
+      summary: "依任務範圍、時間尺度與平行結構，一秒選出 Subagents、/boost、/swarm、/teamwork 或 /run-workflow（附 YouTube 雙開教學）。",
+      when: "一件小事丟到背景做 問題很難但範圍不大 工作量大但切得開 幾小時到幾天的大工程 同一件事對很多檔案各做一次 " + ytRefs,
+      note: "",
+      prompt: "",
+      advanced: {
+        prompt: "Coordination Verification Horizon Plan tier 協作方式 驗證機制 時間尺度 適用方案",
+        pitfalls: matrixText,
+        compare: ""
+      }
+    });
+
+    (DATA.multiAgentCards || []).forEach(function (card, idx) {
+      var mRow = (DATA.multiAgentMatrix || [])[idx] || null;
+      var scalesText = (card.scales || []).map(function (s) {
+        return s.label + " " + s.text;
+      }).join(" ");
+      extras.push({
+        id: card.id,
+        chapterId: "advanced-no-ui",
+        category: "多代理 5 選 1",
+        name: card.name,
+        alias: card.trigger,
+        summary: card.trigger + " → " + card.bestFor,
+        when: scalesText + " " + card.badge,
+        note: "",
+        prompt: "",
+        advanced: mRow ? {
+          prompt: mRow.coordination + " " + mRow.verification,
+          pitfalls: "Horizon " + mRow.horizon + " Plan tier " + mRow.planTier + " " + mRow.surfaces,
+          compare: mRow.bestFor
+        } : null
+      });
+    });
+
+    return extras;
+  }
+
   function updateSearchResults(query) {
     var q = query.trim().toLowerCase();
     var all = getAllPromptItems();
+    var searchable = q ? all.concat(getExtraSearchItems()) : all;
     var matched = [];
     if (!q) {
       matched = all.slice(0, 12).map(function (item) {
         return { item: item, matchedAdvanced: false };
       });
     } else {
-      all.forEach(function (item) {
+      searchable.forEach(function (item) {
         var basicText = [
           item.name,
           item.title || "",

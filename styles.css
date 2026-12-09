@@ -595,15 +595,15 @@ html.dark .btn-primary {
 
 .quickstart-step.is-highlighted,
 .symbol-lab.is-highlighted,
-.feature-entry.is-highlighted {
+.feature-entry.is-highlighted,
+.ma-card.is-highlighted {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .section-heading.is-highlighted {
   color: var(--accent);
-  border-bottom: 2px solid var(--accent);
-  padding-bottom: 4px;
+  box-shadow: inset 0 -2px 0 var(--accent);
 }
 
 .dayzero-list {
@@ -1573,7 +1573,7 @@ html.dark .filter-chip[aria-pressed="true"] {
 /* 5-Way Multi-Agent Selector */
 .multi-agent-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: 1fr;
   gap: 14px;
   margin: 16px 0 18px;
 }
@@ -1587,7 +1587,48 @@ html.dark .filter-chip[aria-pressed="true"] {
   flex-direction: column;
   justify-content: space-between;
   gap: 10px;
+  scroll-margin-top: calc(var(--topbar-height) + 20px);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+@media (min-width: 560px) {
+  .multi-agent-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ma-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .ma-card:last-child:nth-child(odd) .ma-scales {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 18px;
+  }
+}
+
+.matrix-table {
+  font-size: 13.5px;
+}
+
+.matrix-table th {
+  white-space: normal;
+  min-width: 92px;
+  padding: 9px 11px;
+}
+
+.matrix-table td {
+  padding: 9px 11px;
+  min-width: 112px;
+}
+
+.matrix-table th:first-child,
+.matrix-table td:first-child {
+  white-space: nowrap;
+  min-width: 110px;
+}
+
+.matrix-scroll-hint {
+  display: block;
+  margin: 6px 0 0;
 }
 
 .ma-card:hover {
@@ -1696,10 +1737,4 @@ html.dark .ma-card:hover {
   font-family: var(--font-sans);
   font-size: 12.5px;
   padding: 6px 10px;
-}
-
-@media (max-width: 480px) {
-  .multi-agent-grid {
-    grid-template-columns: 1fr;
-  }
 }
