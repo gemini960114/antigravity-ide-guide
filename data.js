@@ -4,58 +4,34 @@ window.AGY_GUIDE_DATA = {
   },
   chapters: [
     {
-      group: "入門與心法",
-      id: "overview",
-      title: "總覽與情境選指令地圖",
-      lead: "專為 Antigravity IDE（及 VS Code、Visual Studio、Eclipse、JetBrains、Android Studio、Zed、Xcode 擴充套件）設計的雙軌實戰手冊：入門先看白話說明與生活化範例，進階再展開工程實戰、踩坑提醒與決策比較。"
+      group: "上手主線",
+      id: "start",
+      title: "起步與安裝設定",
+      lead: "專為 Antigravity IDE（及官方支援編輯器擴充套件）設計的精簡實戰手冊：先在這裡完成安裝、安全權限、版面調整與名詞排錯認識。"
     },
     {
-      group: "入門與心法",
-      id: "setup",
-      title: "安裝與初始設定（IDE 上手必看）",
-      lead: "第一次打開 Antigravity IDE 必看：選對 Standalone 安裝檔與個人帳號登入、看懂四區塊介面與 Secondary Side Bar 右側配置、設定 Request Review / Auto / Turbo 權限與環境健檢雙 Prompt。"
+      group: "上手主線",
+      id: "first-project",
+      title: "10 分鐘第一個作品與實戰心法",
+      lead: "不用 Vite 或 npm！先用單一 HTML 檔做出雙擊就能玩的「記憶翻牌」，再拿現成 CSV 報價單演練四步提問心法與例外標示規則。"
     },
     {
-      group: "入門與心法",
-      id: "quickstart",
-      title: "5 分鐘快速上手",
-      lead: "不用一次背完所有功能！先確認開啟資料夾與練習檔、做完 3 分鐘熱身，並收好「VitePress 風格網頁導覽」萬用 Prompt 範本。"
+      group: "核心實戰",
+      id: "daily-core",
+      title: "日常核心：三大符號、編輯器與 5 大常用指令",
+      lead: "聚焦 80% 日常情境：學會 + / @ / / 三大常用符號、IDE 編輯器 3 大行內操作，以及最實用的 5 個核心斜線指令。"
     },
     {
-      group: "入門與心法",
-      id: "symbols",
-      title: "三大符號實戰：+ @ /",
-      lead: "擺脫「乾打字」的聊天模式——學會用 + 加掛檔案、@ 點名舊對話與程式碼、/ 切換工作模式，一次串聯多方來源。"
+      group: "進階協作",
+      id: "multi-agent",
+      title: "多代理進階（/boost、/swarm 與實戰 Demo）",
+      lead: "一次看懂子代理、/boost、/swarm、/teamwork 與 /run-workflow 怎麼選，搭配 Sky Glider 多模組 Demo 與三階段接力流程。"
     },
     {
-      group: "IDE 核心能力",
-      id: "slash-commands",
-      title: "IDE 支援的斜線指令（11 + 1 項）",
-      lead: "官方正式支援 Antigravity IDE 與編輯器擴充套件的斜線指令（11 項通用核心指令，外加 1 項指定 IDE 擴充適用的 /usage）。預設顯示白話用法與入門 Prompt，點開進階抽屜即可查看工程實戰與避雷指南。"
-    },
-    {
-      group: "IDE 核心能力",
-      id: "builtin-skills",
-      title: "IDE 實測可用內建 Skills（8 項）",
-      lead: "官方文件未公開固定內建 Skills 清單，以下 8 項整理自 2026-12-09 獨立版 Antigravity IDE 實測觀察（可能隨版本調整；其中 /antigravity-guide 斜線指令官方列於 App／CLI，在 IDE 則可透過自然語言觸發）。"
-    },
-    {
-      group: "進階與編輯器",
-      id: "advanced-no-ui",
-      title: "多代理選擇指南與進階指令（/swarm、/run-workflow）",
-      lead: "一次看懂子代理、/boost、/swarm、/teamwork 與 /run-workflow 怎麼選；並補充官方文件標示（App / CLI）與獨立版 Antigravity IDE 實測差異。"
-    },
-    {
-      group: "進階與編輯器",
-      id: "editor-features",
-      title: "IDE 編輯器獨有操作（3 項）",
-      lead: "只有在 IDE 編輯器裡寫程式時才有的行內體驗：Antigravity Tab、Ctrl+I / Cmd+I 與 Code Lenses 錯誤修復。"
-    },
-    {
-      group: "附錄",
-      id: "cheatsheet",
-      title: "Prompt 速查表",
-      lead: "彙整全手冊所有可直接複製貼上的入門與進階自然語言 Prompt，支援分類篩選與關鍵字即時過濾。"
+      group: "參考與附錄",
+      id: "reference",
+      title: "完整參考字典、Prompt 速查表與延伸工作坊",
+      lead: "收錄其餘 6 + 1 項斜線指令、IDE 實測可用 8 項內建 Skills、三種介面比較、全站 Prompt 速查表，以及實作工作坊延伸導覽。"
     }
   ],
 
@@ -63,25 +39,25 @@ window.AGY_GUIDE_DATA = {
     {
       tier: "beginner",
       goal: "從零剛開始：還沒裝好 Antigravity IDE，或想搞懂版面與權限設定",
-      recommendation: "安裝與初始設定（IDE 上手必看）",
+      recommendation: "起步與安裝設定",
       why: "避開誤載 App / CLI、學會 Secondary Side Bar 右側配置、Request Review 安全權限與 IDE vs App 差異",
-      chapterId: "setup",
+      chapterId: "start",
       itemId: "sec-setup-install"
     },
     {
-      tier: "advanced",
-      goal: "怕 AI 一上來就亂改檔案，想先看方案",
-      recommendation: "/plan",
-      why: "先唯讀檢查程式庫並列出修改清單，等你點頭才動手",
-      chapterId: "slash-commands",
-      itemId: "plan"
+      tier: "beginner",
+      goal: "想在 10 分鐘內做出第一個可玩的小遊戲成品（免裝 Vite / npm）",
+      recommendation: "單一 HTML 記憶翻牌",
+      why: "只靠單一 memory-game.html 雙擊即開玩，先建立對結果的掌握感",
+      chapterId: "first-project",
+      itemId: "sec-memory-game"
     },
     {
       tier: "beginner",
       goal: "想法還很模糊，想讓 AI 一次一題問清楚規格",
       recommendation: "/plan /grill-me",
       why: "AI 先逐題訪談對齊細節（附建議選項），再產出完整計畫",
-      chapterId: "slash-commands",
+      chapterId: "daily-core",
       itemId: "grill-me"
     },
     {
@@ -89,15 +65,31 @@ window.AGY_GUIDE_DATA = {
       goal: "要同時核對多份檔案，或接續昨天討論繼續做",
       recommendation: "+ / @ / / 三大符號",
       why: "+ 鎖定最新檔案、@ 引用舊對話或程式碼、/ 指定工作模式",
-      chapterId: "symbols",
+      chapterId: "daily-core",
       itemId: "sym-plus"
+    },
+    {
+      tier: "beginner",
+      goal: "不知從哪下手核對 CSV 與客戶草稿，想先學會不亂猜的提問順序",
+      recommendation: "四步提問心法（CSV 報價）",
+      why: "先看懂欄位→約定「待確認」例外標示→試跑 1 筆→批量核對與 /learn 存規則",
+      chapterId: "first-project",
+      itemId: "sec-four-steps"
+    },
+    {
+      tier: "advanced",
+      goal: "怕 AI 一上來就亂改檔案，想先看方案",
+      recommendation: "/plan",
+      why: "先唯讀檢查程式庫並列出修改清單，等你點頭才動手",
+      chapterId: "daily-core",
+      itemId: "plan"
     },
     {
       tier: "advanced",
       goal: "目標與驗收標準很明確，想讓 AI 一口氣做到完",
       recommendation: "/goal",
       why: "不中途反覆停下來問你，直到自行驗證全部條件通過為止",
-      chapterId: "slash-commands",
+      chapterId: "daily-core",
       itemId: "goal"
     },
     {
@@ -105,31 +97,39 @@ window.AGY_GUIDE_DATA = {
       goal: "改完前端頁面，想讓 AI 實地開瀏覽器截圖驗收",
       recommendation: "/browser",
       why: "派瀏覽器子代理真正點按鈕、測排版、抓 console error（需本機 Chrome v144+ 與 npx）",
-      chapterId: "slash-commands",
+      chapterId: "daily-core",
       itemId: "browser"
-    },
-    {
-      tier: "advanced",
-      goal: "主線任務跑一半，想順手問一個參數或檔案位置",
-      recommendation: "/btw",
-      why: "開旁支分支快速回答，不會打斷主線也不寫入主對話紀錄",
-      chapterId: "slash-commands",
-      itemId: "btw"
     },
     {
       tier: "advanced",
       goal: "重複提醒過的專案規範，想讓 AI 以後永久記住",
       recommendation: "/learn",
       why: "把剛才教過的慣例整理成提案，核准後存為 Rule 或 Skill",
-      chapterId: "slash-commands",
+      chapterId: "daily-core",
       itemId: "learn"
     },
     {
-      tier: "beginner",
+      tier: "advanced",
+      goal: "只想快速重構眼前框選起來的這一個函式",
+      recommendation: "Inline Command (Ctrl+I / ⌘+I)",
+      why: "原地就地改寫選取區或游標位置，不必跑到側邊聊天室繞一圈",
+      chapterId: "daily-core",
+      itemId: "ide-inline"
+    },
+    {
+      tier: "advanced",
+      goal: "主線任務跑一半，想順手問一個參數或檔案位置",
+      recommendation: "/btw",
+      why: "開旁支分支快速回答，不會打斷主線也不寫入主對話紀錄",
+      chapterId: "reference",
+      itemId: "btw"
+    },
+    {
+      tier: "advanced",
       goal: "想把 CSV、筆記或報告直接做成正式 Excel / Word / 簡報",
       recommendation: "document_deliverables",
       why: "自動產出 Office 或 PDF 檔案，試算表會用公式並檢查排版截斷",
-      chapterId: "builtin-skills",
+      chapterId: "reference",
       itemId: "skill-docs"
     },
     {
@@ -137,68 +137,60 @@ window.AGY_GUIDE_DATA = {
       goal: "等長時任務跑完，想設定倒數或固定時間自動檢查回報",
       recommendation: "/schedule",
       why: "支援 \"in 10 minutes\" 倒數或 cron 排程，時間到自動喚醒這段對話",
-      chapterId: "slash-commands",
+      chapterId: "reference",
       itemId: "schedule"
     },
     {
       tier: "advanced",
-      goal: "只想快速重構眼前框選起來的這一個函式",
-      recommendation: "Inline Command (Ctrl+I / ⌘+I)",
-      why: "原地就地改寫選取區或游標位置，不必跑到側邊聊天室繞一圈",
-      chapterId: "editor-features",
-      itemId: "ide-inline"
+      goal: "不知道該派子代理、/boost、/swarm、/teamwork 還是 /run-workflow",
+      recommendation: "多代理 5 選 1 指南",
+      why: "依任務範圍、時間尺度與是否固定腳本流程，一張圖卡直接選出最省額度的協作模式",
+      chapterId: "multi-agent",
+      itemId: "sec-multi-agent"
     },
     {
       tier: "advanced",
       goal: "想把任何筆記或手冊一鍵變成「VitePress 三欄式文件導覽網站」",
       recommendation: "萬用網頁導覽 Prompt 範本",
       why: "直接套用純靜態離線 VitePress 結構範本，雙擊就能打開預覽",
-      chapterId: "quickstart",
+      chapterId: "reference",
       itemId: "vp-standard"
-    },
-    {
-      tier: "beginner",
-      goal: "不知道該派子代理、/boost、/swarm、/teamwork 還是 /run-workflow",
-      recommendation: "多代理 5 選 1 指南",
-      why: "依任務範圍、時間尺度與是否固定腳本流程，一張圖卡直接選出最省額度的協作模式",
-      chapterId: "advanced-no-ui",
-      itemId: "sec-multi-agent"
     }
   ],
 
   dualTrackRoadmap: {
-    heading: "前後接力雙軌實戰路線（入門辦公 → 進階多代理）",
-    description: "本手冊將練習範例拆為前後兩段：先用現成的 CSV／Markdown 文件熟悉「+、@、/」基本功，再進階挑戰 4 角色 /swarm 平行開發多模組 Canvas 小遊戲。",
+    heading: "前後接力雙軌實戰路線（新手成品 → 多代理開發）",
+    description: "本手冊將練習範例分為兩段接力：先在空白資料夾做出單一 HTML 記憶翻牌並用 CSV 報價練好四步心法，再挑戰 4 角色 /swarm 平行開發小遊戲。",
     tracks: [
       {
         id: "track-a",
-        badge: "前半段 · 入門實戰",
+        badge: "前半段 · 新手必練",
         badgeClass: "badge-support",
-        title: "CSV 報價單／週會實戰包",
-        subtitle: "入門起點 · 非程式與新手必練",
-        description: "使用 6 份現成 CSV 與 Markdown 練習檔（價目表、客戶需求草稿、月度開銷、週會紀錄），演練 + 夾檔、@ 引用規範與 /plan 唯讀確認。",
+        title: "HTML 記憶翻牌＋CSV 報價單四步心法",
+        subtitle: "第 2 頁：10 分鐘第一個作品與實戰心法",
+        description: "零依賴完成單一 HTML 小遊戲，再用現成 6 份 CSV／Markdown 練習檔演練四步提問與「待確認」例外標示規則。",
         highlights: [
-          "samples/meeting_notes.md（抓漏負責人／截止日）",
-          "2026_Q4_price_list.csv + client_request_draft.md（跨檔核對）",
+          "memory-game.html（單一檔案雙擊即玩）",
+          "2026_Q4_price_list.csv + client_request_draft.md（四步核對與「待確認」）",
           "monthly_expenses.csv（一鍵產出含 SUMIF 公式 Excel）"
         ],
-        jumpChapter: "quickstart",
-        jumpItem: "sec-samples-pack",
-        jumpLabel: "前往練習檔案包"
+        jumpChapter: "first-project",
+        jumpItem: "sec-memory-game",
+        jumpLabel: "前往 10 分鐘第一個作品"
       },
       {
         id: "track-b",
         badge: "後半段 · 進階壓軸",
         badgeClass: "badge-skill",
         title: "/swarm 天際滑翔多模組 Demo",
-        subtitle: "進階壓軸 · 多代理選擇指南與實戰",
-        description: "實際體驗 @coordinator 拆解任務，派 @world、@physics、@gameplay、@verifier 四個代理平行開發零依賴 HTML5 Canvas 天際滑翔小遊戲並跑 node --test 驗收。",
+        subtitle: "第 4 頁：多代理進階",
+        description: "實際體驗 @coordinator 拆解任務，派 @world、@physics、@gameplay、@verifier 四個代理平行開發零依賴 HTML5 Canvas 小遊戲並跑 node --test 驗收。",
         highlights: [
           "4 個獨立 ES 模組明確切分檔案所有權，不互相踩檔",
           "內建 node --test 單元測試與 3 種天空主題（晨曦／正午／黃昏）",
           "支援直接線上試玩，也能用擴充版 Prompt 接手加新功能"
         ],
-        jumpChapter: "advanced-no-ui",
+        jumpChapter: "multi-agent",
         jumpItem: "sec-swarm-demo",
         jumpLabel: "前往 /swarm 實戰 Demo"
       }
@@ -220,7 +212,7 @@ window.AGY_GUIDE_DATA = {
     },
     {
       title: "4. 兩條學習分流建議",
-      detail: "非程式／辦公使用者可專注「安裝與初始設定」「5 分鐘快速上手」「三大符號實戰」搭配 document_deliverables、/browser 與 /learn；開發者則可切換「進階全開」，延伸練習「IDE 支援的斜線指令」「多代理選擇指南與進階指令」與「IDE 編輯器獨有操作」。"
+      detail: "非程式／辦公使用者可專注「起步與安裝設定」「10 分鐘第一個作品與實戰心法」「日常核心（+ @ /、5 大常用指令）」搭配完整參考字典裡的 document_deliverables；開發者則可切換「進階全開」，延伸練習編輯器操作、「多代理進階」與全部 11 + 1 斜線指令。"
     }
   ],
 
@@ -276,7 +268,7 @@ window.AGY_GUIDE_DATA = {
       },
       prompt: "把這段函式加上清楚的繁體中文註解與參數型別標註，但不要改變原本的回傳結果。",
       expected: "編輯器會在原位顯示紅綠 Diff 對比，確認無誤按 Accept（或 Alt+Enter）即可。",
-      whyBetter: "小範圍修改用行內指令最快、最乾淨，不會讓右側主對話充滿瑣碎的「改這一行、改那一行」。",
+      whyBetter: "小範圍修改用行內指令最快、最乾淨，不會讓右側主對話充滿瑣碎的「改這一行、改那一行」（更多行內編輯技巧見「日常核心」的 IDE 編輯器操作）。",
       advanced: {
         prompt: "把這個函式改寫成明確處理非法運算子 t 的安全版本（未知運算子丟出 ValueError），補齊 Python type hints 與 Google-style docstring，但保留對 'add' 與預設減法的既有行為。",
         pitfalls: "Ctrl+I 專注在目前單一檔案的選取範圍，不要在裡面下「順便改隔壁 5 個檔案並跑 pytest」這類跨檔任務。",
@@ -1050,7 +1042,7 @@ window.AGY_GUIDE_DATA = {
         { label: "時間尺度", value: 1, max: 5, text: "秒～分鐘" },
         { label: "協作規模", value: 1, max: 5, text: "背景單線" }
       ],
-      jumpChapter: "slash-commands",
+      jumpChapter: "daily-core",
       jumpItem: "browser",
       jumpLabel: "看瀏覽器子代理 (/browser)"
     },
@@ -1065,7 +1057,7 @@ window.AGY_GUIDE_DATA = {
         { label: "時間尺度", value: 2, max: 5, text: "秒～小時" },
         { label: "推理深度", value: 5, max: 5, text: "多輪挑戰驗證" }
       ],
-      jumpChapter: "slash-commands",
+      jumpChapter: "reference",
       jumpItem: "boost",
       jumpLabel: "看 /boost 詳細用法"
     },
@@ -1080,7 +1072,7 @@ window.AGY_GUIDE_DATA = {
         { label: "時間尺度", value: 3, max: 5, text: "分鐘～小時" },
         { label: "平行分工", value: 4, max: 5, text: "訊息板互審" }
       ],
-      jumpChapter: "advanced-no-ui",
+      jumpChapter: "multi-agent",
       jumpItem: "swarm",
       jumpLabel: "看 /swarm 詳細用法"
     },
@@ -1095,7 +1087,7 @@ window.AGY_GUIDE_DATA = {
         { label: "時間尺度", value: 5, max: 5, text: "小時～數天" },
         { label: "工程規模", value: 5, max: 5, text: "里程碑審核" }
       ],
-      jumpChapter: "slash-commands",
+      jumpChapter: "reference",
       jumpItem: "teamwork",
       jumpLabel: "看 /teamwork 詳細用法"
     },
@@ -1110,7 +1102,7 @@ window.AGY_GUIDE_DATA = {
         { label: "時間尺度", value: 3, max: 5, text: "依批次數量" },
         { label: "編排規模", value: 5, max: 5, text: "Python 扇出" }
       ],
-      jumpChapter: "advanced-no-ui",
+      jumpChapter: "multi-agent",
       jumpItem: "run-workflow",
       jumpLabel: "看 /run-workflow 詳細用法"
     }
@@ -1683,6 +1675,149 @@ window.AGY_GUIDE_DATA = {
           pitfalls: "在 Request Review 模式下看到大量連續 Run 提示別無腦連按；若看到 pip/npm 試圖寫入全域 /usr/local 或要求 sudo，先確認是否能改用專案內虛擬環境替代。",
           compare: "單一新專案初始化可直接用本 Prompt 配合 Request Review；若要長期保留跨專案的快取與環境規範，之後可再補用 /learn 存成規則。"
         }
+      }
+    ]
+  },
+
+  firstProjectGame: {
+    heading: "第一個作品：單一 HTML 檔「記憶翻牌」（零依賴、雙擊即玩）",
+    intro: "剛打開一個空白資料夾，不用急著裝 Node.js、Vite 或跑任何 npm 指令。把下面這句話貼給 AI，就能做出一支純 HTML + CSS + JavaScript 寫在同一個檔案裡的小遊戲，存檔後在資料夾直接雙擊兩下就能開玩：",
+    item: {
+      id: "first-memory-game",
+      chapterId: "first-project",
+      category: "10 分鐘作品與心法",
+      name: "單一 HTML 記憶翻牌小遊戲（memory-game.html）",
+      alias: "零 Vite / 零 npm / 雙擊即玩",
+      badge: "第 1 個作品",
+      badgeClass: "badge-support",
+      summary: "在乾淨資料夾請 AI 做出單一 HTML 記憶翻牌遊戲（16 張牌、步數與計時、恭喜完成與重新開始），免裝套件與本機伺服器。",
+      when: "想在 10 分鐘內驗證「用白話中文就能做出互動網頁作品」，且不想在環境設定卡關時。",
+      prep: {
+        action: "先確認你在 Antigravity IDE 已用 File → Open Folder 開啟一個空白資料夾（例如桌面的 my-first-ai-project/），接著貼入下方 Prompt：",
+        files: []
+      },
+      prompt: "請在這個空白資料夾幫我做一個「記憶翻牌」小遊戲，存成單一檔案 memory-game.html。\n\n要求：\n1. 把 HTML、CSS、JavaScript 寫在同一支檔案裡，不要使用 Vite、React、npm 或任何外部 CDN，讓我從檔案總管雙擊就能直接在瀏覽器打開玩。\n2. 總共 16 張牌隨機排列，翻到相同的兩張就消除，上方顯示目前步數與計時。\n3. 全部配對消除後顯示「恭喜完成」提示與「重新開始」按鈕。\n4. 整個遊戲介面使用繁體中文，手機與電腦版面都能正常點擊。",
+      note: "存檔後對著左側檔案總管的 memory-game.html 按右鍵（Reveal in Finder / 檔案總管開啟），直接雙擊就會用預設瀏覽器打開遊玩。如果想玩模組化的 Vite 專案架構或比較外部設計 Skill 效果，可看附錄的「延伸實作工作坊」。",
+      advanced: {
+        prompt: "幫我升級剛才的 @memory-game.html ：(1) 把卡片圖案改成 8 組清楚辨識的水果與動物 Emoji；(2) 用 localStorage 記錄最佳通關步數與最短秒數；(3) 支援點擊鍵盤數字或方向鍵操作並確保 375px 手機寬度不破版。",
+        pitfalls: "別在一開始要求 AI 用 Vite 或 React 建立前端入門遊戲，否則新手光是面對 npm install、Node 版本或防火牆跳窗就會耗掉半小時。",
+        compare: "單一 HTML 適合 10 分鐘快速驗證想法與給非工程讀者練習；若要練習真實多模組分工，請往「多代理進階」的 Sky Glider Demo（4 個獨立 ES 模組＋node --test）。"
+      }
+    },
+    followUpIdeas: [
+      "把牌面改成水果圖案 Emoji",
+      "加上最佳步數紀錄（存在瀏覽器裡）",
+      "改成 20 張牌（5×4 排列）"
+    ]
+  },
+
+  fourStepMindset: {
+    heading: "四步提問心法：不讓 AI 亂猜的標準流程（用現有 CSV 報價單演練）",
+    intro: "不要把整包檔案一次丟給 AI 就要它「自己看懂全部生出報告」。照以下 4 步走（直接拿現成的 samples/ 報價練習包演練，「待確認」就是這套流程最關鍵的例外標示規則）：",
+    steps: [
+      {
+        step: "步驟 1",
+        title: "先讓 AI 看懂現況",
+        detail: "先用 + → Files 掛入價目表與客戶需求，或用 @samples/... 請它先列出各欄位與目前品項，確認沒看漏任何一欄。"
+      },
+      {
+        step: "步驟 2",
+        title: "先約定例外標示規則",
+        detail: "動手前先講明規則：價目表找不到的品項必須標註「待確認（未列於價目表）」、低於 MOQ 要標註風險，嚴禁 AI 自行猜價格。"
+      },
+      {
+        step: "步驟 3",
+        title: "先試做 1 筆確認格式",
+        detail: "請 AI 先拿第 1 項品項（例如 SKU-101）示範輸出核對格式與計算邏輯，確定對齊了才放行全部。"
+      },
+      {
+        step: "步驟 4",
+        title: "批量核對＋/learn 存規則",
+        detail: "格式正確後處理全部品項；最後把這條「遇到缺價標待確認、檢查 MOQ 與急件」的習慣用 /learn 存成規則或 Skill 下次直接用。"
+      }
+    ],
+    promptItem: {
+      id: "four-step-quote",
+      chapterId: "first-project",
+      category: "10 分鐘作品與心法",
+      name: "四步提問心法示範：CSV 報價單例外規則核對",
+      alias: "不亂猜、先約定「待確認」再試跑 1 筆",
+      badge: "實戰心法",
+      badgeClass: "badge-skill",
+      summary: "示範如何在開始核對報價前先約定「待確認」例外標示規則，並先試跑第一筆確認格式正確後才跑全部。",
+      when: "要讓 AI 批次處理多份表單、報價單或對帳資料，最怕 AI 遇到缺漏自己腦補填假數字時。",
+      prep: {
+        action: "先用「+ → Files」選取 samples/2026_Q4_price_list.csv 與 samples/client_request_draft.md（若已打開整個倉庫也可用 @samples/pricing_rules.md）：",
+        files: [
+          { label: "下載 2026_Q4_price_list.csv", path: "samples/2026_Q4_price_list.csv" },
+          { label: "下載 client_request_draft.md", path: "samples/client_request_draft.md" },
+          { label: "下載 pricing_rules.md", path: "samples/pricing_rules.md" }
+        ]
+      },
+      prompt: "請先看完我附上的 2026_Q4_price_list.csv、client_request_draft.md 與 @samples/pricing_rules.md。\n\n規則約定（動手前必守）：\n1. 凡在價目表找不到的品項，一律標註為「待確認（未列於價目表）」，不可自行猜測單價。\n2. 數量低於最低訂購量（MOQ）或日期少於 14 天急件時，必須明列風險。\n\n請先拿第一筆品項「SKU-101」做範例列出核對結果與表格欄位給我看；等我確認格式沒問題後，再幫我處理其餘全部品項。",
+      note: "照這 4 步先看一筆試做，就能在 10 秒內抓到邏輯錯誤，事後還能接一句 /learn 把這條報價核對規則永久存下來。",
+      advanced: {
+        prompt: "/plan 請依上方約定的例外標示規則，先只處理 SKU-101 與「AI 會議摘要專用平板支架」兩筆（一筆正常／折扣門檻測試、一筆未列品項「待確認」測試），輸出「品項｜客戶報價｜標準單價｜MOQ 檢核｜狀態」欄位確認；確認無誤後我再請你跑完整包並呼叫 /learn 存為團隊規則。",
+        pitfalls: "跳過「先做 1 筆確認」而一口氣讓 AI 改完整批文件或試算表，一旦欄位理解偏差就得全部重工。",
+        compare: "本手冊用現有 CSV 報價演練文字「待確認」標記；若你需要處理「掃描無文字層的發票 PDF 登錄 Excel＋儲存格塗黃／塗藍標示」，請見完整參考頁的「延伸實作工作坊（單元 04）」。"
+      }
+    }
+  },
+
+  glossaryAndTroubleshooting: {
+    heading: "名詞小辭典與常見排錯表（對齊本手冊用語）",
+    intro: "剛入門遇到專有名詞或卡在系統提示？下表已對齊本手冊的設定與用語：",
+    glossary: [
+      { term: "Prompt（提示詞）", meaning: "你貼進右側 AI 對話框或 Ctrl+I 行內輸入框的中文需求文字。" },
+      { term: "工作區（Open Folder）", meaning: "你透過 File → Open Folder 開啟的專屬專案資料夾；AI 讀寫與 @ 搜尋都會聚焦於此。" },
+      { term: "Accept / Reject / Run", meaning: "Request Review 保護下的確認按鈕：改檔出現紅綠差異按 Accept（套用）或 Reject（退回）；跑指令按 Run。" },
+      { term: "Diff（紅綠修改差異）", meaning: "編輯器標出「紅色刪除線（舊文字）vs 綠色新增行（新文字）」的對比檢視畫面。" },
+      { term: "終端機（Terminal）", meaning: "執行系統檢查或測試指令的文字視窗（如 python3 --version）；終端機輸出可用 Quote 動作帶給 AI。" },
+      { term: "Skill（SKILL.md）", meaning: "寫給 AI 的任務工作說明書；只要自然語言描述對得上用途，代理就會自動讀取對應 SKILL.md 執行。" },
+      { term: "Permission Preset", meaning: "安全權限預設層級（Request Review 預設詢問、Auto 平衡放行〔企業帳號除外〕、Turbo 高度自主）。" }
+    ],
+    troubleshooting: [
+      { issue: "終端機提示找不到 python / node / git / uv", action: "剛安裝完系統工具時 PATH 尚未更新：請完全關閉 Antigravity IDE 後重新開啟，再貼環境健檢 Prompt 重試。" },
+      { issue: "Windows PowerShell 出現「已停用指令碼執行」", action: "Windows 預設會擋下未簽章腳本：把整段紅字錯誤訊息直接貼給右側 AI，請它協助設定目前使用者的執行原則或改用標準命令列。" },
+      { issue: "macOS 終端機要求 Password: 但打字沒有畫面", action: "正常安全現象！macOS 刻意隱藏密碼長度，不會出現星號（*）或圓點（•）——直接盲打你的 Mac 開機密碼並按 Enter 即可。" },
+      { issue: "無法登入或找不到 Auto 權限預設", action: "企業／商業 Google 帳號（含 Gemini Enterprise）與學校網域常受限且官方未對企業開放 Auto 預設，請改用個人 Gmail（@gmail.com）登入。" },
+      { issue: "AI 一直詢問 Accept / Run 確認按鈕", action: "這是預設 Request Review 模式在保護你的電腦安全；先掃一眼修改內容或即將執行的指令再按確認即可。" },
+      { issue: "在 IDE 找不到 Interface Layout 或 Prevent Sleep", action: "這兩項屬於 Antigravity App 專屬；在 Standalone IDE 請用 View → Appearance 調整面板，並透過系統電源設定防止電腦休眠。" },
+      { issue: "打 @ 找不到剛下載到 Downloads 的練習檔", action: "@ 只能搜尋目前 Open Folder 開啟的工作區內檔案；請點輸入框左下角「+ → Files」挑選，或開啟解壓後的整個 antigravity-ide-guide/ 資料夾。" }
+    ]
+  },
+
+  extensionWorkshops: {
+    heading: "延伸實作工作坊（AI Research Workshop 實作單元導覽）",
+    intro: "這本精簡手冊專注「Antigravity IDE 內建功能、零外部依賴即可上手」。如果你已熟練基本操作，想進一步挑戰 Vite 專案架構、安裝外部 Skills 或掃描憑證 OCR 專案，可依主題接續以下對應工作坊單元：",
+    items: [
+      {
+        id: "ws-01",
+        badge: "單元 01 · Vite 版遊戲",
+        title: "Step 6 記憶翻牌（Vite + 開發伺服器架構）",
+        summary: "從單一 HTML 進階到正式 Vite 前端專案，實際練習開本機開發伺服器（localhost）與熱更新預覽。",
+        url: "https://gemini960114.github.io/ai-workshop-research/zh-TW/guide/01_antigravity.html#step-6%E9%81%8A%E6%88%B2%E7%AF%84%E4%BE%8B%E8%A8%98%E6%86%B6%E7%BF%BB%E7%89%8C"
+      },
+      {
+        id: "ws-02",
+        badge: "單元 02 · 外部 Skill",
+        title: "前端設計（frontend-design skill 實戰對比）",
+        summary: "示範如何用 npx skills add 安裝外部 Anthropic 開源 frontend-design Skill，並用同一句記憶翻牌 Prompt 對比裝 Skill 前後的視覺美感差距。",
+        url: "https://gemini960114.github.io/ai-workshop-research/zh-TW/guide/02_frontend_design.html"
+      },
+      {
+        id: "ws-03",
+        badge: "單元 03 · 外部 Office",
+        title: "Office 文件處理（docx / pdf / pptx / xlsx 四段串聯）",
+        summary: "介紹如何安裝 4 個外部 Office Skills 並搭配 LibreOffice (soffice) 串接製作動畫簡報與講義（若只做日常單檔報表，用本手冊內建 document_deliverables 即可，不必混裝兩套）。",
+        url: "https://gemini960114.github.io/ai-workshop-research/zh-TW/guide/03_office_skills.html"
+      },
+      {
+        id: "ws-04",
+        badge: "單元 04 · 專題工作坊",
+        title: "核銷憑證登錄 Excel（voucher-to-excel）",
+        summary: "搭配去識別化掃描 PDF 憑證資料包演練 OCR 看圖辨識、Excel 黃／藍底標示規則、將流程存成專屬 Skill，以及雙 AI 一個填表、一個審核。",
+        url: "https://gemini960114.github.io/ai-workshop-research/zh-TW/guide/04_voucher_ocr.html"
       }
     ]
   },

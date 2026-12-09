@@ -7,6 +7,27 @@
   }
 
   var GITHUB_REPO_URL = "https://github.com/gemini960114/antigravity-ide-guide";
+  var TOP5_COMMAND_IDS = ["plan", "grill-me", "goal", "browser", "learn"];
+
+  function getAllSlashItems() {
+    var items = [];
+    (DATA.slashCommandGroups || []).forEach(function (grp) {
+      (grp.items || []).forEach(function (it) { items.push(it); });
+    });
+    return items;
+  }
+
+  function getTop5Commands() {
+    var byId = {};
+    getAllSlashItems().forEach(function (it) { byId[it.id] = it; });
+    return TOP5_COMMAND_IDS.map(function (id) { return byId[id]; }).filter(Boolean);
+  }
+
+  function getRemainingCommands() {
+    return getAllSlashItems().filter(function (it) {
+      return TOP5_COMMAND_IDS.indexOf(it.id) === -1;
+    });
+  }
 
   function loadDepthMode() {
     try {
@@ -19,7 +40,7 @@
   }
 
   var state = {
-    activeChapterId: "overview",
+    activeChapterId: "start",
     activeScenarioId: DATA.symbolScenarios[0].id,
     depthMode: loadDepthMode(),
     cheatsheetCategory: "全部",
@@ -132,20 +153,21 @@
   }
 
   function getChapterCounts(id) {
-    if (id === "setup" && DATA.setupGuide && DATA.setupGuide.envCheckPrompts) {
+    if (id === "start" && DATA.setupGuide && DATA.setupGuide.envCheckPrompts) {
       return String(DATA.setupGuide.envCheckPrompts.length);
     }
-    if (id === "quickstart") return String(DATA.quickstartSteps.length + DATA.vitepressTemplates.length);
-    if (id === "symbols") return String(DATA.symbolPrimer.length + DATA.symbolScenarios.length);
-    if (id === "slash-commands") {
-      return String(DATA.slashCommandGroups.reduce(function (n, g) { return n + g.items.length; }, 0));
+    if (id === "first-project") {
+      return String(2 + (DATA.quickstartSteps ? DATA.quickstartSteps.length : 0));
     }
-    if (id === "builtin-skills") {
-      return String(DATA.skillGroups.reduce(function (n, g) { return n + g.items.length; }, 0));
+    if (id === "daily-core") {
+      return String(DATA.symbolPrimer.length + DATA.editorFeatures.length + TOP5_COMMAND_IDS.length);
     }
-    if (id === "advanced-no-ui") return String(DATA.advancedNoUiItems.length);
-    if (id === "editor-features") return String(DATA.editorFeatures.length);
-    if (id === "cheatsheet") return String(getAllPromptItems().length);
+    if (id === "multi-agent") {
+      return String(DATA.advancedNoUiItems.length);
+    }
+    if (id === "reference") {
+      return String(getAllPromptItems().length);
+    }
     return "";
   }
 
@@ -178,14 +200,20 @@
     var list = [];
     if (DATA.setupGuide && DATA.setupGuide.envCheckPrompts) {
       DATA.setupGuide.envCheckPrompts.forEach(function (item) {
-        list.push(Object.assign({ chapterId: "setup" }, item));
+        list.push(Object.assign({ chapterId: "start" }, item));
       });
+    }
+    if (DATA.firstProjectGame && DATA.firstProjectGame.item) {
+      list.push(Object.assign({ chapterId: "first-project" }, DATA.firstProjectGame.item));
+    }
+    if (DATA.fourStepMindset && DATA.fourStepMindset.promptItem) {
+      list.push(Object.assign({ chapterId: "first-project" }, DATA.fourStepMindset.promptItem));
     }
     DATA.quickstartSteps.forEach(function (step) {
       list.push({
         id: step.id,
-        chapterId: "quickstart",
-        category: "5 分鐘上手",
+        chapterId: "first-project",
+        category: "10 分鐘作品與心法",
         title: step.title,
         name: step.stepLabel + "：" + step.title,
         alias: "熱身步驟",
@@ -199,12 +227,9 @@
         advanced: step.advanced || null
       });
     });
-    DATA.vitepressTemplates.forEach(function (tpl) {
-      list.push(Object.assign({ chapterId: "quickstart" }, tpl));
-    });
     DATA.symbolPrimer.forEach(function (item) {
       list.push(Object.assign({
-        chapterId: "symbols",
+        chapterId: "daily-core",
         name: item.title,
         alias: item.symbol + " 符號"
       }, item));
@@ -212,7 +237,7 @@
     DATA.symbolScenarios.forEach(function (sc) {
       list.push({
         id: "scenario-" + sc.id,
-        chapterId: "symbols",
+        chapterId: "daily-core",
         category: "三大符號",
         title: sc.title,
         name: sc.tabLabel,
@@ -227,24 +252,34 @@
         advanced: null
       });
     });
-    DATA.slashCommandGroups.forEach(function (grp) {
-      grp.items.forEach(function (item) {
-        list.push(Object.assign({ chapterId: "slash-commands" }, item));
-      });
+    DATA.editorFeatures.forEach(function (item) {
+      list.push(Object.assign({ chapterId: "daily-core" }, item));
+    });
+    getTop5Commands().forEach(function (item) {
+      list.push(Object.assign({}, item, {
+        chapterId: "daily-core",
+        category: "日常 5 指令"
+      }));
+    });
+    getRemainingCommands().forEach(function (item) {
+      list.push(Object.assign({}, item, {
+        chapterId: "reference",
+        category: "進階與其他指令"
+      }));
     });
     DATA.skillGroups.forEach(function (grp) {
       grp.items.forEach(function (item) {
-        list.push(Object.assign({ chapterId: "builtin-skills" }, item));
+        list.push(Object.assign({ chapterId: "reference" }, item));
       });
     });
     DATA.advancedNoUiItems.forEach(function (item) {
-      list.push(Object.assign({ chapterId: "advanced-no-ui" }, item));
+      list.push(Object.assign({ chapterId: "multi-agent" }, item));
     });
     if (DATA.swarmDemoShowcase) {
       var sd = DATA.swarmDemoShowcase;
       list.push({
         id: "swarm-sky-glider-build",
-        chapterId: "advanced-no-ui",
+        chapterId: "multi-agent",
         category: "多代理進階指令",
         title: "Sky Glider：從零打造版 /swarm Prompt",
         name: "Sky Glider（從零打造 /swarm）",
@@ -259,7 +294,7 @@
       });
       list.push({
         id: "swarm-sky-glider-extend",
-        chapterId: "advanced-no-ui",
+        chapterId: "multi-agent",
         category: "多代理進階指令",
         title: "Sky Glider：擴充練習版 /swarm Prompt",
         name: "Sky Glider（擴充功能 /swarm）",
@@ -274,7 +309,7 @@
       });
       list.push({
         id: "swarm-sky-glider-browser",
-        chapterId: "advanced-no-ui",
+        chapterId: "multi-agent",
         category: "多代理進階指令",
         title: "Sky Glider：/browser 實地開瀏覽器驗收",
         name: "Sky Glider（/browser 驗收）",
@@ -292,11 +327,11 @@
       DATA.comboPlaybook.stages.forEach(function (st) {
         list.push({
           id: st.id,
-          chapterId: "advanced-no-ui",
+          chapterId: "multi-agent",
           category: "多代理進階指令",
           title: st.title,
           name: st.stepLabel + "：" + st.title.split("：")[0],
-          alias: "三階段黃金組合技",
+          alias: "三階段接力流程",
           badge: st.stepLabel,
           badgeClass: "badge-support",
           summary: st.summary,
@@ -307,8 +342,8 @@
         });
       });
     }
-    DATA.editorFeatures.forEach(function (item) {
-      list.push(Object.assign({ chapterId: "editor-features" }, item));
+    DATA.vitepressTemplates.forEach(function (tpl) {
+      list.push(Object.assign({ chapterId: "reference" }, tpl));
     });
     return list;
   }
@@ -399,98 +434,7 @@
     return '<div class="depth-status-bar" id="depth-status-bar" role="status" aria-live="polite"></div>';
   }
 
-  function renderOverview() {
-    var overviewChapter = getChapter("overview");
-    var advMapCount = 0;
-    var decisionRowsHtml = DATA.decisionMap.map(function (row) {
-      var isAdv = row.tier === "advanced";
-      if (isAdv) advMapCount += 1;
-      return (
-        '<tr' + (isAdv ? ' class="decision-adv-row" data-depth-only="advanced"' : '') + '>' +
-          '<td>' + escapeHtml(row.goal) + '</td>' +
-          '<td>' +
-            '<button type="button" class="decision-row-btn" data-jump-chapter="' + escapeHtml(row.chapterId) + '" data-jump-item="' + escapeHtml(row.itemId) + '">' +
-              escapeHtml(row.recommendation) +
-            '</button>' +
-          '</td>' +
-          '<td>' + escapeHtml(row.why) + '</td>' +
-        '</tr>'
-      );
-    }).join("");
-
-    var platformRowsHtml = DATA.platformComparison.map(function (row) {
-      return (
-        '<tr>' +
-          '<td><strong>' + escapeHtml(row.surface) + '</strong></td>' +
-          '<td>' + escapeHtml(row.role) + '</td>' +
-          '<td>' + escapeHtml(row.highlights) + '</td>' +
-        '</tr>'
-      );
-    }).join("");
-
-    var refsHtml = DATA.references.map(function (ref) {
-      return '<li><a href="' + escapeHtml(ref.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(ref.title) + '</a></li>';
-    }).join("");
-
-    return (
-      '<section class="hero-panel">' +
-        (DATA.meta && DATA.meta.disclaimer ? '<p class="site-meta-note">' + escapeHtml(DATA.meta.disclaimer) + '</p>' : '') +
-        '<h1>' + escapeHtml(overviewChapter.title) + '</h1>' +
-        '<p>' + escapeHtml(overviewChapter.lead) + '</p>' +
-        '<div class="hero-actions">' +
-          '<a href="#setup" class="btn-secondary" data-nav="setup">安裝與初始設定（從零必看）</a>' +
-          '<a href="#quickstart" class="btn-primary" data-nav="quickstart">先做 5 分鐘快速上手</a>' +
-          '<a href="#symbols" class="btn-secondary" data-nav="symbols">認識 + @ / 三大符號</a>' +
-          '<a href="#cheatsheet" class="btn-secondary" data-nav="cheatsheet">打開 Prompt 速查表</a>' +
-          '<a href="' + GITHUB_REPO_URL + '" target="_blank" rel="noopener noreferrer" class="btn-secondary">GitHub Repo ↗</a>' +
-        '</div>' +
-      '</section>' +
-      renderDepthStatusBarHtml() +
-
-      renderDualTrackRoadmap() +
-
-      '<h2 class="section-heading" id="sec-decision-map">情境選指令地圖：我想做什麼 → 用哪個？</h2>' +
-      '<p class="section-desc">不用先背指令名稱，先看左欄你想解決的情境，點擊藍色推薦按鈕就能直接跳到該功能卡片與範例 Prompt：</p>' +
-      '<div class="table-wrap">' +
-        '<table class="doc-table table-decision">' +
-          '<thead><tr><th>你的目標情境</th><th>推薦使用的功能（點擊直達）</th><th>為什麼選它</th></tr></thead>' +
-          '<tbody>' + decisionRowsHtml + '</tbody>' +
-        '</table>' +
-      '</div>' +
-      (advMapCount > 0
-        ? '<div class="depth-expand-hint" data-depth-only="beginner">' +
-            '<span>新手精簡模式先顯示最常用的 ' + (DATA.decisionMap.length - advMapCount) + ' 個起點情境（已隱藏其餘 ' + advMapCount + ' 個進階情境）。</span>' +
-            '<button type="button" class="copy-btn" data-depth="advanced">展開全部 ' + DATA.decisionMap.length + ' 筆情境（切換進階全開）</button>' +
-          '</div>'
-        : '') +
-      '<p class="table-scroll-hint">提示：手機版表格可左右滑動檢視完整欄位</p>' +
-
-      '<h2 class="section-heading" id="sec-platform">三種介面定位比較（App / CLI / IDE）</h2>' +
-      '<p class="section-desc">Antigravity 三個介面共用同一套本機設定根目錄（<code>~/.gemini/config/</code>），但各自的強項與專屬介面功能不同：</p>' +
-      '<details class="advanced-drawer" id="drawer-overview-platform">' +
-        '<summary class="advanced-drawer-summary">展開三種介面定位比較（IDE / App / CLI）與 /swarm 支援補充說明</summary>' +
-        '<div class="advanced-drawer-body">' +
-          '<div class="table-wrap" style="margin:0;">' +
-            '<table class="doc-table table-platform">' +
-              '<thead><tr><th>平台介面</th><th>主要定位</th><th>代表性能力</th></tr></thead>' +
-              '<tbody>' + platformRowsHtml + '</tbody>' +
-            '</table>' +
-          '</div>' +
-          '<p class="table-scroll-hint" style="margin:4px 0 0;">提示：手機版表格可左右滑動檢視完整欄位</p>' +
-          '<div class="callout" style="margin:4px 0 0;">' +
-            '<strong>關於 <code>/swarm</code> 與 <code>/run-workflow</code> 的介面說明</strong>' +
-            '官方文件將 <code>/swarm</code> 與 <code>/run-workflow</code> 列於 Antigravity App 與 CLI；獨立版 Antigravity IDE 實測紀錄與完整說明請見「<a href="#advanced-no-ui" data-nav="advanced-no-ui">多代理選擇指南與進階指令</a>」。' +
-          '</div>' +
-        '</div>' +
-      '</details>' +
-
-      '<h2 class="section-heading" id="sec-refs">參考影片與官方來源</h2>' +
-      '<ul>' + refsHtml + '</ul>'
-    );
-  }
-
-  function renderSetupChapter() {
-    var chapter = getChapter("setup");
+  function renderSetupSectionsHtml() {
     var sg = DATA.setupGuide;
     if (!sg) return "";
 
@@ -614,20 +558,13 @@
     }).join("");
 
     return (
-      '<header class="doc-header">' +
-        '<h1 class="doc-title">' + escapeHtml(chapter.title) + '</h1>' +
-        '<p class="doc-lead">' + escapeHtml(chapter.lead) + '</p>' +
-      '</header>' +
-      renderDepthStatusBarHtml() +
-
+      '<h2 class="section-heading" id="sec-setup-install">下載安裝、個人帳號與安全沙盒資料夾</h2>' +
+      '<p class="section-desc">首次安裝最容易踩的坑是誤載 App / CLI 或直接打開整個桌面／家目錄。照這 3 個必要步驟設定好起點，後面每一步都會順很多：</p>' +
       '<div class="callout">' +
         '<strong>' + escapeHtml(sg.officialVisualNote.title) + '</strong>' +
         '<div>' + escapeHtml(sg.officialVisualNote.body) + '</div>' +
         '<ul class="setup-official-links">' + officialLinksHtml + '</ul>' +
       '</div>' +
-
-      '<h2 class="section-heading" id="sec-setup-install">下載安裝、個人帳號與安全沙盒資料夾</h2>' +
-      '<p class="section-desc">首次安裝最容易踩的坑是誤載 App / CLI 或直接打開整個桌面／家目錄。照這 3 個必要步驟設定好起點，後面每一步都會順很多：</p>' +
       '<div class="setup-steps-grid">' + installStepsHtml + '</div>' +
       (advStepsHtml
         ? '<details class="advanced-drawer" id="drawer-setup-cross-review" style="margin:-10px 0 24px;">' +
@@ -701,8 +638,88 @@
     );
   }
 
-  function renderQuickstartChapter() {
-    var chapter = getChapter("quickstart");
+  function renderStartPage() {
+    var startChapter = getChapter("start");
+    var advMapCount = 0;
+    var decisionRowsHtml = DATA.decisionMap.map(function (row) {
+      var isAdv = row.tier === "advanced";
+      if (isAdv) advMapCount += 1;
+      return (
+        '<tr' + (isAdv ? ' class="decision-adv-row" data-depth-only="advanced"' : '') + '>' +
+          '<td>' + escapeHtml(row.goal) + '</td>' +
+          '<td>' +
+            '<button type="button" class="decision-row-btn" data-jump-chapter="' + escapeHtml(row.chapterId) + '" data-jump-item="' + escapeHtml(row.itemId) + '">' +
+              escapeHtml(row.recommendation) +
+            '</button>' +
+          '</td>' +
+          '<td>' + escapeHtml(row.why) + '</td>' +
+        '</tr>'
+      );
+    }).join("");
+
+    var gt = DATA.glossaryAndTroubleshooting || {};
+    var glossaryRowsHtml = (gt.glossary || []).map(function (g) {
+      return '<tr><td><strong>' + escapeHtml(g.term) + '</strong></td><td>' + escapeHtml(g.meaning) + '</td></tr>';
+    }).join("");
+    var troubleRowsHtml = (gt.troubleshooting || []).map(function (t) {
+      return '<tr><td><strong>' + escapeHtml(t.issue) + '</strong></td><td>' + escapeHtml(t.action) + '</td></tr>';
+    }).join("");
+
+    return (
+      '<section class="hero-panel">' +
+        (DATA.meta && DATA.meta.disclaimer ? '<p class="site-meta-note">' + escapeHtml(DATA.meta.disclaimer) + '</p>' : '') +
+        '<h1>' + escapeHtml(startChapter.title) + '</h1>' +
+        '<p>' + escapeHtml(startChapter.lead) + '</p>' +
+        '<div class="hero-actions">' +
+          '<a href="#first-project" class="btn-primary" data-nav="first-project">開始 10 分鐘第一個作品</a>' +
+          '<a href="#daily-core" class="btn-secondary" data-nav="daily-core">日常核心（+ @ / 與 5 指令）</a>' +
+          '<a href="#reference/sec-cheatsheet" class="btn-secondary" data-jump-chapter="reference" data-jump-item="sec-cheatsheet">打開 Prompt 速查表</a>' +
+          '<a href="' + GITHUB_REPO_URL + '" target="_blank" rel="noopener noreferrer" class="btn-secondary">GitHub Repo ↗</a>' +
+        '</div>' +
+      '</section>' +
+      renderDepthStatusBarHtml() +
+
+      '<div class="compact-tracks-bar" id="sec-dual-track">' +
+        '<span><strong>雙軌實戰路線：</strong>入門先做 <a href="#first-project" data-nav="first-project">單一 HTML 記憶翻牌＋CSV 報價四步心法</a>，進階再挑戰 <a href="#multi-agent" data-nav="multi-agent">/swarm 天際滑翔 4 角色開發 Demo</a>。</span>' +
+      '</div>' +
+
+      '<h2 class="section-heading" id="sec-decision-map">情境選指令地圖：我想做什麼 → 用哪個？</h2>' +
+      '<p class="section-desc">不用先背指令名稱，先看左欄你想解決的情境，點擊藍色推薦按鈕就能直接跳到該功能卡片與範例 Prompt：</p>' +
+      '<div class="table-wrap">' +
+        '<table class="doc-table table-decision">' +
+          '<thead><tr><th>你的目標情境</th><th>推薦使用的功能（點擊直達）</th><th>為什麼選它</th></tr></thead>' +
+          '<tbody>' + decisionRowsHtml + '</tbody>' +
+        '</table>' +
+      '</div>' +
+      (advMapCount > 0
+        ? '<div class="depth-expand-hint" data-depth-only="beginner">' +
+            '<span>新手精簡模式先顯示最常用的 ' + (DATA.decisionMap.length - advMapCount) + ' 個起點情境（已隱藏其餘 ' + advMapCount + ' 個進階情境）。</span>' +
+            '<button type="button" class="copy-btn" data-depth="advanced">展開全部 ' + DATA.decisionMap.length + ' 筆情境（切換進階全開）</button>' +
+          '</div>'
+        : '') +
+      '<p class="table-scroll-hint">提示：手機版表格可左右滑動檢視完整欄位</p>' +
+
+      renderSetupSectionsHtml() +
+
+      '<h2 class="section-heading" id="sec-glossary">' + escapeHtml(gt.heading || "名詞小辭典與常見排錯表") + '</h2>' +
+      '<p class="section-desc">' + escapeHtml(gt.intro || "") + '</p>' +
+      '<div class="table-wrap">' +
+        '<table class="doc-table table-glossary">' +
+          '<thead><tr><th>名詞</th><th>白話意思（本手冊用法）</th></tr></thead>' +
+          '<tbody>' + glossaryRowsHtml + '</tbody>' +
+        '</table>' +
+      '</div>' +
+      '<div class="table-wrap">' +
+        '<table class="doc-table table-troubleshoot">' +
+          '<thead><tr><th>常見卡關狀況</th><th>處理方式</th></tr></thead>' +
+          '<tbody>' + troubleRowsHtml + '</tbody>' +
+        '</table>' +
+      '</div>'
+    );
+  }
+
+  function renderFirstProjectPage() {
+    var chapter = getChapter("first-project");
     var isFileProto = window.location && window.location.protocol === "file:";
 
     var dayZeroHtml = DATA.dayZeroGuide.map(function (item) {
@@ -713,6 +730,24 @@
         '</div>'
       );
     }).join("");
+
+    var fp = DATA.firstProjectGame || {};
+    var fpHtml = fp.item ? renderFeatureCard(fp.item, "10 分鐘做出記憶翻牌（單一 HTML 檔）") : "";
+    var followUpChips = (fp.followUpIdeas || []).map(function (idea) {
+      return '<span class="followup-chip">「' + escapeHtml(idea) + '」</span>';
+    }).join("");
+
+    var fsm = DATA.fourStepMindset || {};
+    var mindsetCardsHtml = (fsm.steps || []).map(function (st) {
+      return (
+        '<div class="mindset-step-card">' +
+          '<span class="step-pill">' + escapeHtml(st.step) + '</span>' +
+          '<h3>' + escapeHtml(st.title) + '</h3>' +
+          '<p>' + escapeHtml(st.detail) + '</p>' +
+        '</div>'
+      );
+    }).join("");
+    var fsmPromptHtml = fsm.promptItem ? renderFeatureCard(fsm.promptItem, "步驟 2：直接套用的四步心法示範 Prompt") : "";
 
     var stepsHtml = DATA.quickstartSteps.map(function (step) {
       return (
@@ -762,40 +797,43 @@
       );
     }).join("");
 
-    var vpQuick = DATA.vitepressTemplates.filter(function (tpl) { return tpl.id !== "vp-standard"; });
-    var vpStd = DATA.vitepressTemplates.filter(function (tpl) { return tpl.id === "vp-standard"; });
-    var vpHtml = vpQuick.map(function (tpl) {
-      return renderFeatureCard(tpl, "直接套用的萬用網頁導覽 Prompt");
-    }).join("") + (vpStd.length
-      ? '<details class="advanced-drawer" id="drawer-vp-standard">' +
-          '<summary class="advanced-drawer-summary">展開通用標準完整版 Prompt（含離線 file:// 零 CORS 與四區版型規格）</summary>' +
-          '<div class="advanced-drawer-body">' +
-            vpStd.map(function (tpl) { return renderFeatureCard(tpl, "完整規格版萬用網頁導覽 Prompt"); }).join("") +
-          '</div>' +
-        '</details>'
-      : "");
-
     return (
       '<header class="doc-header">' +
         '<h1 class="doc-title">' + escapeHtml(chapter.title) + '</h1>' +
         '<p class="doc-lead">' + escapeHtml(chapter.lead) + '</p>' +
       '</header>' +
       renderDepthStatusBarHtml() +
+
       '<h2 class="section-heading" id="sec-dayzero">開始前的 4 個新手保底觀念</h2>' +
       '<div class="dayzero-list">' + dayZeroHtml + '</div>' +
-      '<h2 class="section-heading" id="sec-samples-pack">先下載實作練習檔案包（<code>samples/</code>）</h2>' +
+
+      '<h2 class="section-heading" id="sec-memory-game">' + escapeHtml(fp.heading || "第一個作品：單一 HTML 檔「記憶翻牌」") + '</h2>' +
+      '<p class="section-desc">' + escapeHtml(fp.intro || "") + '</p>' +
+      fpHtml +
+      (followUpChips
+        ? '<div class="callout">' +
+            '<strong>玩完想接著改？直接再補一句白話就行（Vite 專案版留在延伸工作坊）</strong>' +
+            '<div class="followup-chips">' + followUpChips + '</div>' +
+            '<div style="margin-top:8px;">若想進一步練習 <code>Vite</code> 開發伺服器架構或比較外部 <code>frontend-design</code> Skill 美化效果，可看「<a href="#reference/sec-workshops" data-jump-chapter="reference" data-jump-item="sec-workshops">延伸實作工作坊（單元 01 / 02）</a>」。</div>' +
+          '</div>'
+        : '') +
+
+      '<h2 class="section-heading" id="sec-four-steps">' + escapeHtml(fsm.heading || "四步提問心法（CSV 報價單演練）") + '</h2>' +
+      '<p class="section-desc">' + escapeHtml(fsm.intro || "") + '</p>' +
+      '<div class="mindset-grid">' + mindsetCardsHtml + '</div>' +
+      fsmPromptHtml +
+
+      '<h2 class="section-heading" id="sec-samples-pack">下載實作練習檔案包（<code>samples/</code>）與參考解答</h2>' +
       '<p class="section-desc">不用自己造假資料！我們已準備好 6 個真實 CSV 與 Markdown 練習檔（完整說明也可見 <a href="' + escapeHtml(getSamplesReadmeHref()) + '" target="_blank" rel="noopener noreferrer">samples/README.md</a>）：</p>' +
       '<div class="sample-grid">' + samplesHtml + '</div>' +
       '<details class="advanced-drawer" id="item-sample-answers">' +
         '<summary class="advanced-drawer-summary">展開練習檔參考解答（核對 AI 有沒有漏抓陷阱）</summary>' +
         '<div class="advanced-drawer-body">' + answerKeysHtml + '</div>' +
       '</details>' +
-      '<h2 class="section-heading" id="sec-warmup">三分鐘零壓力熱身</h2>' +
-      '<p class="section-desc">第一次打開 Antigravity IDE 時，只要照順序做完這三步，就能掌握 80% 的日常順暢手感：</p>' +
-      stepsHtml +
-      '<h2 class="section-heading" id="sec-vitepress-templates">萬用範本：把任何文件變成「VitePress 風格三欄式網頁導覽」</h2>' +
-      '<p class="section-desc">本導覽網站（以及參考的 AI 研究工作坊）採用的版型，在跟 AI 溝通時有一個通用關鍵詞：<strong>「VitePress 風格的三欄式文件導覽網站」</strong>。下面提供兩種現成 Prompt 範本，換上你的檔案或主題就能立刻產出同款導覽網站：</p>' +
-      vpHtml
+
+      '<h2 class="section-heading" id="sec-warmup">三分鐘零壓力基礎熱身（單步練習）</h2>' +
+      '<p class="section-desc">想先用小步驟熟悉 <code>+</code> 夾檔、<code>/plan</code> 唯讀規劃與 <code>Ctrl+I</code> 行內改寫，也可照順序快速演練一次：</p>' +
+      stepsHtml
     );
   }
 
@@ -857,9 +895,9 @@
     );
   }
 
-  function renderSymbolsChapter() {
-    var chapter = getChapter("symbols");
-    var cardsHtml = DATA.symbolPrimer.map(function (item) {
+  function renderDailyCorePage() {
+    var chapter = getChapter("daily-core");
+    var symbolCardsHtml = DATA.symbolPrimer.map(function (item) {
       return renderFeatureCard({
         id: item.id,
         name: item.title,
@@ -895,14 +933,25 @@
       );
     }).join("");
 
+    var editorCardsHtml = DATA.editorFeatures.map(function (item) {
+      return renderFeatureCard(item, "實戰配合的入門註解 / Prompt");
+    }).join("");
+
+    var top5CardsHtml = getTop5Commands().map(function (item) {
+      return renderFeatureCard(item);
+    }).join("");
+
     return (
       '<header class="doc-header">' +
         '<h1 class="doc-title">' + escapeHtml(chapter.title) + '</h1>' +
         '<p class="doc-lead">' + escapeHtml(chapter.lead) + '</p>' +
       '</header>' +
       renderDepthStatusBarHtml() +
-      '<h2 class="section-heading" id="sec-each-symbol">個別符號用法與 Prompt 範例</h2>' +
-      cardsHtml +
+
+      '<h2 class="section-heading" id="sec-symbols">三大常用符號：<code>+</code>、<code>@</code>、<code>/</code></h2>' +
+      '<p class="section-desc" id="sec-each-symbol">擺脫純打字的聊天方式：用 <code>+</code> 掛進檔案、用 <code>@</code> 在句中精準點名、用 <code>/</code> 切換模式。</p>' +
+      symbolCardsHtml +
+
       '<h2 class="section-heading" id="sec-plus-vs-at">弄懂「+（Add Context）」選單與 @file 的實際差異</h2>' +
       '<p class="section-desc">很多新手好奇點「+」會不會把電腦檔案上傳到 GitHub 或寫進專案裡，以及它跟在句子裡打 <code>@file</code> 有什麼不同（以下 6 項選單項目整理自 2026-12-09 獨立版 Antigravity IDE 實測；官方文件未逐項條列）：</p>' +
       '<div class="table-wrap">' +
@@ -924,64 +973,26 @@
           '<p class="table-scroll-hint" style="margin:4px 0 0;">提示：手機版表格可左右滑動檢視完整欄位</p>' +
         '</div>' +
       '</details>' +
-      '<h2 class="section-heading" id="sec-combo-lab">綜合實戰：一次打通 +、@、/</h2>' +
+
+      '<h2 class="section-heading" id="sec-combo-lab-wrap">三大符號綜合實戰（一次打通 +、@、/）</h2>' +
       '<p class="section-desc">參考 YouTube 教學影片示範：與其來回解釋背景，不如先用 + 裝好真實檔案，再於同一句內用 / 與 @ 鎖定模式和規則。</p>' +
-      renderSymbolLab()
-    );
-  }
+      renderSymbolLab() +
 
-  function renderSlashCommandsChapter() {
-    var chapter = getChapter("slash-commands");
-    var groupsHtml = DATA.slashCommandGroups.map(function (grp) {
-      var itemsHtml = grp.items.map(function (item) {
-        return renderFeatureCard(item);
-      }).join("");
-      return (
-        '<h2 class="section-heading" id="' + escapeHtml(grp.id) + '">' + escapeHtml(grp.title) + '</h2>' +
-        '<p class="section-desc">' + escapeHtml(grp.description) + '</p>' +
-        itemsHtml
-      );
-    }).join("");
+      '<h2 class="section-heading" id="sec-editor-ops">IDE 編輯器 3 大獨有操作（Tab / Ctrl+I / Code Lenses）</h2>' +
+      '<p class="section-desc" id="sec-ide-ops">在程式碼或 Markdown 檔案編輯區直接使用的快捷操作，不必每件事都跑到右側聊天室：</p>' +
+      editorCardsHtml +
 
-    return (
-      '<header class="doc-header">' +
-        '<h1 class="doc-title">' + escapeHtml(chapter.title) + '</h1>' +
-        '<p class="doc-lead">' + escapeHtml(chapter.lead) + '</p>' +
-      '</header>' +
-      renderDepthStatusBarHtml() +
+      '<h2 class="section-heading" id="sec-top5-commands">日常 5 大常用斜線指令（<code>/plan</code>、<code>/grill-me</code>、<code>/goal</code>、<code>/browser</code>、<code>/learn</code>）</h2>' +
+      '<p class="section-desc" id="cmd-plan">涵蓋規劃、訪談、長跑完成、實機開瀏覽器驗收與規則記憶；其餘 6 + 1 項官方 IDE 斜線指令（含 <code>/boost</code>、<code>/teamwork</code>、<code>/schedule</code>、<code>/btw</code>、<code>/agy-customizations</code>、<code>/plugin</code>、<code>/usage</code>）與實測 8 項內建 Skills 完整收錄於「<a href="#reference/sec-ref-commands" data-jump-chapter="reference" data-jump-item="sec-ref-commands">完整參考字典</a>」。</p>' +
       '<div class="callout">' +
-        '<strong>找不到 <code>/swarm</code> 或 <code>/run-workflow</code>？</strong>' +
-        '<div style="margin-bottom:8px;">官方斜線指令總覽表將 <code>/swarm</code> 與 <code>/run-workflow</code> 列在 Antigravity App 與 CLI，因此未計入本頁的官方 11 + 1 IDE 清單；但 2026-12-09 實測獨立版 Antigravity IDE 已可直接執行。</div>' +
-        '<button type="button" class="decision-row-btn" data-jump-chapter="advanced-no-ui" data-jump-item="swarm">前往「多代理選擇指南與進階指令」查看 /swarm 用法 →</button>' +
+        '<strong>找不到 <code>/swarm</code> 或其餘進階指令？</strong>' +
+        '<div style="margin-bottom:8px;">官方斜線指令總覽表將 <code>/swarm</code> 與 <code>/run-workflow</code> 列於 Antigravity App 與 CLI（2026-12-09 實測獨立版 IDE 亦可直接執行）；本頁先精選日常最常輸入的 5 個核心指令，其餘全數保留在參考頁與多代理進階頁。</div>' +
+        '<div class="hero-actions">' +
+          '<button type="button" class="decision-row-btn" data-jump-chapter="multi-agent" data-jump-item="swarm">前往第 4 頁查看 /swarm 用法 →</button>' +
+          '<button type="button" class="decision-row-btn" data-jump-chapter="reference" data-jump-item="sec-ref-commands">前往第 5 頁查看其餘 6 + 1 指令 →</button>' +
+        '</div>' +
       '</div>' +
-      groupsHtml
-    );
-  }
-
-  function renderSkillsChapter() {
-    var chapter = getChapter("builtin-skills");
-    var groupsHtml = DATA.skillGroups.map(function (grp) {
-      var itemsHtml = grp.items.map(function (item) {
-        return renderFeatureCard(item, "不必背指令的入門自然語言 Prompt");
-      }).join("");
-      return (
-        '<h2 class="section-heading" id="' + escapeHtml(grp.id) + '">' + escapeHtml(grp.title) + '</h2>' +
-        '<p class="section-desc">' + escapeHtml(grp.description) + '</p>' +
-        itemsHtml
-      );
-    }).join("");
-
-    return (
-      '<header class="doc-header">' +
-        '<h1 class="doc-title">' + escapeHtml(chapter.title) + '</h1>' +
-        '<p class="doc-lead">' + escapeHtml(chapter.lead) + '</p>' +
-      '</header>' +
-      renderDepthStatusBarHtml() +
-      '<div class="callout">' +
-        '<strong>關於本頁 8 項 Skills 清單（2026-12-09 獨立版 IDE 實測觀察）</strong>' +
-        '官方文件目前未公開固定「IDE 內建 Skills 完整清單」（且表格將 <code>/antigravity-guide</code> 斜線指令列於 App／CLI），以下 8 項整理自 2026-12-09 獨立版 Antigravity IDE 實測觀察。每回合代理都會看到可用 Skills 的名稱與用途摘要，只要自然語言符合情境（例如「幫我匯出 Excel 並確認排版」）就會自動讀取 <code>SKILL.md</code> 執行；也可直接點名該 Skill 名稱強制採用。' +
-      '</div>' +
-      groupsHtml
+      top5CardsHtml
     );
   }
 
@@ -1154,8 +1165,8 @@
     );
   }
 
-  function renderAdvancedNoUiChapter() {
-    var chapter = getChapter("advanced-no-ui");
+  function renderMultiAgentPage() {
+    var chapter = getChapter("multi-agent");
     var cardsHtml = DATA.advancedNoUiItems.map(function (item) {
       return renderFeatureCard(item);
     }).join("");
@@ -1166,32 +1177,15 @@
         '<p class="doc-lead">' + escapeHtml(chapter.lead) + '</p>' +
       '</header>' +
       renderDepthStatusBarHtml() +
-      renderMultiAgentSelector() +
-      renderSwarmDemoShowcase() +
-      renderComboPlaybook() +
       '<div class="callout is-amber">' +
         '<strong>官方支援範圍 vs 獨立版 IDE 實測紀錄（2026-12-09）</strong>' +
         '依據 Antigravity 官方文件，<code>/swarm</code> 與 <code>/run-workflow</code> 正式列為 <strong>Antigravity App 與 Antigravity CLI</strong> 支援（App 具備側邊 Swarm 看板，CLI 具備 <code>/swarm board</code> 與 <code>Alt+S</code>）；但於 <strong>2026-12-09 實測獨立版 Antigravity IDE</strong> 已可直接執行 <code>/swarm</code> 與 <code>/run-workflow</code>。若你使用第三方 IDE 擴充套件（VS Code / JetBrains 等）而無法觸發，請在內建終端機執行 <code>agy</code>，或以支援 ACP 的編輯器連接 <code>agy acp</code>。' +
       '</div>' +
+      renderMultiAgentSelector() +
       '<h2 class="section-heading" id="sec-advanced-list">/swarm 與 /run-workflow 實戰指令</h2>' +
-      cardsHtml
-    );
-  }
-
-  function renderEditorFeaturesChapter() {
-    var chapter = getChapter("editor-features");
-    var cardsHtml = DATA.editorFeatures.map(function (item) {
-      return renderFeatureCard(item, "實戰配合的入門註解 / Prompt");
-    }).join("");
-
-    return (
-      '<header class="doc-header">' +
-        '<h1 class="doc-title">' + escapeHtml(chapter.title) + '</h1>' +
-        '<p class="doc-lead">' + escapeHtml(chapter.lead) + '</p>' +
-      '</header>' +
-      renderDepthStatusBarHtml() +
-      '<h2 class="section-heading" id="sec-ide-ops">三大編輯器專屬操作</h2>' +
-      cardsHtml
+      cardsHtml +
+      renderSwarmDemoShowcase() +
+      renderComboPlaybook()
     );
   }
 
@@ -1262,22 +1256,68 @@
     }).join("");
   }
 
-  function renderCheatsheetChapter() {
-    var chapter = getChapter("cheatsheet");
+  function renderReferencePage() {
+    var chapter = getChapter("reference");
+    var remainingCmdsHtml = getRemainingCommands().map(function (item) {
+      return renderFeatureCard(item);
+    }).join("");
+
+    var skillsHtml = DATA.skillGroups.map(function (grp) {
+      var itemsHtml = grp.items.map(function (item) {
+        return renderFeatureCard(item, "不必背指令的入門自然語言 Prompt");
+      }).join("");
+      return (
+        '<h3 id="' + escapeHtml(grp.id) + '" style="margin:24px 0 6px;font-size:17.5px;">' + escapeHtml(grp.title) + '</h3>' +
+        '<p class="section-desc">' + escapeHtml(grp.description) + '</p>' +
+        itemsHtml
+      );
+    }).join("");
+
+    var platformRowsHtml = DATA.platformComparison.map(function (row) {
+      return (
+        '<tr>' +
+          '<td><strong>' + escapeHtml(row.surface) + '</strong></td>' +
+          '<td>' + escapeHtml(row.role) + '</td>' +
+          '<td>' + escapeHtml(row.highlights) + '</td>' +
+        '</tr>'
+      );
+    }).join("");
+
     var categories = [
       "全部",
       "安裝與設定",
-      "5 分鐘上手",
-      "網頁導覽範本",
+      "10 分鐘作品與心法",
       "三大符號",
-      "斜線指令",
+      "日常 5 指令",
+      "進階與其他指令",
       "內建 Skills",
       "多代理進階指令",
-      "IDE 編輯器操作"
+      "IDE 編輯器操作",
+      "網頁導覽範本"
     ];
     var chipsHtml = categories.map(function (cat) {
       var pressed = state.cheatsheetCategory === cat ? "true" : "false";
       return '<button type="button" class="filter-chip" aria-pressed="' + pressed + '" data-filter-cat="' + escapeHtml(cat) + '">' + escapeHtml(cat) + '</button>';
+    }).join("");
+
+    var vpHtml = DATA.vitepressTemplates.map(function (tpl) {
+      return renderFeatureCard(tpl, "萬用網頁導覽 Prompt 範本");
+    }).join("");
+
+    var ew = DATA.extensionWorkshops || {};
+    var workshopCardsHtml = (ew.items || []).map(function (w) {
+      return (
+        '<article class="workshop-card" id="' + escapeHtml(w.id) + '">' +
+          '<span class="badge badge-skill" style="width:fit-content;">' + escapeHtml(w.badge) + '</span>' +
+          '<h3>' + escapeHtml(w.title) + '</h3>' +
+          '<p>' + escapeHtml(w.summary) + '</p>' +
+          '<a href="' + escapeHtml(w.url) + '" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="width:100%;justify-content:center;">前往該工作坊單元 ↗</a>' +
+        '</article>'
+      );
+    }).join("");
+
+    var refsHtml = DATA.references.map(function (ref) {
+      return '<li><a href="' + escapeHtml(ref.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(ref.title) + '</a></li>';
     }).join("");
 
     return (
@@ -1286,13 +1326,57 @@
         '<p class="doc-lead">' + escapeHtml(chapter.lead) + '</p>' +
       '</header>' +
       renderDepthStatusBarHtml() +
+
+      '<h2 class="section-heading" id="sec-ref-commands">其餘 6 + 1 項官方 IDE 斜線指令（完整參考）</h2>' +
+      '<p class="section-desc" id="cmd-exec">包含付費方案進階模式（<code>/boost</code>、<code>/teamwork</code>）、對話內排程／插話／客製化（<code>/schedule</code>、<code>/btw</code>、<code>/agy-customizations</code>、<code>/plugin</code>）以及指定編輯器擴充的 <code>/usage</code>（與第 3 頁 5 項核心指令合計 11 + 1 官方清單）：</p>' +
+      '<span id="cmd-tools"></span><span id="cmd-custom"></span><span id="cmd-quota"></span>' +
+      remainingCmdsHtml +
+
+      '<h2 class="section-heading" id="sec-ref-skills">IDE 實測可用內建 Skills（全部 8 項）</h2>' +
+      '<div class="callout">' +
+        '<strong>關於本節 8 項 Skills 清單（2026-12-09 獨立版 IDE 實測觀察）</strong>' +
+        '官方文件目前未公開固定「IDE 內建 Skills 完整清單」（且表格將 <code>/antigravity-guide</code> 斜線指令列於 App／CLI），以下 8 項整理自 2026-12-09 獨立版 Antigravity IDE 實測觀察。每回合代理都會看到可用 Skills 的名稱與用途摘要，只要自然語言符合情境就會自動讀取 <code>SKILL.md</code> 執行；也可直接點名該 Skill 名稱強制採用。' +
+      '</div>' +
+      skillsHtml +
+
+      '<h2 class="section-heading" id="sec-platform">三種介面定位比較（App / CLI / IDE）</h2>' +
+      '<p class="section-desc">Antigravity 三個介面共用同一套本機設定根目錄（<code>~/.gemini/config/</code>），但各自的定位與專屬介面功能不同：</p>' +
+      '<details class="advanced-drawer" id="drawer-overview-platform">' +
+        '<summary class="advanced-drawer-summary">展開三種介面定位比較（IDE / App / CLI）</summary>' +
+        '<div class="advanced-drawer-body">' +
+          '<div class="table-wrap" style="margin:0;">' +
+            '<table class="doc-table table-platform">' +
+              '<thead><tr><th>平台介面</th><th>主要定位</th><th>代表性能力</th></tr></thead>' +
+              '<tbody>' + platformRowsHtml + '</tbody>' +
+            '</table>' +
+          '</div>' +
+          '<p class="table-scroll-hint" style="margin:4px 0 0;">提示：手機版表格可左右滑動檢視完整欄位</p>' +
+        '</div>' +
+      '</details>' +
+
+      '<h2 class="section-heading" id="sec-cheatsheet">Prompt 速查表（全站可複製＋即時篩選）</h2>' +
+      '<p class="section-desc" id="sec-cheatsheet-list">彙整全手冊入門與進階 Prompt，可按分類或關鍵字快速過濾並一鍵複製：</p>' +
       '<div class="filter-bar">' +
         '<div class="filter-chips" role="group" aria-label="分類篩選">' + chipsHtml + '</div>' +
         '<label for="cheatsheet-search" class="visually-hidden">輸入關鍵字過濾 Prompt</label>' +
-        '<input id="cheatsheet-search" type="search" class="filter-input" placeholder="輸入指令名稱、功能或中文關鍵字過濾（例如：Excel、VitePress、重構、截圖）..." value="' + escapeHtml(state.cheatsheetQuery) + '" />' +
+        '<input id="cheatsheet-search" type="search" class="filter-input" placeholder="輸入指令名稱、功能或中文關鍵字過濾（例如：記憶翻牌、待確認、Excel、/plan）..." value="' + escapeHtml(state.cheatsheetQuery) + '" />' +
       '</div>' +
-      '<h2 class="section-heading" id="sec-cheatsheet-list">可直接複製的 Prompt 清單</h2>' +
-      '<div id="cheatsheet-list" class="cheatsheet-list">' + renderCheatsheetItemsHtml() + '</div>'
+      '<div id="cheatsheet-list" class="cheatsheet-list">' + renderCheatsheetItemsHtml() + '</div>' +
+
+      '<h2 class="section-heading" id="sec-vitepress-templates">附錄：把文件做成「VitePress 風格三欄式網頁導覽」範本</h2>' +
+      '<p class="section-desc">本導覽網站採用的靜態三欄結構範本收錄於此附錄抽屜，與 IDE 操作主線區隔：</p>' +
+      '<details class="advanced-drawer" id="drawer-vitepress-appendix">' +
+        '<summary class="advanced-drawer-summary">展開 VitePress 風格三欄式導覽萬用 Prompt 範本（精簡版＋完整版）</summary>' +
+        '<div class="advanced-drawer-body">' + vpHtml + '</div>' +
+      '</details>' +
+
+      '<h2 class="section-heading" id="sec-workshops">' + escapeHtml(ew.heading || "延伸實作工作坊") + '</h2>' +
+      '<p class="section-desc">' + escapeHtml(ew.intro || "") + '</p>' +
+      '<div class="workshop-grid">' + workshopCardsHtml + '</div>' +
+
+      '<h2 class="section-heading" id="sec-refs">參考來源與授權條款</h2>' +
+      '<ul>' + refsHtml + '</ul>' +
+      '<p class="section-desc">授權條款：文件說明採 <strong>CC BY 4.0</strong>，網頁與範例程式採 <strong>MIT License</strong>（詳見 <a href="LICENSE" target="_blank" rel="noopener noreferrer">LICENSE</a>）。</p>'
     );
   }
 
@@ -1520,67 +1604,103 @@
   function resolveHashRoute(rawHash) {
     var cleaned = (rawHash || "").replace(/^#/, "");
     if (!cleaned) {
-      return { chapterId: "overview", targetId: null, openAdvanced: false };
+      return { chapterId: "start", targetId: null, openAdvanced: false };
     }
     var parts = cleaned.split("?");
     var pathPart = parts[0];
     var queryPart = parts[1] || "";
     var openAdv = queryPart.indexOf("adv=1") !== -1;
 
+    var ch = null;
+    var itemSlug = null;
     if (pathPart.indexOf("/") !== -1) {
       var slashParts = pathPart.split("/");
-      var ch = slashParts[0];
-      var itemSlug = slashParts[1];
+      ch = slashParts[0];
+      itemSlug = slashParts[1] || null;
       if (DATA.chapters.some(function (c) { return c.id === ch; })) {
-        return { chapterId: ch, targetId: itemSlug || null, openAdvanced: openAdv };
+        return { chapterId: ch, targetId: itemSlug, openAdvanced: openAdv };
       }
-    }
-
-    if (DATA.chapters.some(function (c) { return c.id === pathPart; })) {
+    } else if (DATA.chapters.some(function (c) { return c.id === pathPart; })) {
       return { chapterId: pathPart, targetId: null, openAdvanced: openAdv };
+    } else {
+      ch = pathPart;
     }
 
+    // Legacy chapter + section redirects
+    if (ch === "overview") {
+      if (itemSlug === "sec-dual-track") {
+        return { chapterId: "first-project", targetId: null, openAdvanced: openAdv };
+      }
+      if (itemSlug === "sec-platform" || itemSlug === "drawer-overview-platform") {
+        return { chapterId: "reference", targetId: "sec-platform", openAdvanced: true };
+      }
+      if (itemSlug === "sec-refs") {
+        return { chapterId: "reference", targetId: "sec-refs", openAdvanced: openAdv };
+      }
+      return { chapterId: "start", targetId: itemSlug, openAdvanced: openAdv };
+    }
+    if (ch === "setup") {
+      return { chapterId: "start", targetId: itemSlug || "sec-setup-install", openAdvanced: openAdv };
+    }
+    if (ch === "quickstart") {
+      if (itemSlug === "vp-one-liner" || itemSlug === "vp-standard" || itemSlug === "sec-vitepress-templates" || itemSlug === "drawer-vp-standard") {
+        var vpTarget = itemSlug === "drawer-vp-standard" ? "vp-standard" : itemSlug;
+        return { chapterId: "reference", targetId: vpTarget, openAdvanced: true };
+      }
+      return { chapterId: "first-project", targetId: itemSlug, openAdvanced: openAdv };
+    }
+    if (ch === "symbols") {
+      return { chapterId: "daily-core", targetId: itemSlug || "sec-symbols", openAdvanced: openAdv };
+    }
+    if (ch === "editor-features") {
+      return { chapterId: "daily-core", targetId: itemSlug || "sec-editor-ops", openAdvanced: openAdv };
+    }
+    if (ch === "slash-commands") {
+      if (!itemSlug || itemSlug === "cmd-plan") {
+        return { chapterId: "daily-core", targetId: itemSlug || "sec-top5-commands", openAdvanced: openAdv };
+      }
+      if (TOP5_COMMAND_IDS.indexOf(itemSlug.replace(/^item-/, "")) !== -1) {
+        return { chapterId: "daily-core", targetId: itemSlug, openAdvanced: openAdv };
+      }
+      return { chapterId: "reference", targetId: itemSlug, openAdvanced: openAdv };
+    }
+    if (ch === "builtin-skills") {
+      return { chapterId: "reference", targetId: itemSlug || "sec-ref-skills", openAdvanced: openAdv };
+    }
+    if (ch === "advanced-no-ui") {
+      return { chapterId: "multi-agent", targetId: itemSlug, openAdvanced: openAdv };
+    }
+    if (ch === "cheatsheet") {
+      return { chapterId: "reference", targetId: "sec-cheatsheet", openAdvanced: openAdv };
+    }
+
+    // Bare item / section anchors
     var stripped = pathPart.replace(/^item-/, "");
     var matchedItem = getAllPromptItems().find(function (it) { return it.id === stripped; });
     if (matchedItem) {
       return { chapterId: matchedItem.chapterId, targetId: matchedItem.id, openAdvanced: openAdv };
     }
 
-    if (pathPart === "sec-setup-install" || pathPart === "sec-setup-layout" || pathPart === "sec-setup-settings" || pathPart === "sec-setup-tools" || pathPart === "drawer-setup-advanced-settings" || pathPart === "drawer-setup-rules" || pathPart === "drawer-setup-cross-review" || pathPart.indexOf("setup-step-") === 0 || pathPart.indexOf("preset-") === 0 || pathPart.indexOf("setting-") === 0) {
-      return { chapterId: "setup", targetId: pathPart, openAdvanced: openAdv };
+    if (pathPart === "sec-setup-install" || pathPart === "sec-setup-layout" || pathPart === "sec-setup-settings" || pathPart === "sec-setup-tools" || pathPart === "sec-glossary" || pathPart === "sec-decision-map" || pathPart === "drawer-setup-advanced-settings" || pathPart === "drawer-setup-rules" || pathPart === "drawer-setup-cross-review" || pathPart.indexOf("setup-step-") === 0 || pathPart.indexOf("preset-") === 0 || pathPart.indexOf("setting-") === 0) {
+      return { chapterId: "start", targetId: pathPart, openAdvanced: openAdv };
     }
-    if (pathPart === "sec-combo-lab" || pathPart === "sec-plus-vs-at" || pathPart === "sec-each-symbol" || pathPart === "drawer-plus-vs-at") {
-      return { chapterId: "symbols", targetId: pathPart, openAdvanced: openAdv };
+    if (pathPart === "sec-memory-game" || pathPart === "sec-four-steps" || pathPart === "sec-samples-pack" || pathPart === "sec-warmup" || pathPart === "sec-dayzero" || pathPart === "sec-dual-track") {
+      return { chapterId: "first-project", targetId: pathPart, openAdvanced: openAdv };
     }
-    if (pathPart === "sec-dual-track" || pathPart === "sec-decision-map" || pathPart === "sec-platform" || pathPart === "sec-refs" || pathPart === "drawer-overview-platform") {
-      return { chapterId: "overview", targetId: pathPart, openAdvanced: openAdv };
+    if (pathPart === "sec-combo-lab" || pathPart === "sec-plus-vs-at" || pathPart === "sec-each-symbol" || pathPart === "sec-symbols" || pathPart === "sec-editor-ops" || pathPart === "sec-ide-ops" || pathPart === "sec-top5-commands" || pathPart === "drawer-plus-vs-at" || pathPart === "cmd-plan") {
+      return { chapterId: "daily-core", targetId: pathPart, openAdvanced: openAdv };
     }
-    if (pathPart === "sec-samples-pack" || pathPart === "sec-warmup" || pathPart === "sec-vitepress-templates" || pathPart === "sec-dayzero" || pathPart === "drawer-vp-standard") {
-      return { chapterId: "quickstart", targetId: pathPart, openAdvanced: openAdv };
-    }
-    if (pathPart === "sec-multi-agent" || pathPart === "sec-swarm-demo" || pathPart === "sec-combo-playbook" || pathPart === "sec-advanced-list" || stripped === "multi-agent-matrix" || pathPart.indexOf("swarm-role-") === 0 || stripped.indexOf("combo-stage-") === 0) {
+    if (pathPart === "sec-multi-agent" || pathPart === "sec-swarm-demo" || pathPart === "sec-combo-playbook" || pathPart === "sec-advanced-list" || stripped === "multi-agent-matrix" || pathPart.indexOf("swarm-role-") === 0 || stripped.indexOf("combo-stage-") === 0 || (DATA.multiAgentCards || []).some(function (c) { return c.id === pathPart; })) {
       var advTarget = stripped === "multi-agent-matrix"
         ? "item-multi-agent-matrix"
         : (stripped.indexOf("combo-stage-") === 0 ? "item-" + stripped : pathPart);
-      return { chapterId: "advanced-no-ui", targetId: advTarget, openAdvanced: openAdv };
+      return { chapterId: "multi-agent", targetId: advTarget, openAdvanced: openAdv };
     }
-    if ((DATA.multiAgentCards || []).some(function (c) { return c.id === pathPart; })) {
-      return { chapterId: "advanced-no-ui", targetId: pathPart, openAdvanced: openAdv };
-    }
-    if (pathPart.indexOf("cmd-") === 0) {
-      return { chapterId: "slash-commands", targetId: pathPart, openAdvanced: openAdv };
-    }
-    if (pathPart.indexOf("skill-") === 0) {
-      return { chapterId: "builtin-skills", targetId: pathPart, openAdvanced: openAdv };
-    }
-    if (pathPart === "sec-ide-ops") {
-      return { chapterId: "editor-features", targetId: pathPart, openAdvanced: openAdv };
-    }
-    if (pathPart === "sec-cheatsheet-list") {
-      return { chapterId: "cheatsheet", targetId: pathPart, openAdvanced: openAdv };
+    if (pathPart === "sec-ref-commands" || pathPart === "sec-ref-skills" || pathPart === "sec-platform" || pathPart === "drawer-overview-platform" || pathPart === "sec-cheatsheet" || pathPart === "sec-cheatsheet-list" || pathPart === "sec-vitepress-templates" || pathPart === "drawer-vitepress-appendix" || pathPart === "drawer-vp-standard" || pathPart === "sec-workshops" || pathPart === "sec-refs" || pathPart.indexOf("cmd-") === 0 || pathPart.indexOf("skill-") === 0) {
+      return { chapterId: "reference", targetId: pathPart, openAdvanced: openAdv || pathPart === "sec-platform" || pathPart === "sec-vitepress-templates" };
     }
 
-    return { chapterId: "overview", targetId: null, openAdvanced: false };
+    return { chapterId: "start", targetId: null, openAdvanced: false };
   }
 
   function highlightElement(target) {
@@ -1594,26 +1714,18 @@
 
   function renderChapter(chapterId, scrollTargetId, openAdvancedTarget) {
     var valid = DATA.chapters.some(function (c) { return c.id === chapterId; });
-    state.activeChapterId = valid ? chapterId : "overview";
+    state.activeChapterId = valid ? chapterId : "start";
 
-    if (state.activeChapterId === "overview") {
-      docArticle.innerHTML = renderOverview();
-    } else if (state.activeChapterId === "setup") {
-      docArticle.innerHTML = renderSetupChapter();
-    } else if (state.activeChapterId === "quickstart") {
-      docArticle.innerHTML = renderQuickstartChapter();
-    } else if (state.activeChapterId === "symbols") {
-      docArticle.innerHTML = renderSymbolsChapter();
-    } else if (state.activeChapterId === "slash-commands") {
-      docArticle.innerHTML = renderSlashCommandsChapter();
-    } else if (state.activeChapterId === "builtin-skills") {
-      docArticle.innerHTML = renderSkillsChapter();
-    } else if (state.activeChapterId === "advanced-no-ui") {
-      docArticle.innerHTML = renderAdvancedNoUiChapter();
-    } else if (state.activeChapterId === "editor-features") {
-      docArticle.innerHTML = renderEditorFeaturesChapter();
-    } else if (state.activeChapterId === "cheatsheet") {
-      docArticle.innerHTML = renderCheatsheetChapter();
+    if (state.activeChapterId === "start") {
+      docArticle.innerHTML = renderStartPage();
+    } else if (state.activeChapterId === "first-project") {
+      docArticle.innerHTML = renderFirstProjectPage();
+    } else if (state.activeChapterId === "daily-core") {
+      docArticle.innerHTML = renderDailyCorePage();
+    } else if (state.activeChapterId === "multi-agent") {
+      docArticle.innerHTML = renderMultiAgentPage();
+    } else if (state.activeChapterId === "reference") {
+      docArticle.innerHTML = renderReferencePage();
     }
 
     renderSidebar();
@@ -1642,6 +1754,12 @@
             : target.querySelector(".advanced-drawer");
           if (!drawer && (scrollTargetId === "sec-multi-agent" || scrollTargetId.indexOf("ma-") === 0)) {
             drawer = document.getElementById("item-multi-agent-matrix");
+          }
+          if (!drawer && scrollTargetId === "sec-platform") {
+            drawer = document.getElementById("drawer-overview-platform");
+          }
+          if (!drawer && scrollTargetId === "sec-vitepress-templates") {
+            drawer = document.getElementById("drawer-vitepress-appendix");
           }
           if (drawer) drawer.open = true;
         }
@@ -1710,7 +1828,7 @@
 
     extras.push({
       id: "sec-multi-agent",
-      chapterId: "advanced-no-ui",
+      chapterId: "multi-agent",
       category: "多代理選擇指南",
       name: "多代理 5 選 1 指南（Subagents / boost / swarm / teamwork / run-workflow）",
       alias: "多代理這幾個，怎麼選？ 雙開協作 實戰教學",
@@ -1732,7 +1850,7 @@
       }).join(" ");
       extras.push({
         id: card.id,
-        chapterId: "advanced-no-ui",
+        chapterId: "multi-agent",
         category: "多代理 5 選 1",
         name: card.name,
         alias: card.trigger,
@@ -1749,34 +1867,33 @@
     });
 
     if (DATA.setupGuide) {
-      var sg = DATA.setupGuide;
       extras.push({
         id: "sec-setup-install",
-        chapterId: "setup",
+        chapterId: "start",
         category: "安裝與設定",
         name: "下載安裝 Antigravity IDE (Standalone)、個人 Gmail 與開資料夾",
-        alias: "x64 ARM64 Apple Silicon Intel File Open Folder Claude Code Codex",
-        summary: "下載 Antigravity IDE (Standalone) 而非 App / CLI、檢查 Windows/Mac 架構、用個人 Gmail 登入並以 File → Open Folder 開啟獨立資料夾。",
-        when: "第一次安裝 Antigravity IDE、想加裝 Claude Code / Codex 交叉審查擴充套件時。",
+        alias: "x64 ARM64 Apple Silicon Intel File Open Folder Download ZIP antigravity-ide-guide Claude Code Codex",
+        summary: "下載 Antigravity IDE (Standalone) 而非 App / CLI、檢查 Windows/Mac 架構、用個人 Gmail 登入並以 File → Open Folder 開啟資料夾。",
+        when: "第一次安裝 Antigravity IDE、取得 antigravity-ide-guide/ 或想加裝 Claude Code / Codex 交叉審查擴充套件時。",
         note: "",
         prompt: "",
         advanced: null
       });
       extras.push({
         id: "sec-setup-layout",
-        chapterId: "setup",
+        chapterId: "start",
         category: "安裝與設定",
         name: "四區塊 IDE 介面圖與 Secondary Side Bar 右側配置",
         alias: "View Appearance Secondary Side Bar Files Explorer Editor Right Agent Panel Far-Right Agent Icons Thinking Level",
         summary: "認識 Files Explorer、Editor、Right Agent Panel 與 Far-Right Agent Icons，並透過 View → Appearance → Secondary Side Bar 把對話與終端機移至右側。",
-        when: "想整理 IDE 版面動線、切換 Low / Med / High Thinking Level 時。",
+        when: "想整理 IDE 版面動線、切換 Low / Medium / High / Extra Thinking Level 時。",
         note: "",
         prompt: "",
         advanced: null
       });
       extras.push({
         id: "sec-setup-settings",
-        chapterId: "setup",
+        chapterId: "start",
         category: "安裝與設定",
         name: "權限預設（Request Review / Auto / Turbo）與 Accept / Run 操作",
         alias: "Request Review Auto Turbo Allow Ask Deny read_file write_file command read_url execute_url download_url mcp Accept Run sudo macOS",
@@ -1788,11 +1905,11 @@
       });
       extras.push({
         id: "drawer-setup-advanced-settings",
-        chapterId: "setup",
+        chapterId: "start",
         category: "安裝與設定",
         name: "IDE + App 共用核心設定 vs App 專屬開關對照（Interface Layout / Prevent Sleep）",
         alias: "Interface Layout Knowledge Work Software Engineering Prevent Sleep Terminal Sandbox Orchestrator Executor Queued Messages Thinking Level Low Medium High Extra",
-        summary: "釐清 Interface Layout（Knowledge Work / Software Engineering）與 Prevent Sleep 為 App-Only 設定，IDE 使用者改用 View → Appearance 與系統電源設定。",
+        summary: "釐清 Interface Layout（Knowledge Work / Software Engineering）與 Prevent Sleep 為 App-Only 設定，IDE 使用者改用 View → Appearance 與系統電源設定；說明 IDE Terminal Sandbox 預設關閉。",
         when: "在 Standalone IDE 找不到 Interface Layout、Prevent Sleep，或想設定 Terminal Sandbox / Orchestrator 分工時。",
         note: "",
         prompt: "",
@@ -1800,15 +1917,16 @@
       });
     }
 
-    if (DATA.dualTrackRoadmap && DATA.dualTrackRoadmap.tracks) {
+    if (DATA.glossaryAndTroubleshooting) {
+      var gt = DATA.glossaryAndTroubleshooting;
       extras.push({
-        id: "sec-dual-track",
-        chapterId: "overview",
-        category: "學習路線",
-        name: DATA.dualTrackRoadmap.heading,
-        alias: "CSV 報價單 /swarm 天際滑翔",
-        summary: DATA.dualTrackRoadmap.description,
-        when: DATA.dualTrackRoadmap.tracks.map(function (t) { return t.title + " " + t.description; }).join(" "),
+        id: "sec-glossary",
+        chapterId: "start",
+        category: "安裝與設定",
+        name: gt.heading,
+        alias: "名詞小辭典 常見排錯表 PowerShell sudo PATH Request Review @ 找不到",
+        summary: "用白話解釋 Prompt、工作區、Accept/Run、Diff、終端機與常見新手排錯對策。",
+        when: "剛入門看到專有名詞或遇上終端機權限、PATH、密碼輸入沒反應時。",
         note: "",
         prompt: "",
         advanced: null
@@ -1819,7 +1937,7 @@
       var demo = DATA.swarmDemoShowcase;
       extras.push({
         id: "sec-swarm-demo",
-        chapterId: "advanced-no-ui",
+        chapterId: "multi-agent",
         category: "Swarm 實戰 Demo",
         name: "Sky Glider /swarm 多模組實戰 Demo（@coordinator）",
         alias: "天際滑翔小遊戲 samples/swarm-sky-glider/",
@@ -1832,7 +1950,7 @@
       (demo.roles || []).forEach(function (role) {
         extras.push({
           id: "swarm-role-" + role.id,
-          chapterId: "advanced-no-ui",
+          chapterId: "multi-agent",
           category: "Swarm 角色任務卡",
           name: role.handle + " — " + role.roleTitle + "（Sky Glider）",
           alias: (role.owns || []).join(" "),
@@ -1849,12 +1967,27 @@
       var cp = DATA.comboPlaybook;
       extras.push({
         id: "sec-combo-playbook",
-        chapterId: "advanced-no-ui",
+        chapterId: "multi-agent",
         category: "三階段接力流程",
         name: cp.title,
         alias: "接力 混用 /boost /swarm /plan /grill-me",
         summary: cp.intro,
         when: cp.warningTitle + "：" + cp.warningBody,
+        note: "",
+        prompt: "",
+        advanced: null
+      });
+    }
+
+    if (DATA.extensionWorkshops && DATA.extensionWorkshops.items) {
+      extras.push({
+        id: "sec-workshops",
+        chapterId: "reference",
+        category: "延伸實作工作坊",
+        name: DATA.extensionWorkshops.heading,
+        alias: "Vite 記憶翻牌 frontend-design Office 核銷憑證 voucher OCR",
+        summary: DATA.extensionWorkshops.intro,
+        when: DATA.extensionWorkshops.items.map(function (w) { return w.title + " " + w.summary; }).join(" "),
         note: "",
         prompt: "",
         advanced: null
@@ -1963,8 +2096,8 @@
     closeSearchModal(false);
     if (item.id && item.id.indexOf("scenario-") === 0) {
       state.activeScenarioId = item.id.replace("scenario-", "");
-      pushHashIfChanged("#symbols/sec-combo-lab");
-      renderChapter("symbols", "sec-combo-lab", false);
+      pushHashIfChanged("#daily-core/sec-combo-lab");
+      renderChapter("daily-core", "sec-combo-lab", false);
       return;
     }
     pushHashIfChanged(buildHashString(item.chapterId, item.id, entry.matchedAdvanced));
@@ -1975,7 +2108,7 @@
     state.activeScenarioId = scenarioId;
     var existing = document.getElementById("sec-symbol-lab");
     if (!existing) {
-      renderChapter("symbols");
+      renderChapter("daily-core", "sec-combo-lab", false);
       return;
     }
     existing.outerHTML = renderSymbolLab();
@@ -2022,8 +2155,8 @@
       var targetItem = jumpLink.getAttribute("data-jump-item");
       if (targetItem && targetItem.indexOf("scenario-") === 0) {
         state.activeScenarioId = targetItem.replace("scenario-", "");
-        pushHashIfChanged("#symbols/sec-combo-lab");
-        renderChapter("symbols", "sec-combo-lab", false);
+        pushHashIfChanged("#daily-core/sec-combo-lab");
+        renderChapter("daily-core", "sec-combo-lab", false);
       } else {
         pushHashIfChanged(buildHashString(targetCh, targetItem, false));
         renderChapter(targetCh, targetItem, false);

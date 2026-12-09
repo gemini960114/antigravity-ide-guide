@@ -24,17 +24,15 @@ GitHub Repository（原始碼與練習檔）：**[https://github.com/gemini96011
   - **Track A（前半段入門）**：CSV／Markdown 報價單、週會與開銷 6 檔實作包（`2026_Q4_price_list.csv`、`client_request_draft.md`、`pricing_rules.md`、`meeting_notes.md`、`monthly_expenses.csv`、`report_style_rules.md` 與參考解答），可直接搭配 IDE 的 `+ → Files` 與 `@` 練習。
   - **Track B（後半段進階壓軸）**：[samples/swarm-sky-glider/](./samples/swarm-sky-glider/README.md) 天際滑翔（Sky Glider）多模組 `/swarm` 實戰專案——零套件依賴純靜態 ES Modules，內附 4 角色檔案所有權分工、`node --test tests/world_math.test.mjs` 單元測試，以及**[線上直接試玩連結](https://gemini960114.github.io/antigravity-ide-guide/samples/swarm-sky-glider/)**。
 
-## 章節導覽架構（Markdown 與網頁版同步）
+## 章節導覽架構（5 頁精簡主線 · Markdown 與網頁版同步）
 
-1. **總覽與情境選指令地圖**：快速對應目標與工具、Track A / Track B 雙軌路線與 App / CLI / IDE 定位比較
-2. **安裝與初始設定 Antigravity IDE（上手必看）**：下載避雷、四區版面、IDE vs App 設定差異、權限預設與 2 組環境檢查 Prompt
-3. **5 分鐘快速上手**：開工前 4 觀念、`samples/` 練習檔與三分鐘熱身
-4. **三大常用符號實戰：`+`、`@`、`/`**：加掛原料、句中點名、工作模式切換與三大綜合情境
-5. **官方正式支援的 IDE 斜線指令（11 + 1 項）**：`/plan`、`/grill-me`、`/goal`、`/boost`、`/teamwork`、`/browser`、`/schedule`、`/btw`、`/learn`、`/agy-customizations`、`/plugin` 與 `/usage`
-6. **IDE 實測可用內建 Skills（8 項）**：2026-12-09 實測觀察清單（`permissioned-github`、`agy-customizations`、`plugin`、`antigravity-guide`、`migrate-agent-settings`、`migrate-workflows`、`document_deliverables`、`conversations`）
-7. **多代理選擇指南與進階指令**：5 選 1 指南、`/swarm`、`/run-workflow`、Sky Glider 4 角色 Demo 與三階段接力流程
-8. **IDE 編輯器獨有操作（3 項）**：Antigravity Tab、`Ctrl+I` / `Cmd+I` 與 Code Lenses / Diagnostic Auto-Fix
-9. **附錄與延伸閱讀**：附錄 A（全手冊 Prompt 速查表）、附錄 B（VitePress 網頁導覽範本）與官方參考資源
+1. **起步與安裝設定**：情境速查、安裝 3 步（含 GitHub ZIP 下載與 `Open Folder`）、四區版面圖（`Secondary Side Bar`）、權限預設與 IDE vs App 對照、環境健檢雙 Prompt、名詞小辭典與排錯表
+2. **10 分鐘第一個作品與實戰心法**：4 個保底觀念、**單一 HTML 記憶翻牌**（免 Vite / npm，雙擊即玩）、**四步提問心法（CSV 報價單「待確認」演練）** 與 `samples/` 練習包
+3. **日常核心：三大符號、編輯器與 5 大常用指令**：`+` / `@` / `/` 實戰與實驗室、IDE 編輯器 3 大操作（Tab、`Ctrl+I`、Code Lenses）與日常 5 指令（`/plan`、`/grill-me`、`/goal`、`/browser`、`/learn`）
+4. **多代理進階（`/boost`、`/swarm` 與實戰 Demo）**：5 選 1 指南、2026-12-09 獨立版 IDE 實測紀錄、`/swarm` & `/run-workflow`、Sky Glider 4 角色 Demo 與三階段接力流程
+5. **完整參考字典、Prompt 速查表與延伸工作坊**：其餘 `6 + 1` 項指令、IDE 實測 8 項 Skills、三種介面比較、全站 Prompt 速查表、VitePress 附錄範本與 [AI 研究工作坊](https://gemini960114.github.io/ai-workshop-research/) 延伸單元 01–04
+
+> 註：舊版章節與深連結網址（如 `#setup`、`#quickstart`、`#slash-commands`、`#builtin-skills`、`#cheatsheet` 等）在網頁版均自動對應導向對應的新頁與區塊。
 
 ## 本機預覽方式
 
