@@ -24,7 +24,8 @@
     cheatsheetQuery: "",
     searchOpen: false,
     searchResults: [],
-    searchSelectedIndex: 0
+    searchSelectedIndex: 0,
+    lastSearchTrigger: null
   };
 
   var docArticle = document.getElementById("doc-article");
@@ -41,9 +42,24 @@
   var searchResultsEl = document.getElementById("search-results");
   var closeSearchBtn = document.getElementById("close-search-btn");
   var copyToast = document.getElementById("copy-toast");
+  var markdownGuideLink = document.getElementById("markdown-guide-link");
 
   var tocObserver = null;
   var toastTimer = null;
+
+  function getMarkdownGuideHref() {
+    if (window.location && /\.github\.io$/i.test(window.location.hostname || "")) {
+      return "https://github.com/gemini960114/antigravity-ide-guide/blob/main/antigravity-ide-guide.md";
+    }
+    return "antigravity-ide-guide.md";
+  }
+
+  function getSamplesReadmeHref() {
+    if (window.location && /\.github\.io$/i.test(window.location.hostname || "")) {
+      return "https://github.com/gemini960114/antigravity-ide-guide/blob/main/samples/README.md";
+    }
+    return "samples/README.md";
+  }
 
   function escapeHtml(text) {
     return String(text)
@@ -108,29 +124,39 @@
 
   function getChapterCounts(id) {
     if (id === "quickstart") return String(DATA.quickstartSteps.length + DATA.vitepressTemplates.length);
-    if (id === "symbols") return "3";
-    if (id === "slash-commands") return "12";
-    if (id === "builtin-skills") return "8";
-    if (id === "advanced-no-ui") return "2";
-    if (id === "editor-features") return "3";
+    if (id === "symbols") return String(DATA.symbolPrimer.length + DATA.symbolScenarios.length);
+    if (id === "slash-commands") {
+      return String(DATA.slashCommandGroups.reduce(function (n, g) { return n + g.items.length; }, 0));
+    }
+    if (id === "builtin-skills") {
+      return String(DATA.skillGroups.reduce(function (n, g) { return n + g.items.length; }, 0));
+    }
+    if (id === "advanced-no-ui") return String(DATA.advancedNoUiItems.length);
+    if (id === "editor-features") return String(DATA.editorFeatures.length);
     if (id === "cheatsheet") return String(getAllPromptItems().length);
     return "";
   }
 
   function renderPrepBox(prep) {
     if (!prep) return "";
+    var isFileProto = window.location && window.location.protocol === "file:";
     var filesHtml = (prep.files || []).map(function (f) {
+      var dlAttr = isFileProto ? "" : " download";
       return (
-        '<a class="sample-pill" href="' + escapeHtml(f.path) + '" download>' +
-          '<span>↓</span>' +
+        '<a class="sample-pill" href="' + escapeHtml(f.path) + '" target="_blank" rel="noopener noreferrer"' + dlAttr + '>' +
+          '<span>' + (isFileProto ? "↗" : "↓") + '</span>' +
           '<span>' + escapeHtml(f.label) + '</span>' +
         '</a>'
       );
     }).join("");
+    var snippetHtml = prep.snippet
+      ? '<pre class="prep-snippet">' + escapeHtml(prep.snippet) + '</pre>'
+      : "";
     return (
       '<div class="prep-box">' +
-        '<div class="prep-title">步驟 1：先準備檔案與點擊「+」選檔</div>' +
+        '<div class="prep-title">步驟 1：先準備檔案與操作</div>' +
         '<p class="prep-action">' + escapeHtml(prep.action) + '</p>' +
+        snippetHtml +
         (filesHtml ? '<div class="prep-files">' + filesHtml + '</div>' : '') +
       '</div>'
     );
@@ -150,6 +176,7 @@
         badgeClass: "badge-support",
         summary: step.summary,
         when: step.expected,
+        note: step.whyBetter,
         prep: step.prep || null,
         prompt: step.prompt,
         advanced: null
@@ -161,8 +188,8 @@
     DATA.symbolPrimer.forEach(function (item) {
       list.push(Object.assign({
         chapterId: "symbols",
-        name: item.symbol + " 符號",
-        alias: item.title
+        name: item.title,
+        alias: item.symbol + " 符號"
       }, item));
     });
     DATA.symbolScenarios.forEach(function (sc) {
@@ -177,6 +204,7 @@
         badgeClass: "badge-support",
         summary: sc.description,
         when: "同時串聯多種來源與模式時",
+        note: (sc.breakdown || []).join("；"),
         prep: sc.prep || null,
         prompt: sc.rawPrompt,
         advanced: null
@@ -217,11 +245,13 @@
   function renderAdvancedDrawer(advanced) {
     if (!advanced) return "";
     var isOpenAttr = state.depthMode === "advanced" ? " open" : "";
+    var advPrepHtml = renderPrepBox(advanced.prep);
     return (
       '<details class="advanced-drawer"' + isOpenAttr + '>' +
         '<summary class="advanced-drawer-summary">展開進階實戰、踩坑提醒與對比</summary>' +
         '<div class="advanced-drawer-body">' +
-          renderPromptBox(advanced.prompt, "工程／研究實戰 Prompt") +
+          advPrepHtml +
+          renderPromptBox(advanced.prompt, advanced.prep ? "步驟 2：工程／研究實戰 Prompt" : "工程／研究實戰 Prompt") +
           '<p class="advanced-meta-block"><strong>常見踩坑與避雷：</strong>' + escapeHtml(advanced.pitfalls) + '</p>' +
           '<p class="advanced-meta-block"><strong>相近功能怎麼選：</strong>' + escapeHtml(advanced.compare) + '</p>' +
         '</div>' +
@@ -251,6 +281,7 @@
   }
 
   function renderOverview() {
+    var overviewChapter = getChapter("overview");
     var decisionRowsHtml = DATA.decisionMap.map(function (row) {
       return (
         '<tr>' +
@@ -281,8 +312,8 @@
 
     return (
       '<section class="hero-panel">' +
-        '<h1>Google Antigravity IDE 實戰導覽與 Prompt 手冊</h1>' +
-        '<p>這份手冊把 <strong>新手好上手</strong> 和 <strong>工程實戰深度</strong> 做成雙層閱讀：每項功能先給你一句白話說明與立刻能跑的入門 Prompt；想深究實務避雷、高階寫法或功能比較，隨時點開「進階實戰」抽屜（或點右上角 <strong>進階全開</strong> 一次展開）。</p>' +
+        '<h1>' + escapeHtml(overviewChapter.title) + '</h1>' +
+        '<p>' + escapeHtml(overviewChapter.lead) + '</p>' +
         '<div class="hero-actions">' +
           '<a href="#quickstart" class="btn-primary" data-nav="quickstart">先做 5 分鐘快速上手</a>' +
           '<a href="#symbols" class="btn-secondary" data-nav="symbols">認識 + @ / 三大符號</a>' +
@@ -291,26 +322,28 @@
       '</section>' +
 
       '<h2 class="section-heading" id="sec-decision-map">情境選指令地圖：我想做什麼 → 用哪個？</h2>' +
-      '<p class="section-desc">不用先背指令名稱，先看右邊你想解決的情境，點擊藍色推薦按鈕就能直接跳到該功能卡片與範例 Prompt：</p>' +
+      '<p class="section-desc">不用先背指令名稱，先看左欄你想解決的情境，點擊藍色推薦按鈕就能直接跳到該功能卡片與範例 Prompt：</p>' +
       '<div class="table-wrap">' +
         '<table class="doc-table">' +
           '<thead><tr><th>你的目標情境</th><th>推薦使用的功能（點擊直達）</th><th>為什麼選它</th></tr></thead>' +
           '<tbody>' + decisionRowsHtml + '</tbody>' +
         '</table>' +
       '</div>' +
+      '<p class="table-scroll-hint">提示：手機版表格可左右滑動檢視完整欄位</p>' +
 
       '<h2 class="section-heading" id="sec-platform">三種介面定位比較（App / CLI / IDE）</h2>' +
-      '<p class="section-desc">Antigravity 三個介面共用同一套本機 Agent Runtime 與設定目錄，但各自的強項與專屬介面功能不同：</p>' +
+      '<p class="section-desc">Antigravity 三個介面共用同一套本機設定根目錄（<code>~/.gemini/config/</code>），但各自的強項與專屬介面功能不同：</p>' +
       '<div class="table-wrap">' +
         '<table class="doc-table">' +
           '<thead><tr><th>平台介面</th><th>主要定位</th><th>代表性能力</th></tr></thead>' +
           '<tbody>' + platformRowsHtml + '</tbody>' +
         '</table>' +
       '</div>' +
+      '<p class="table-scroll-hint">提示：手機版表格可左右滑動檢視完整欄位</p>' +
 
       '<div class="callout">' +
-        '<strong>關於 /swarm 與 /run-workflow 的特別說明</strong>' +
-        '在 IDE 輸入框確實看得到也能觸發 <code>/swarm</code>，因為後端會照常派出多代理分工；但 IDE 沒有 App 的側邊 Swarm 看板與 CLI 的 <code>/swarm board</code>，詳細限制與控場方法請見「進階共跑指令」章節。' +
+        '<strong>關於 /swarm 與 /run-workflow 的說明</strong>' +
+        '官方文件將 <code>/swarm</code> 與 <code>/run-workflow</code> 列為 <strong>Antigravity App 與 Antigravity CLI 專屬</strong>（IDE 需在內建終端機執行 <code>agy</code>，或透過 <code>agy acp</code> 連接才支援）；詳細說明與 IDE 內的替代方案請見「App / CLI 進階指令」章節。' +
       '</div>' +
 
       '<h2 class="section-heading" id="sec-refs">參考影片與官方來源</h2>' +
@@ -320,6 +353,17 @@
 
   function renderQuickstartChapter() {
     var chapter = getChapter("quickstart");
+    var isFileProto = window.location && window.location.protocol === "file:";
+
+    var dayZeroHtml = DATA.dayZeroGuide.map(function (item) {
+      return (
+        '<div class="dayzero-item">' +
+          '<strong>' + escapeHtml(item.title) + '</strong>' +
+          '<p>' + escapeHtml(item.detail) + '</p>' +
+        '</div>'
+      );
+    }).join("");
+
     var stepsHtml = DATA.quickstartSteps.map(function (step) {
       return (
         '<article class="quickstart-step" id="item-' + escapeHtml(step.id) + '">' +
@@ -337,6 +381,7 @@
     }).join("");
 
     var samplesHtml = DATA.sampleFiles.map(function (sf) {
+      var dlAttr = isFileProto ? "" : " download";
       return (
         '<div class="sample-card">' +
           '<div>' +
@@ -348,8 +393,20 @@
           '</div>' +
           '<div class="sample-card-foot">' +
             '<span>' + escapeHtml(sf.usedIn) + '</span>' +
-            '<a class="sample-pill" href="' + escapeHtml(sf.path) + '" download>↓ 下載</a>' +
+            '<a class="sample-pill" href="' + escapeHtml(sf.path) + '" target="_blank" rel="noopener noreferrer"' + dlAttr + '>' + (isFileProto ? "↗ 開啟" : "↓ 下載") + '</a>' +
           '</div>' +
+        '</div>'
+      );
+    }).join("");
+
+    var answerKeysHtml = DATA.sampleAnswerKeys.map(function (ak) {
+      var listHtml = ak.bullets.map(function (b) {
+        return '<li>' + escapeHtml(b) + '</li>';
+      }).join("");
+      return (
+        '<div style="margin-bottom:10px;">' +
+          '<strong>' + escapeHtml(ak.title) + '</strong>' +
+          '<ul style="margin:4px 0 0;padding-left:18px;font-size:13.5px;color:var(--ink-secondary);">' + listHtml + '</ul>' +
         '</div>'
       );
     }).join("");
@@ -363,9 +420,15 @@
         '<h1 class="doc-title">' + escapeHtml(chapter.title) + '</h1>' +
         '<p class="doc-lead">' + escapeHtml(chapter.lead) + '</p>' +
       '</header>' +
+      '<h2 class="section-heading" id="sec-dayzero">開始前的 4 個新手保底觀念</h2>' +
+      '<div class="dayzero-list">' + dayZeroHtml + '</div>' +
       '<h2 class="section-heading" id="sec-samples-pack">先下載實作練習檔案包（<code>samples/</code>）</h2>' +
-      '<p class="section-desc">不用自己造假資料！我們已依教學情境準備好真實的 CSV 與 Markdown 檔案，點選下載後即可直接用 IDE 的 <code>+ → Files</code> 實作（完整陷阱與解答說明見 <a href="samples/README.md" target="_blank" rel="noopener noreferrer">samples/README.md</a>）：</p>' +
+      '<p class="section-desc">不用自己造假資料！我們已準備好 6 個真實 CSV 與 Markdown 練習檔（完整說明也可見 <a href="' + escapeHtml(getSamplesReadmeHref()) + '" target="_blank" rel="noopener noreferrer">samples/README.md</a>）：</p>' +
       '<div class="sample-grid">' + samplesHtml + '</div>' +
+      '<details class="advanced-drawer" id="item-sample-answers">' +
+        '<summary class="advanced-drawer-summary">展開練習檔參考解答（核對 AI 有沒有漏抓陷阱）</summary>' +
+        '<div class="advanced-drawer-body">' + answerKeysHtml + '</div>' +
+      '</details>' +
       '<h2 class="section-heading" id="sec-warmup">三分鐘零壓力熱身</h2>' +
       '<p class="section-desc">第一次打開 Antigravity IDE 時，只要照順序做完這三步，就能掌握 80% 的日常順暢手感：</p>' +
       stepsHtml +
@@ -380,10 +443,10 @@
       return s.id === state.activeScenarioId;
     }) || DATA.symbolScenarios[0];
 
-    var tabsHtml = DATA.symbolScenarios.map(function (s) {
-      var selected = s.id === active.id ? "true" : "false";
+    var tabsHtml = DATA.symbolScenarios.map(function (s, idx) {
+      var isSelected = s.id === active.id;
       return (
-        '<button type="button" class="symbol-tab" role="tab" aria-selected="' + selected + '" data-scenario="' + escapeHtml(s.id) + '">' +
+        '<button type="button" class="symbol-tab" role="tab" id="tab-' + escapeHtml(s.id) + '" aria-controls="panel-symbol-lab" aria-selected="' + (isSelected ? "true" : "false") + '" tabindex="' + (isSelected ? "0" : "-1") + '" data-scenario="' + escapeHtml(s.id) + '" data-tab-index="' + idx + '">' +
           escapeHtml(s.tabLabel) +
         '</button>'
       );
@@ -409,16 +472,15 @@
     return (
       '<div class="symbol-lab" id="sec-symbol-lab">' +
         '<div class="symbol-lab-header">' +
-          '<span class="symbol-lab-title">三大符號組合實驗室（點擊切換情境）</span>' +
+          '<span class="symbol-lab-title">三大符號組合實驗室（點擊切換情境，可用 ← / → 鍵）</span>' +
           '<div class="symbol-tabs" role="tablist" aria-label="實戰情境切換">' + tabsHtml + '</div>' +
         '</div>' +
-        '<div class="symbol-lab-body">' +
+        '<div class="symbol-lab-body" id="panel-symbol-lab" role="tabpanel" aria-labelledby="tab-' + escapeHtml(active.id) + '">' +
           '<h3 style="margin:0 0 6px;font-size:17px;">' + escapeHtml(active.title) + '</h3>' +
           '<p class="symbol-scenario-meta">' + escapeHtml(active.description) + '</p>' +
           '<div class="symbol-legend">' +
             '<span class="token-chip token-slash">/ 切換模式</span>' +
-            '<span class="token-chip token-plus">+ 加掛檔案與媒體</span>' +
-            '<span class="token-chip token-at">@ 句中點名舊對話與程式碼</span>' +
+            '<span class="token-chip token-at">@ 句中點名工作區檔案或舊對話</span>' +
           '</div>' +
           renderPrepBox(active.prep) +
           '<div class="prompt-box">' +
@@ -493,8 +555,9 @@
           '<tbody>' + plusVsAtRows + '</tbody>' +
         '</table>' +
       '</div>' +
+      '<p class="table-scroll-hint">提示：手機版表格可左右滑動檢視完整欄位</p>' +
       '<h2 class="section-heading" id="sec-combo-lab">綜合實戰：一次打通 +、@、/</h2>' +
-      '<p class="section-desc">參考 YouTube 教學影片示範：與其來回解釋背景，不如在同一個輸入框內一次鎖定模式、原料與歷史脈絡。</p>' +
+      '<p class="section-desc">參考 YouTube 教學影片示範：與其來回解釋背景，不如先用 + 裝好真實檔案，再於同一句內用 / 與 @ 鎖定模式和規則。</p>' +
       renderSymbolLab()
     );
   }
@@ -559,10 +622,10 @@
         '<p class="doc-lead">' + escapeHtml(chapter.lead) + '</p>' +
       '</header>' +
       '<div class="callout is-amber">' +
-        '<strong>為什麼在 IDE 裡看得到、也能跑，但官方只寫 App 與 CLI？</strong>' +
-        'IDE、App 與 CLI 共用同一套本機 Runtime 與內建 Skills，所以後端多代理協作一樣會執行。但因為 IDE 缺少即時看板（App 的 Swarm 側邊欄、CLI 的 <code>/swarm board</code>），一旦個別 Worker 卡住或額度耗盡，較難第一時間目視掌握。' +
+        '<strong>為什麼不在 IDE 官方正式支援清單內？</strong>' +
+        '依據 Antigravity 官方文件，<code>/swarm</code> 與 <code>/run-workflow</code> 的正式支援介面為 <strong>Antigravity App 與 Antigravity CLI</strong>（App 具備側邊 Swarm 看板，CLI 具備 <code>/swarm board</code> 與 <code>Alt+S</code>）。若你在 IDE 裡想使用這兩個功能，請直接在 IDE 內建終端機執行 <code>agy</code>，或以支援 ACP 的編輯器連接 <code>agy acp</code>。' +
       '</div>' +
-      '<h2 class="section-heading" id="sec-advanced-list">可觸發項目與使用提醒</h2>' +
+      '<h2 class="section-heading" id="sec-advanced-list">App / CLI 進階指令與實務提醒</h2>' +
       cardsHtml
     );
   }
@@ -596,7 +659,17 @@
       var advText = item.advanced
         ? [item.advanced.prompt, item.advanced.pitfalls, item.advanced.compare].join(" ")
         : "";
-      var haystack = [item.name, item.title || "", item.category, item.summary, item.prompt, advText].join(" ").toLowerCase();
+      var haystack = [
+        item.name,
+        item.title || "",
+        item.alias || "",
+        item.category,
+        item.summary,
+        item.when || "",
+        item.note || "",
+        item.prompt,
+        advText
+      ].join(" ").toLowerCase();
       return haystack.indexOf(q) !== -1;
     });
 
@@ -610,10 +683,12 @@
       var advDrawer = item.advanced
         ? (
           '<details class="advanced-drawer"' + isOpenAttr + '>' +
-            '<summary class="advanced-drawer-summary">查看工程／研究實戰 Prompt 與避雷</summary>' +
+            '<summary class="advanced-drawer-summary">查看工程／研究實戰 Prompt、避雷與對比</summary>' +
             '<div class="advanced-drawer-body">' +
+              renderPrepBox(item.advanced.prep) +
               renderPromptBox(item.advanced.prompt, "工程／研究實戰 Prompt") +
               '<p class="advanced-meta-block"><strong>踩坑提醒：</strong>' + escapeHtml(item.advanced.pitfalls) + '</p>' +
+              '<p class="advanced-meta-block"><strong>相近功能怎麼選：</strong>' + escapeHtml(item.advanced.compare) + '</p>' +
             '</div>' +
           '</details>'
         )
@@ -626,10 +701,12 @@
               '<code>' + escapeHtml(item.name) + '</code>' +
               '<span class="cheatsheet-cat">' + escapeHtml(item.category) + '</span>' +
             '</div>' +
-            '<a href="#' + escapeHtml(item.chapterId) + '" class="topbar-link" data-jump-chapter="' + escapeHtml(item.chapterId) + '" data-jump-item="' + escapeHtml(item.id) + '">看詳細說明</a>' +
+            '<a href="#' + escapeHtml(item.chapterId) + '/' + escapeHtml(item.id) + '" class="topbar-link" data-jump-chapter="' + escapeHtml(item.chapterId) + '" data-jump-item="' + escapeHtml(item.id) + '">看詳細說明</a>' +
           '</div>' +
+          (item.when ? '<p class="feature-when" style="margin-bottom:8px;"><strong>使用時機：</strong>' + escapeHtml(item.when) + '</p>' : '') +
           renderPrepBox(item.prep) +
           renderPromptBox(item.prompt, item.summary) +
+          (item.note ? '<p class="feature-note" style="margin-top:8px;"><strong>重點：</strong>' + escapeHtml(item.note) + '</p>' : '') +
           advDrawer +
         '</div>'
       );
@@ -645,7 +722,7 @@
       "三大符號",
       "斜線指令",
       "內建 Skills",
-      "進階無 UI 指令",
+      "App / CLI 進階指令",
       "IDE 編輯器操作"
     ];
     var chipsHtml = categories.map(function (cat) {
@@ -683,7 +760,7 @@
       groupMap[ch.group].push(ch);
     });
 
-    sidebarLinks.innerHTML = groups.map(function (grp) {
+    var groupsHtml = groups.map(function (grp) {
       var links = grp.items.map(function (ch) {
         var activeClass = ch.id === state.activeChapterId ? " is-active" : "";
         var count = getChapterCounts(ch.id);
@@ -703,6 +780,17 @@
         '</div>'
       );
     }).join("");
+
+    var footerHtml = (
+      '<div class="sidebar-footer">' +
+        '<a href="' + escapeHtml(getMarkdownGuideHref()) + '" target="_blank" rel="noopener noreferrer" class="sidebar-link">' +
+          '<span>閱讀完整 Markdown 手冊</span>' +
+          '<span class="sidebar-count">↗</span>' +
+        '</a>' +
+      '</div>'
+    );
+
+    sidebarLinks.innerHTML = groupsHtml + footerHtml;
   }
 
   function renderPager() {
@@ -772,6 +860,14 @@
     });
   }
 
+  function updateBottomTocFallback() {
+    var headings = Array.prototype.slice.call(docArticle.querySelectorAll(".section-heading[id]"));
+    if (headings.length === 0) return;
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) {
+      setActiveToc(headings[headings.length - 1].id);
+    }
+  }
+
   function updateTopbarLinks() {
     var topLinks = document.querySelectorAll(".topbar-link[data-nav]");
     topLinks.forEach(function (link) {
@@ -791,6 +887,7 @@
     });
     var drawers = docArticle.querySelectorAll(".advanced-drawer");
     drawers.forEach(function (drawer) {
+      if (drawer.id === "item-sample-answers") return;
       drawer.open = state.depthMode === "advanced";
     });
   }
@@ -801,6 +898,74 @@
       localStorage.setItem("agy-ide-guide-depth", state.depthMode);
     } catch (e) {}
     syncDepthSwitchUI();
+  }
+
+  function buildHashString(chapterId, itemId, openAdv) {
+    var base = "#" + chapterId;
+    if (itemId) {
+      base += "/" + itemId;
+    }
+    if (openAdv) {
+      base += "?adv=1";
+    }
+    return base;
+  }
+
+  function pushHashIfChanged(hashStr) {
+    if (window.location.hash !== hashStr) {
+      history.pushState(null, "", hashStr);
+    }
+  }
+
+  function resolveHashRoute(rawHash) {
+    var cleaned = (rawHash || "").replace(/^#/, "");
+    if (!cleaned) {
+      return { chapterId: "overview", targetId: null, openAdvanced: false };
+    }
+    var parts = cleaned.split("?");
+    var pathPart = parts[0];
+    var queryPart = parts[1] || "";
+    var openAdv = queryPart.indexOf("adv=1") !== -1;
+
+    if (pathPart.indexOf("/") !== -1) {
+      var slashParts = pathPart.split("/");
+      var ch = slashParts[0];
+      var itemSlug = slashParts[1];
+      if (DATA.chapters.some(function (c) { return c.id === ch; })) {
+        return { chapterId: ch, targetId: itemSlug || null, openAdvanced: openAdv };
+      }
+    }
+
+    if (DATA.chapters.some(function (c) { return c.id === pathPart; })) {
+      return { chapterId: pathPart, targetId: null, openAdvanced: openAdv };
+    }
+
+    var stripped = pathPart.replace(/^item-/, "");
+    var matchedItem = getAllPromptItems().find(function (it) { return it.id === stripped; });
+    if (matchedItem) {
+      return { chapterId: matchedItem.chapterId, targetId: matchedItem.id, openAdvanced: openAdv };
+    }
+
+    if (pathPart === "sec-combo-lab" || pathPart === "sec-plus-vs-at" || pathPart === "sec-each-symbol") {
+      return { chapterId: "symbols", targetId: pathPart, openAdvanced: false };
+    }
+    if (pathPart === "sec-decision-map" || pathPart === "sec-platform" || pathPart === "sec-refs") {
+      return { chapterId: "overview", targetId: pathPart, openAdvanced: false };
+    }
+    if (pathPart === "sec-samples-pack" || pathPart === "sec-warmup" || pathPart === "sec-vitepress-templates" || pathPart === "sec-dayzero") {
+      return { chapterId: "quickstart", targetId: pathPart, openAdvanced: false };
+    }
+
+    return { chapterId: "overview", targetId: null, openAdvanced: false };
+  }
+
+  function highlightElement(target) {
+    if (!target) return;
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    target.classList.add("is-highlighted");
+    setTimeout(function () {
+      target.classList.remove("is-highlighted");
+    }, 1800);
   }
 
   function renderChapter(chapterId, scrollTargetId, openAdvancedTarget) {
@@ -830,7 +995,7 @@
     buildToc();
     updateTopbarLinks();
     syncDepthSwitchUI();
-    closeMobileSidebar();
+    closeMobileSidebar(false);
 
     if (scrollTargetId) {
       var target = document.getElementById("item-" + scrollTargetId) || document.getElementById(scrollTargetId);
@@ -839,27 +1004,31 @@
           var drawer = target.querySelector(".advanced-drawer");
           if (drawer) drawer.open = true;
         }
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
-        target.classList.add("is-highlighted");
-        setTimeout(function () {
-          target.classList.remove("is-highlighted");
-        }, 1800);
+        highlightElement(target);
         return;
       }
     }
     window.scrollTo(0, 0);
   }
 
-  function closeMobileSidebar() {
+  function closeMobileSidebar(restoreFocus) {
+    var wasOpen = sidebarEl.classList.contains("is-open");
     sidebarEl.classList.remove("is-open");
     sidebarBackdrop.hidden = true;
     mobileMenuBtn.setAttribute("aria-expanded", "false");
+    if (restoreFocus && wasOpen) {
+      mobileMenuBtn.focus();
+    }
   }
 
   function openMobileSidebar() {
     sidebarEl.classList.add("is-open");
     sidebarBackdrop.hidden = false;
     mobileMenuBtn.setAttribute("aria-expanded", "true");
+    var firstLink = sidebarEl.querySelector(".sidebar-link");
+    if (firstLink) {
+      firstLink.focus();
+    }
   }
 
   function toggleTheme() {
@@ -869,7 +1038,8 @@
     } catch (e) {}
   }
 
-  function openSearchModal() {
+  function openSearchModal(triggerEl) {
+    state.lastSearchTrigger = triggerEl || document.activeElement;
     state.searchOpen = true;
     searchModal.hidden = false;
     searchInput.value = "";
@@ -879,9 +1049,13 @@
     }, 10);
   }
 
-  function closeSearchModal() {
+  function closeSearchModal(restoreFocus) {
     state.searchOpen = false;
     searchModal.hidden = true;
+    searchInput.removeAttribute("aria-activedescendant");
+    if (restoreFocus !== false && state.lastSearchTrigger && typeof state.lastSearchTrigger.focus === "function") {
+      state.lastSearchTrigger.focus();
+    }
   }
 
   function updateSearchResults(query) {
@@ -894,7 +1068,16 @@
       });
     } else {
       all.forEach(function (item) {
-        var basicText = [item.name, item.title || "", item.alias || "", item.category, item.summary, item.prompt].join(" ").toLowerCase();
+        var basicText = [
+          item.name,
+          item.title || "",
+          item.alias || "",
+          item.category,
+          item.summary,
+          item.when || "",
+          item.note || "",
+          item.prompt
+        ].join(" ").toLowerCase();
         var advText = item.advanced
           ? [item.advanced.prompt, item.advanced.pitfalls, item.advanced.compare].join(" ").toLowerCase()
           : "";
@@ -915,14 +1098,16 @@
   function renderSearchResultsList() {
     if (state.searchResults.length === 0) {
       searchResultsEl.innerHTML = '<div class="search-empty">沒有符合的指令、Skill 或 Prompt 範例。</div>';
+      searchInput.removeAttribute("aria-activedescendant");
       return;
     }
     searchResultsEl.innerHTML = state.searchResults.map(function (entry, idx) {
       var item = entry.item;
-      var selectedClass = idx === state.searchSelectedIndex ? " is-selected" : "";
+      var isSelected = idx === state.searchSelectedIndex;
+      var selectedClass = isSelected ? " is-selected" : "";
       var tag = entry.matchedAdvanced ? item.category + " · 進階實戰" : item.category;
       return (
-        '<button type="button" role="option" aria-selected="' + (idx === state.searchSelectedIndex ? "true" : "false") + '" class="search-result-btn' + selectedClass + '" data-result-idx="' + idx + '">' +
+        '<button type="button" id="search-opt-' + idx + '" role="option" aria-selected="' + (isSelected ? "true" : "false") + '" class="search-result-btn' + selectedClass + '" data-result-idx="' + idx + '">' +
           '<div class="search-result-top">' +
             '<span class="search-result-name">' + escapeHtml(item.name) + '</span>' +
             '<span class="search-result-section">' + escapeHtml(tag) + '</span>' +
@@ -931,21 +1116,54 @@
         '</button>'
       );
     }).join("");
+
+    searchInput.setAttribute("aria-activedescendant", "search-opt-" + state.searchSelectedIndex);
+    var activeOpt = document.getElementById("search-opt-" + state.searchSelectedIndex);
+    if (activeOpt && typeof activeOpt.scrollIntoView === "function") {
+      activeOpt.scrollIntoView({ block: "nearest" });
+    }
   }
 
   function selectSearchResult(idx) {
     var entry = state.searchResults[idx];
     if (!entry) return;
     var item = entry.item;
-    closeSearchModal();
+    closeSearchModal(false);
     if (item.id && item.id.indexOf("scenario-") === 0) {
       state.activeScenarioId = item.id.replace("scenario-", "");
-      history.replaceState(null, "", "#symbols");
+      pushHashIfChanged("#symbols/sec-combo-lab");
       renderChapter("symbols", "sec-combo-lab", false);
       return;
     }
-    history.replaceState(null, "", "#" + item.chapterId);
+    pushHashIfChanged(buildHashString(item.chapterId, item.id, entry.matchedAdvanced));
     renderChapter(item.chapterId, item.id, entry.matchedAdvanced);
+  }
+
+  function switchScenarioInPlace(scenarioId, focusTab) {
+    state.activeScenarioId = scenarioId;
+    var existing = document.getElementById("sec-symbol-lab");
+    if (!existing) {
+      renderChapter("symbols");
+      return;
+    }
+    existing.outerHTML = renderSymbolLab();
+    if (focusTab) {
+      var newTab = document.querySelector('#sec-symbol-lab [data-scenario="' + scenarioId + '"]');
+      if (newTab) newTab.focus();
+    }
+  }
+
+  function updateCheatsheetCategoryInPlace(cat) {
+    state.cheatsheetCategory = cat;
+    var chips = document.querySelectorAll(".filter-chip[data-filter-cat]");
+    chips.forEach(function (chip) {
+      chip.setAttribute("aria-pressed", chip.getAttribute("data-filter-cat") === cat ? "true" : "false");
+    });
+    var listEl = document.getElementById("cheatsheet-list");
+    if (listEl) {
+      listEl.innerHTML = renderCheatsheetItemsHtml();
+      syncDepthSwitchUI();
+    }
   }
 
   // Global Event Delegation
@@ -960,7 +1178,7 @@
     if (navLink) {
       ev.preventDefault();
       var chId = navLink.getAttribute("data-nav");
-      history.replaceState(null, "", "#" + chId);
+      pushHashIfChanged("#" + chId);
       renderChapter(chId);
       return;
     }
@@ -972,10 +1190,10 @@
       var targetItem = jumpLink.getAttribute("data-jump-item");
       if (targetItem && targetItem.indexOf("scenario-") === 0) {
         state.activeScenarioId = targetItem.replace("scenario-", "");
-        history.replaceState(null, "", "#symbols");
+        pushHashIfChanged("#symbols/sec-combo-lab");
         renderChapter("symbols", "sec-combo-lab", false);
       } else {
-        history.replaceState(null, "", "#" + targetCh);
+        pushHashIfChanged(buildHashString(targetCh, targetItem, false));
         renderChapter(targetCh, targetItem, false);
       }
       return;
@@ -987,6 +1205,7 @@
       var secId = tocLink.getAttribute("data-toc");
       var secEl = document.getElementById(secId);
       if (secEl) {
+        pushHashIfChanged("#" + state.activeChapterId + "/" + secId);
         secEl.scrollIntoView({ behavior: "smooth", block: "start" });
         setActiveToc(secId);
       }
@@ -1001,15 +1220,13 @@
 
     var scenarioTab = ev.target.closest("[data-scenario]");
     if (scenarioTab) {
-      state.activeScenarioId = scenarioTab.getAttribute("data-scenario");
-      renderChapter("symbols");
+      switchScenarioInPlace(scenarioTab.getAttribute("data-scenario"), false);
       return;
     }
 
     var filterChip = ev.target.closest("[data-filter-cat]");
     if (filterChip) {
-      state.cheatsheetCategory = filterChip.getAttribute("data-filter-cat");
-      renderChapter("cheatsheet");
+      updateCheatsheetCategoryInPlace(filterChip.getAttribute("data-filter-cat"));
       return;
     }
 
@@ -1021,7 +1238,7 @@
     }
 
     if (ev.target === searchModal) {
-      closeSearchModal();
+      closeSearchModal(true);
     }
   });
 
@@ -1031,6 +1248,7 @@
       var listEl = document.getElementById("cheatsheet-list");
       if (listEl) {
         listEl.innerHTML = renderCheatsheetItemsHtml();
+        syncDepthSwitchUI();
       }
     } else if (ev.target === searchInput) {
       updateSearchResults(searchInput.value);
@@ -1041,18 +1259,51 @@
     if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k") {
       ev.preventDefault();
       if (state.searchOpen) {
-        closeSearchModal();
+        closeSearchModal(true);
       } else {
-        openSearchModal();
+        openSearchModal(document.activeElement);
       }
+      return;
+    }
+
+    // Symbol Lab keyboard ArrowLeft / ArrowRight on tabs
+    var activeTab = document.activeElement && document.activeElement.closest && document.activeElement.closest(".symbol-tab[data-tab-index]");
+    if (activeTab && (ev.key === "ArrowLeft" || ev.key === "ArrowRight")) {
+      ev.preventDefault();
+      var currentIdx = parseInt(activeTab.getAttribute("data-tab-index"), 10);
+      var total = DATA.symbolScenarios.length;
+      var nextIdx = ev.key === "ArrowRight" ? (currentIdx + 1) % total : (currentIdx - 1 + total) % total;
+      switchScenarioInPlace(DATA.symbolScenarios[nextIdx].id, true);
+      return;
+    }
+
+    if (sidebarEl.classList.contains("is-open") && ev.key === "Escape") {
+      ev.preventDefault();
+      closeMobileSidebar(true);
       return;
     }
 
     if (!state.searchOpen) return;
 
+    if (ev.key === "Tab") {
+      var focusable = [searchInput, closeSearchBtn].concat(
+        Array.prototype.slice.call(searchResultsEl.querySelectorAll(".search-result-btn"))
+      );
+      var idx = focusable.indexOf(document.activeElement);
+      ev.preventDefault();
+      if (ev.shiftKey) {
+        var prevEl = idx <= 0 ? focusable[focusable.length - 1] : focusable[idx - 1];
+        prevEl.focus();
+      } else {
+        var nextEl = idx === -1 || idx >= focusable.length - 1 ? focusable[0] : focusable[idx + 1];
+        nextEl.focus();
+      }
+      return;
+    }
+
     if (ev.key === "Escape") {
       ev.preventDefault();
-      closeSearchModal();
+      closeSearchModal(true);
     } else if (ev.key === "ArrowDown") {
       ev.preventDefault();
       if (state.searchResults.length > 0) {
@@ -1073,28 +1324,38 @@
 
   mobileMenuBtn.addEventListener("click", function () {
     if (sidebarEl.classList.contains("is-open")) {
-      closeMobileSidebar();
+      closeMobileSidebar(true);
     } else {
       openMobileSidebar();
     }
   });
-  sidebarBackdrop.addEventListener("click", closeMobileSidebar);
+  sidebarBackdrop.addEventListener("click", function () {
+    closeMobileSidebar(true);
+  });
   themeToggleBtn.addEventListener("click", toggleTheme);
-  openSearchBtn.addEventListener("click", openSearchModal);
-  closeSearchBtn.addEventListener("click", closeSearchModal);
+  openSearchBtn.addEventListener("click", function () {
+    openSearchModal(openSearchBtn);
+  });
+  closeSearchBtn.addEventListener("click", function () {
+    closeSearchModal(true);
+  });
+
+  window.addEventListener("scroll", updateBottomTocFallback, { passive: true });
 
   window.addEventListener("hashchange", function () {
-    var hash = (window.location.hash || "").replace(/^#/, "");
-    if (hash && DATA.chapters.some(function (c) { return c.id === hash; })) {
-      renderChapter(hash);
-    }
+    var route = resolveHashRoute(window.location.hash);
+    renderChapter(route.chapterId, route.targetId, route.openAdvanced);
   });
+
+  if (markdownGuideLink) {
+    markdownGuideLink.setAttribute("href", getMarkdownGuideHref());
+  }
 
   if (/Mac|iPhone|iPad|iPod/i.test(navigator.platform || "")) {
     var kbd = document.getElementById("search-shortcut-hint");
     if (kbd) kbd.textContent = "⌘ K";
   }
 
-  var initialHash = (window.location.hash || "").replace(/^#/, "");
-  renderChapter(initialHash || "overview");
+  var initialRoute = resolveHashRoute(window.location.hash);
+  renderChapter(initialRoute.chapterId, initialRoute.targetId, initialRoute.openAdvanced);
 })();

@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
   <title>Antigravity IDE 實戰導覽與 Prompt 手冊</title>
   <meta name="description" content="Google Antigravity IDE 可用斜線指令、內建 Skills、+ @ / 三大符號實戰與自然語言 Prompt 速查手冊。" />
   <script>
@@ -67,7 +68,7 @@
           <button type="button" class="depth-btn" data-depth="advanced" aria-pressed="false">進階全開</button>
         </div>
         <a href="#cheatsheet" class="topbar-link desktop-only" data-nav="cheatsheet">Prompt 速查表</a>
-        <a href="antigravity-ide-guide.md" class="topbar-link desktop-only">Markdown 版</a>
+        <a id="markdown-guide-link" href="antigravity-ide-guide.md" target="_blank" rel="noopener noreferrer" class="topbar-link desktop-only">Markdown 版</a>
         <button
           type="button"
           id="theme-toggle-btn"
@@ -132,6 +133,10 @@
         <input
           id="search-input"
           type="search"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-controls="search-results"
+          aria-expanded="true"
           class="search-input"
           placeholder="輸入指令（如 /plan）、Skill（如 document_deliverables）或關鍵字..."
           autocomplete="off"

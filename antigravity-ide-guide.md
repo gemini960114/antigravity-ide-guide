@@ -1,6 +1,6 @@
 # Google Antigravity IDE 實戰導覽與自然語言 Prompt 手冊
 
-這份手冊專門整理給 **Antigravity IDE**（以及 VS Code、Visual Studio、Eclipse、JetBrains 等 IDE 擴充套件）使用者，採用 **「友善入門＋實戰進階」雙層設計**：
+這份手冊專門整理給 **Antigravity IDE**（以及 VS Code、Visual Studio、Eclipse、JetBrains、Android Studio、Zed、Xcode 擴充套件）使用者，採用 **「友善入門＋實戰進階」雙層設計**：
 
 - **預設入門層**：白話一句話說明功用、貼近日常的使用時機，以及直接複製就能用的短 Prompt。
 - **折疊進階層（`<details>`）**：點開即可看到工程／研究實戰 Prompt、常見踩坑避雷，以及相近功能的取捨比較。
@@ -24,40 +24,49 @@
 | 想法還很模糊，想讓 AI 一次一題問清楚規格 | `/plan /grill-me` | AI 先逐題訪談對齊細節（附建議選項），再產出完整計畫 |
 | 要同時核對多份檔案，或接續昨天討論繼續做 | `+` / `@` / `/` 三大符號 | `+` 鎖定最新檔案、`@` 引用舊對話或程式碼、`/` 指定工作模式 |
 | 目標與驗收標準很明確，想讓 AI 一口氣做到完 | `/goal` | 不中途反覆停下來問你，直到自行驗證全部條件通過為止 |
-| 改完前端頁面，想讓 AI 實地開瀏覽器截圖驗收 | `/browser` | 派瀏覽器子代理真正點按鈕、測排版、抓 console error |
-| 主線任務跑一半，想順手問一個參數或檔案位置 | `/btw` | 開唯讀旁支回答，完全不打斷主線也不污染對話紀錄 |
+| 改完前端頁面，想讓 AI 實地開瀏覽器截圖驗收 | `/browser` | 派瀏覽器子代理真正點按鈕、測排版、抓 console error（需本機 Chrome v144+ 與 `npx`） |
+| 主線任務跑一半，想順手問一個參數或檔案位置 | `/btw` | 開旁支分支快速回答，不會打斷主線也不寫入主對話紀錄 |
 | 重複提醒過的專案規範，想讓 AI 以後永久記住 | `/learn` | 把剛才教過的慣例整理成提案，核准後存為 Rule 或 Skill |
 | 想把 CSV、筆記或報告直接做成正式 Excel / Word / 簡報 | `document_deliverables` | 自動產出 Office 或 PDF 檔案，試算表會用公式並檢查排版截斷 |
 | 等長時任務跑完，想設定倒數或固定時間自動檢查回報 | `/schedule` | 支援 `"in 10m"` 倒數或 cron 排程，時間到自動喚醒這段對話 |
 | 只想快速重構眼前框選起來的這一個函式 | `Ctrl+I` / `Cmd+I` | 原地就地改寫選取區或游標位置，不必跑到側邊聊天室繞一圈 |
-| 想把任何筆記或手冊一鍵變成「VitePress 三欄式文件導覽網站」 | 附錄 B 萬用 Prompt 範本 | 直接套用純靜態離線 VitePress 結構範本，雙擊就能打開預覽 |
+| 想把任何筆記或手冊一鍵變成「VitePress 三欄式文件導覽網站」 | 萬用網頁導覽 Prompt 範本（第 2.4 節／附錄 B） | 直接套用純靜態離線 VitePress 結構範本，雙擊就能打開預覽 |
 
 ### 1.2 三種介面定位比較（App / CLI / IDE）
 
-Antigravity 三個介面共用同一套本機 Agent Runtime 與 `~/.gemini/antigravity/`（及專案 `.agents/`）設定，但各自有最擅長的操作場景：
+Antigravity 三個介面共用同一套本機個人設定根目錄（`~/.gemini/config/` 與專案 `.agents/`），但各自有最擅長的操作場景：
 
 | 平台 | 定位與強項 | 專屬或最完整的功能 |
 | :--- | :--- | :--- |
-| **Antigravity IDE / 擴充套件** | 邊寫程式邊協作，專注專案開發與局部編輯 | Antigravity Tab 補全、`Ctrl+I` / `Cmd+I` 行內指令、Code Lenses、錯誤一鍵修復，以及 12 個斜線指令與 8 個內建 Skills |
-| **Antigravity App (2.0)** | 桌面多任務指揮中心，管理多個並行對話與視覺化面板 | `/automation` 背景自動化分頁、`/generative_ui` 互動 HTML 卡片、`/mcp-app-development`、側邊 Swarm 監控面板 |
-| **Antigravity CLI (`agy`)** | 輕量終端機介面與腳本自動化 | `/diff`、`/codesearch`、`/context`、`/resume`、`/model`、`/voice`、`/swarm board` 與 `agy` 子指令 |
+| **Antigravity IDE / 擴充套件** | 邊寫程式邊協作，專注專案開發與局部編輯（涵蓋 VS Code、Visual Studio、Eclipse、JetBrains、Android Studio、Zed、Xcode） | Antigravity Tab 補全、`Ctrl+I` / `Cmd+I` 行內指令、Code Lenses、錯誤一鍵修復，以及 11 + 1 個斜線指令與 8 個內建 Skills |
+| **Antigravity App (2.0)** | 桌面多任務指揮中心，管理多個並行對話與工具面板 | `/automation` 背景自動化分頁、`/generative_ui` 互動 HTML 卡片、`/mcp-app-development`，以及 `/swarm` 側邊監控看板與 `/run-workflow` |
+| **Antigravity CLI (`agy`)** | 輕量終端機介面與腳本自動化 | `/diff`、`/codesearch`、`/context`、`/resume`、`/model`、`/voice`、`/swarm board`、`/run-workflow` 與 `agy` 子指令 |
 
 ---
 
 ## 2. 5 分鐘快速上手（附真實練習檔，三分鐘零壓力熱身）
 
-### 實作練習檔案包（[`samples/`](./samples/README.md)）
-不用自己造假資料！我們已準備好 5 個真實 CSV 與 Markdown 練習檔（含刻意埋入的陷阱與參考解答）：
+### 2.1 開始前的 4 個新手保底觀念
+1. **用 `File → Open Folder` 開啟整個資料夾（而非只丟進 `Downloads`）**：若想同時練習 `@samples/...` 句中點名，請下載本倉庫並在 IDE 開啟整個資料夾；若只單獨下載檔案到 `Downloads/`，請使用輸入框的 **`+` → `Files`**（`@` 僅搜尋目前開啟的工作區）。
+2. **學會審閱修改（Accept / Reject）與終端機授權確認**：代理改檔時編輯器會顯示紅綠差異並提供 Accept / Reject；要執行終端指令或工具時會請你點選確認，且可隨時回溯 Checkpoint。
+3. **切換新任務時另開新對話＋用 `@Conversation` 接續**：一個對話聊太長容易塞滿上下文，換新任務就開新對話，再用 `@conversation:` 把昨天的結論接進來。
+4. **兩條學習分流建議**：非程式／辦公使用者可專注「第 1–3 章 + `document_deliverables` + `/browser` + `/learn`」；開發者可全開進階抽屜搭配第 4、5、7 章實戰。
+
+### 2.2 實作練習檔案包（[`samples/`](./samples/README.md)）
+不用自己造假資料！我們已準備好 6 個真實 CSV 與 Markdown 練習檔（含刻意埋入的陷阱與參考解答）：
 
 | 練習檔 | 格式 | 對應單元 | 內容說明 |
 | :--- | :--- | :--- | :--- |
 | [meeting_notes.md](./samples/meeting_notes.md) | Markdown | 5 分鐘快速上手（第 1 分鐘） | 產品週會紀錄，遺漏 1 筆負責人與 1 筆截止日 |
 | [2026_Q4_price_list.csv](./samples/2026_Q4_price_list.csv) | CSV | `+` 加掛檔案 / 跨檔報價核對 | Q4 標準價目表（含品項編號、單價與 MOQ） |
-| [client_request_draft.md](./samples/client_request_draft.md) | Markdown | `+` 加掛檔案 / 跨檔報價核對 | 客戶 ABC 需求草稿（埋入舊價、未達 MOQ、缺漏品項、急件） |
+| [client_request_draft.md](./samples/client_request_draft.md) | Markdown | `+` 加掛檔案 / 跨檔報價核對 | 客戶 ABC 需求草稿（基準日 2026-12-09，埋入舊價、未達 MOQ、缺漏品項、急件） |
 | [pricing_rules.md](./samples/pricing_rules.md) | Markdown | 跨檔報價核對（`@` 引用規則） | 公司折扣級距、急件處理費與未列品項處理原則 |
-| [monthly_expenses.csv](./samples/monthly_expenses.csv) | CSV | `document_deliverables` Skill | 10 筆團隊月度開銷明細，練習產出含 Excel 公式的 `.xlsx` |
+| [monthly_expenses.csv](./samples/monthly_expenses.csv) | CSV | `document_deliverables` / 情境三 | 10 筆團隊月度開銷明細，練習產出含 Excel 公式的 `.xlsx` 或營運摘要 |
+| [report_style_rules.md](./samples/report_style_rules.md) | Markdown | 情境三（週會與開銷轉報表） | 營運週報格式規範（`NT$` 貨幣格式、必要章節與缺漏標記規則） |
 
-### 第 1 分鐘：不讓 AI 瞎猜——用 `+` 夾帶真實檔案再發問
+### 2.3 三分鐘零壓力熱身
+
+#### 第 1 分鐘：不讓 AI 瞎猜——用 `+` 夾帶真實檔案再發問
 打開聊天室別急著乾打字，先把真實檔案掛進輸入框再貼上指令：
 - **① 先做這個操作**：點輸入框左下角 **`+` → `Files`**，選擇 [`samples/meeting_notes.md`](./samples/meeting_notes.md)（確認輸入框出現該檔案標籤）。
 - **② 實際貼進對話框的 Prompt**：
@@ -65,20 +74,36 @@ Antigravity 三個介面共用同一套本機 Agent Runtime 與 `~/.gemini/antig
 請幫我把附上的會議紀錄整理成待辦事項清單。如果某項待辦沒寫到負責人或截止日，請直接標註「未註明」，不要自己猜測。
 ```
 - **執行後會看到什麼**：AI 會只依據夾帶檔案列出 4 項待辦，並正確抓出「確認手機 375px 破版」缺截止日、「API 錯誤文案」缺負責人。
+- **為什麼比乾打字更準**：先點 `+` 把真實檔案掛進來，Prompt 只要直接說「根據附上的檔案做什麼」就夠了，不會把點擊動作寫成文字造成 AI 困惑。
 
-### 第 2 分鐘：動手前先看計畫——在句子最前面加上 `/plan`
-怕 AI 一上來就把檔案改得面目全非？在請求前面加上 `/plan`，讓它先當「唯讀顧問」給方案，等你同意才改檔。
+#### 第 2 分鐘：動手前先看計畫——在句子最前面加上 `/plan`
+怕 AI 一上來就把檔案改得面目全非？在請求前面加上 `/plan`，讓它先當「唯讀顧問」給方案，等你同意才改檔：
+- **① 先做這個操作**：確認工作區已打開本練習資料夾（或先用 `+ → Files` 附上 `samples/meeting_notes.md` 或 `README.md`）。
+- **② 實際貼進對話框的 Prompt**：
 ```text
-/plan 我想把目前這個資料夾裡的說明文件整理得更好讀，請先檢查現有檔案結構，提出修改計畫與預計改動的檔案清單給我審閱，先不要動手修改。
+/plan 我想把目前附上的 README.md 或 samples/meeting_notes.md 整理得更清楚好讀，請先檢查內容結構，提出改寫計畫與預計改動的區塊給我審閱，先不要直接修改檔案。
 ```
 - **執行後會看到什麼**：AI 只會閱讀檔案並回傳步驟計畫與影響範圍，工作區不會有任何檔案被更動。
+- **為什麼比乾打字更準**：養成「有猶豫就加 `/plan`」的習慣，就再也不怕 AI 好心做壞事。
 
-### 第 3 分鐘：就地微調程式碼或文字——框選後按 `Ctrl+I` / `Cmd+I`
-不需要什麼小修改都開一串長對話。直接在編輯器裡框選那一段，按 `Ctrl+I`（macOS 為 `⌘+I`）下達一句自然語言指令即可。
-```text
-把這段文字或函式改寫得更精簡好讀，補上清楚的繁體中文註解，但不要改變原本的輸入與輸出。
+#### 第 3 分鐘：就地微調程式碼或文字——框選後按 `Ctrl+I` / `Cmd+I`
+不需要什麼小修改都開一串長對話。直接在編輯器裡開一個練習檔（例如 `test_calc.py`）貼上這段測試函式：
+```python
+def calc(a, b, t):
+    if t == 'add':
+        return a + b
+    else:
+        return a - b
 ```
-- **執行後會看到什麼**：編輯器會在原位顯示紅綠 Diff 對比，確認無誤直接按 Accept 即可。
+用滑鼠**框選整個函式**後按 `Ctrl+I`（macOS 為 `⌘+I`），輸入以下指令（注意：**不要貼進右側聊天室**）：
+```text
+把這段函式加上清楚的繁體中文註解與參數型別標註，但不要改變原本的回傳結果。
+```
+- **執行後會看到什麼**：編輯器會在原位顯示紅綠 Diff 對比，確認無誤按 Accept（或 `Alt+Enter`）即可。
+- **為什麼比乾打字更準**：小範圍修改用行內指令最快、最乾淨，不會讓右側主對話充滿瑣碎的修改紀錄。
+
+### 2.4 萬用範本預覽：把任何文件做成「VitePress 風格三欄式網頁導覽」
+本導覽網站與參考的 AI 研究工作坊採用的版型，只要跟 AI 點出 **「VitePress 風格的三欄式文件導覽網站」** 就能快速做出同款介面（完整兩套範本與切換開關請直接見 [附錄 B](#附錄-bvitepress-風格的三欄式文件導覽網站通用-prompt-範本)）。
 
 ---
 
@@ -87,7 +112,7 @@ Antigravity 三個介面共用同一套本機 Agent Runtime 與 `~/.gemini/antig
 在 Antigravity 輸入框善用 **`+`**、**`@`**、**`/`** 三個符號，可以一次把原料、脈絡與行為模式精準鎖定。
 
 ### 3.1 `+`（加掛原料：檔案與媒體）
-- **白話功用**：點擊輸入框的 **`+` → `Files`**，把圖片、截圖、PDF 或本機檔案掛進這回合，讓 AI 看見最新原始資料。
+- **白話功用**：點擊輸入框的 **`+` → `Files`**，把圖片、截圖、PDF、CSV 或本機檔案掛進這回合，讓 AI 看見最新原始資料。
 - **什麼時候用**：比對價目表、整理會議紀錄、看報表或把畫面錯誤截圖貼給 AI 診斷時（即使檔案不在目前專案資料夾也能選）。
 - **① 先做這個操作**：點 **`+` → `Files`**，選擇 [`samples/2026_Q4_price_list.csv`](./samples/2026_Q4_price_list.csv) 與 [`samples/client_request_draft.md`](./samples/client_request_draft.md)。
 - **② 實際貼進對話框的 Prompt**：
@@ -99,7 +124,7 @@ Antigravity 三個介面共用同一套本機 Agent Runtime 與 `~/.gemini/antig
 <details>
 <summary>展開進階實戰、踩坑提醒與對比</summary>
 
-- **① 先做這個操作**：點 **`+` → `Files`** 夾帶 `2026_Q4_price_list.csv` 與 `client_request_draft.md`（若檔案已在專案內，也可改用 `@samples/...`）。
+- **① 先做這個操作**：點 **`+` → `Files`** 夾帶 `2026_Q4_price_list.csv` 與 `client_request_draft.md`（若檔案已在工作區內，也可改用 `@samples/...`）。
 - **② 工程／研究實戰 Prompt**：
   ```text
   請只根據我附上的 2026_Q4_price_list.csv（標準價目表）與 client_request_draft.md（客戶需求），輸出欄位為「品項｜客戶需求｜標準單價｜MOQ 狀態｜差異說明」的核對表，凡價目表找不到的品項標記為「待確認（未列於價目表）」。
@@ -109,24 +134,25 @@ Antigravity 三個介面共用同一套本機 Agent Runtime 與 `~/.gemini/antig
 
 </details>
 
-### 3.2 `@`（句中點名：檔案、資料夾、舊對話與 Rules）
-- **白話功用**：直接在句子裡輸入 `@` 挑選某個檔案、資料夾、過去的對話（`@Conversation`）或規範檔，不用手動翻紀錄複製貼上。
-- **什麼時候用**：想接續昨天討論到一半的架構、只改某兩個指定檔案，或引用專案裡的規範檔時。
-- **入門自然語言 Prompt**：
+### 3.2 `@`（句中點名：檔案、資料夾、終端機、舊對話與 Rules）
+- **白話功用**：直接在句子裡輸入 `@` 挑選目前工作區的檔案、資料夾、`@terminal`、`@conversation` 或 `@rules:`（另可在編輯器或回應反白按 `Ctrl+L` / `⌘+L` 引用選取片段）。
+- **什麼時候用**：想指定只參考或修改某兩個檔案、貼入終端機錯誤、或接續過去對話討論過的結論時。
+- **① 先做這個操作**：用 `File → Open Folder` 開啟本練習資料夾後，在輸入框打字並用 `@` 選單挑選這兩支實戰檔案：
+- **② 實際貼進對話框的 Prompt**：
   ```text
-  請接續我們在 @昨天討論的認證架構調整 裡的結論，幫我修改 @src/auth/session.py，補上過期自動檢查，改完先說明你改了哪裡。
+  請依照 @samples/pricing_rules.md 的折扣與 MOQ 規則，先幫我檢查 @samples/client_request_draft.md 裡有哪些不符合公司規定的地方，條列出來先不要改原檔。
   ```
-- **新手重點**：把「昨天聊過什麼」用 `@` 接進來，新對話也能立刻進入狀況。
+- **新手重點**：只要資料夾開在工作區內，句中打 `@` 就能自動補出檔案路徑，不需手動複製貼上整份文章。
 
 <details>
 <summary>展開進階實戰、踩坑提醒與對比</summary>
 
 - **工程／研究實戰 Prompt**：
   ```text
-  延續 @昨天討論的認證架構調整 的共識，請同步更新 @src/auth/session.py 與 @tests/test_session.py，並遵守 @.agents/rules/testing.md 的規則跑完 pytest 驗證所有邊界條件。
+  [示意範本，請將 @ 對象換成你自己的對話與程式檔案] 延續 @conversation:昨天討論的認證架構調整 共識，同步更新 @src/auth/session.py 與 @tests/test_session.py，參考 @terminal 最近一次測試失敗輸出，並遵守 @rules:testing 規則跑完驗證。
   ```
-- **常見踩坑與避雷**：用 `@` 同時點名過多不相干的大目錄會塞滿上下文；只點名真正需要參考或修改的檔案與目錄最精準。
-- **相近功能怎麼選**：`@` 適合在句中「精準指定對象（檔案、資料夾、舊對話、Rules）」；若是工作區外或需要上傳圖片/PDF 原料，則搭配 `+` 一起用。
+- **常見踩坑與避雷**：`@` 只搜尋「目前開啟的工作區」內的檔案（且單純只打 `@` 只會先列出 Rules 與 Conversation 分類，繼續打檔名關鍵字才會出現檔案）；若用 `@` 同時點名太大的資料夾會拖慢檢索。
+- **相近功能怎麼選**：`@file` 只傳完整路徑（行號選取 `Ctrl+L` 只傳路徑與行號）、`@conversation:` 傳標題與 ID、`@terminal` 傳最後指令與最多 8 KB 輸出、`@rules:` 才傳全文。
 
 </details>
 
@@ -135,7 +161,7 @@ Antigravity 三個介面共用同一套本機 Agent Runtime 與 `~/.gemini/antig
 - **什麼時候用**：不想讓 AI 沒問過你就直接亂改程式，或想啟動特定內建工作流時。
 - **入門自然語言 Prompt**：
   ```text
-  /plan 我想幫這份網頁加上一個「回到頂部」的按鈕，請先告訴我會改到哪幾個檔案、怎麼設計樣式，我確認後你再動手。
+  /plan 我想幫這份導覽網頁加上一個「回到頂部」的浮動按鈕，請先告訴我會改到哪幾個檔案、怎麼設計樣式，我確認後你再動手。
   ```
 - **新手重點**：把 `/` 指令放在第一句最前面當開關，後面正常打白話就好。
 
@@ -144,7 +170,7 @@ Antigravity 三個介面共用同一套本機 Agent Runtime 與 `~/.gemini/antig
 
 - **工程／研究實戰 Prompt**：
   ```text
-  /plan /grill-me 我想把目前的單一 config.env 拆成 dev / staging / prod 三套環境設定，請先透過訪談確認密鑰管理與 fallback 規則，再輸出含回滾步驟的實作計畫。
+  [示意範本，請替換為你自己的設定檔] /plan /grill-me 我想把目前的單一設定檔拆成 dev / staging / prod 三套環境設定，請先透過訪談確認密鑰管理與 fallback 規則，再輸出含回滾步驟的實作計畫。
   ```
 - **常見踩坑與避雷**：部分斜線指令可疊加（如 `/plan /grill-me`），但互斥模式不要同時混用（例如同時叫它 `/plan` 又要求直接一口氣寫完不詢問）。
 - **相近功能怎麼選**：`/` 決定「怎麼做（流程與模式）」；`+` 與 `@` 則決定「拿什麼做（資料與目標範圍）」。三者搭配起來威力最大。
@@ -155,24 +181,25 @@ Antigravity 三個介面共用同一套本機 Agent Runtime 與 `~/.gemini/antig
 
 點選輸入框的 **`+`（Add Context）** 會出現 6 個項目，只有部分會把資料送給模型看，**不會**擅自改動原檔或推上 GitHub：
 
-| `+` 選單項目 | 會不會上傳／傳送？ | 實際行為說明 |
+| `+` 選單項目 | 會不會上傳？ | 實際行為說明 |
 | :--- | :--- | :--- |
-| `Files` | 附加並隨這回合訊息送給模型 | 挑本機任意位置的 PDF、CSV、圖片（也可拖曳或 `Ctrl+V` 貼上），不複製進專案也不會推上 GitHub |
-| `Folder` | 傳送資料夾路徑供按需讀取 | 讓代理知道該資料夾路徑，需要時再讀檔 |
+| `Files` | 附加並隨這回合訊息送給模型 | 挑本機任意位置的 PDF、CSV、Markdown 或圖片（也可拖曳或 `Ctrl+V` 貼上），不複製進專案也不會推上 GitHub |
+| `Folder` | 把本機資料夾加入上下文路徑 | 讓代理知道該資料夾路徑，按需讀檔 |
 | `@ Mentions` | 滑鼠捷徑（同打字 `@`） | 只是叫出 `@` 選單，無額外上傳 |
 | `/ Actions` | 滑鼠捷徑（同打字 `/`） | 只是叫出 `/` 斜線指令選單 |
 | `Browser` | 附加目前瀏覽器分頁內容 | 將當前網頁畫面或內容掛成參考來源 |
-| `Drive` | 連結 Google Drive | 綁定後可拉取雲端 Docs / Sheets / Slides |
+| `Drive（Set up）` | 連結 Google Drive 雲端文件 | 綁定後可拉取雲端 Docs / Sheets / Slides |
 
 | 比較項目 | `+ → Files`（Add Context） | `@file`（Mentions） |
 | :--- | :--- | :--- |
 | **主要定位** | 像寄信「夾帶附件」，適合把截圖、PDF 或專案資料夾以外的檔案掛進這回合 | 嵌在句子裡的「精準點名」，直接指代專案內檔案（例：照 `@a.py` 改 `@b.py`） |
-| **支援來源** | 電腦任意位置的檔案與圖片／影音媒體 | 目前工作區內檔案／資料夾（模糊搜尋），外加 `@rules:` 與 `@conversation:` |
-| **AI 實際收到什麼** | 圖片與媒體內容隨該回合訊息傳給模型看 | **官方機制：只傳完整路徑（不硬塞全文）**，代理需要時才讀檔；`@rules:` 則傳規則全文 |
+| **支援來源** | 電腦任意位置的檔案（CSV / PDF / MD）與圖片／影音媒體（或 Drive／Browser） | 目前工作區內檔案／資料夾、`@terminal`、`@rules:` 與 `@conversation:`（另支援框選按 `Ctrl+L` 引用選取片段） |
+| **AI 實際收到什麼** | 圖片與文件附件內容隨該回合訊息傳給模型處理；不改動本機原檔也不會推上 GitHub | **檔案／行號範圍只傳完整路徑與行號（不硬塞全文）**；`@conversation:` 傳標題與 ID；`@rules:` 傳全文；`@terminal` 傳工作目錄、指令與最多 8 KB 輸出 |
+| **什麼時候該用** | 要 AI 看畫面截圖、非專案內部的 PDF／Excel，或不想記路徑只想點選檔案時 | 打字不離鍵盤、要明確指定修改哪個程式檔、貼入 `@terminal` 錯誤，或延續昨天討論時 |
 
 ### 3.5 三大符號綜合實戰（一次打通真實情境）
 
-#### 情境 A：模擬影片實戰——一次鎖定最新價目表、客戶需求與折扣規則（`+` ＋ `@` ＋ `/`）
+#### 情境一：模擬影片實戰——一次鎖定最新價目表、客戶需求與折扣規則（`+` ＋ `@` ＋ `/`）
 - **① 先做這個操作**：點輸入框 **`+` → `Files`** 選擇 [`samples/2026_Q4_price_list.csv`](./samples/2026_Q4_price_list.csv) 與 [`samples/client_request_draft.md`](./samples/client_request_draft.md)。
 - **② 實際貼進對話框的 Prompt**（`@samples/pricing_rules.md` 從 `@` 選單挑選）：
 ```text
@@ -180,14 +207,21 @@ Antigravity 三個介面共用同一套本機 Agent Runtime 與 `~/.gemini/antig
 幫我逐筆核對單價、最低訂購量與急件風險，先整理出一份風險檢查清單給我確認（未列於價目表的品項標記「待確認」），確認沒問題後再生成正式報價摘要。
 ```
 
-#### 情境 B：接續昨天討論延伸實作新功能（`@` ＋ `/`）
+#### 情境二：接續舊對話改寫網頁（`@` ＋ `/`）
 ```text
-/grill-me 延續 @昨天下午的會議字幕功能討論，我想加上「關鍵字高亮提醒」功能。請參考 @src/web/ 裡目前的字幕渲染方式，在動工前先用問答幫我確認 UI 呈現與效能取捨。
+/grill-me [示意範本，請替換 @ 對象] 延續 @conversation:昨天討論的導覽功能，我想幫網站加上「學習進度打勾」功能。請參考 @app.js 目前的互動寫法，在動工前先用問答幫我確認儲存方式與 UI 呈現。
+```
+
+#### 情境三：週會紀錄與開銷轉報表（`+` ＋ `@` ＋ `/`）
+- **① 先做這個操作**：點 **`+` → `Files`** 夾帶 [`samples/monthly_expenses.csv`](./samples/monthly_expenses.csv) 與 [`samples/meeting_notes.md`](./samples/meeting_notes.md)。
+- **② 實際貼進對話框的 Prompt**（`@samples/report_style_rules.md` 從 `@` 選單挑選）：
+```text
+/goal 請根據我附上的月度開銷明細與週會紀錄，嚴格遵守 @samples/report_style_rules.md 的格式與缺漏標記原則，幫我彙整並產出一份「月度營運摘要.docx」，產出後請視覺檢查表格欄位沒有文字截斷。
 ```
 
 ---
 
-## 4. 官方正式支援的 IDE 斜線指令（12 項）
+## 4. 官方正式支援的 IDE 斜線指令（11 + 1 項）
 
 ### 4.1 規劃與需求對齊
 
@@ -196,7 +230,7 @@ Antigravity 三個介面共用同一套本機 Agent Runtime 與 `~/.gemini/antig
 - **什麼時候用**：準備一次改動好幾個檔案、做較大功能，或想先確認 AI 沒理解錯需求時。
 - **入門自然語言 Prompt**：
   ```text
-  /plan 我想幫這份網頁加上深色模式切換並記住使用者選擇，請先檢查目前的 CSS 與 JS 寫法，提出修改計畫給我審閱，先不要改檔案。
+  /plan 我想幫這份導覽網頁加上「字體大小切換（標準／放大）」並記住使用者選擇，請先檢查目前的 CSS 與 JS 寫法，提出修改計畫給我審閱，先不要改檔案。
   ```
 - **新手重點**：只要覺得這件事「改錯會很麻煩」，開頭加上 `/plan` 就對了。
 
@@ -205,7 +239,7 @@ Antigravity 三個介面共用同一套本機 Agent Runtime 與 `~/.gemini/antig
 
 - **工程／研究實戰 Prompt**：
   ```text
-  /plan 我想幫目前的登入流程加上「連續失敗五次暫時鎖定 10 分鐘」的保護機制。請先找出相關的驗證、IP 紀錄與前端錯誤提示程式，規劃要改哪些檔案、鎖定狀態存放在記憶體或資料庫的取捨，以及對應的單元測試設計，先給我審閱計畫。
+  [示意範本，請替換為你自己的專案需求] /plan 我想幫目前的登入流程加上「連續失敗五次暫時鎖定 10 分鐘」的保護機制。請先找出相關的驗證、IP 紀錄與前端錯誤提示程式，規劃要改哪些檔案、鎖定狀態存放在記憶體或資料庫的取捨，以及對應的單元測試設計，先給我審閱計畫。
   ```
 - **常見踩坑與避雷**：不要在同一個 `/plan` Prompt 裡寫出矛盾指令（例如「先規劃計畫，並順便直接幫我把檔案改完」），讓規劃階段保持純唯讀最能確保品質。
 - **相近功能怎麼選**：`/plan` 適合「你心裡已經有明確目標，只想看架構與修改範圍」；如果連需求細節都還沒想清楚，改用 `/plan /grill-me` 先被訪談。
@@ -215,9 +249,10 @@ Antigravity 三個介面共用同一套本機 Agent Runtime 與 `~/.gemini/antig
 #### `/grill-me [task]`
 - **白話功用**：AI 變成親切的專案顧問，一次只問你一題（附帶建議答案），把你的模糊想法問成清楚規格。
 - **什麼時候用**：腦中有個點子，但版面、命名、例外處理怎麼做還沒拿定主意時。
-- **入門自然語言 Prompt**：
+- **① 先做這個操作**：可使用 [`samples/monthly_expenses.csv`](./samples/monthly_expenses.csv)（點 **`+` → `Files`** 附上）。
+- **② 實際貼進對話框的 Prompt**：
   ```text
-  /grill-me 我想把這份活動報名資料整理成一份網頁或表格讓同事好查詢，但我還沒想好呈現方式和欄位，請一次問我一個問題幫我釐清需求。
+  /grill-me 我想把附上的這份 monthly_expenses.csv 整理成一個方便同事查詢的網頁或彙整表，但我還沒想好呈現方式和篩選欄位，請一次問我一個問題幫我釐清需求。
   ```
 - **新手重點**：它每題都會附推薦選項，就算選不出來也能直接選建議項快速推進。
 
@@ -226,7 +261,7 @@ Antigravity 三個介面共用同一套本機 Agent Runtime 與 `~/.gemini/antig
 
 - **工程／研究實戰 Prompt**：
   ```text
-  /plan /grill-me 我想把目前的匯出報告按鈕改為支援 PDF 和 Excel 兩種格式，但我還沒決定版面樣式、分頁拆分方式與檔案命名規則，請一次一題透過訪談幫我把設計決策問清楚，對齊後再產生完整實作計畫。
+  [示意範本，請替換為你自己的專案] /plan /grill-me 我想把目前的匯出報告按鈕改為支援 PDF 和 Excel 兩種格式，但我還沒決定版面樣式、分頁拆分方式與檔案命名規則，請一次一題透過訪談幫我把設計決策問清楚，對齊後再產生完整實作計畫。
   ```
 - **常見踩坑與避雷**：避免在目標還沒講清楚前就把問題丟進去，至少先講清楚「大方向與使用情境」，否則前幾題會花在問最基本的背景。
 - **相近功能怎麼選**：單用 `/grill-me` 訪談完就會直接開始做；疊加成 `/plan /grill-me` 則會在訪談完再多一道「產出正式實作計畫書」的保險。
@@ -242,7 +277,7 @@ Antigravity 三個介面共用同一套本機 Agent Runtime 與 `~/.gemini/antig
 - **什麼時候用**：事情的「完成標準」非常明確（例如把表格改好、把全部測試修到綠燈），想放心交給它收尾。
 - **入門自然語言 Prompt**：
   ```text
-  /goal 請幫我檢查這份資料夾裡的 Markdown 連結，把所有失效或路徑寫錯的連結找出來並修好，最後列出一份修改前後對照清單確認全部連結都正常。
+  /goal 請幫我檢查目前資料夾裡所有 Markdown 檔案的相對連結與檔名拼寫，把所有失效或路徑寫錯的連結找出來並修好，最後列出一份檢查結果清單確認全部連結都正常。
   ```
 - **新手重點**：用 `/goal` 最關鍵的就是在句尾寫清楚「做到什麼程度才算完成」。
 
@@ -251,19 +286,20 @@ Antigravity 三個介面共用同一套本機 Agent Runtime 與 `~/.gemini/antig
 
 - **工程／研究實戰 Prompt**：
   ```text
-  /goal 請幫我把 tests/ 目錄下所有目前失敗的單元測試找出來並逐一修復，每修完一個模組就重跑 pytest -q 驗證，同時執行 ruff check 確保沒有 lint 錯誤，直到全部測試綠燈且無新增警告為止。
+  [示意範本，請替換為你自己的測試目錄] /goal 請幫我把 tests/ 目錄下所有目前失敗的單元測試找出來並逐一修復，每修完一個模組就重跑 pytest -q 驗證，同時執行 ruff check 確保沒有 lint 錯誤，直到全部測試綠燈且無新增警告為止。
   ```
 - **常見踩坑與避雷**：如果沒有寫出「可驗證的結束條件」（例如執行哪條測試指令、檢查哪項指標），代理可能會過早宣布完成，或在細節上一直兜圈消耗額度。
-- **相近功能怎麼選**：`/goal` 是單一主線代理長跑到底；如果任務屬於極難除錯的邏輯瓶頸用 `/boost`，若要拆給多個角色長期並行則用 `/teamwork` 或 `/swarm`。
+- **相近功能怎麼選**：`/goal` 是單一主線代理長跑到底；如果任務屬於極難除錯的邏輯瓶頸用 `/boost`，若要拆給多個角色長期並行則用 `/teamwork`（或於 App / CLI 用 `/swarm`）。
 
 </details>
 
 #### `/boost <task>`（付費方案）
 - **白話功用**：啟動多代理深度思考模式，專門用來啃平常 AI 容易看走眼的複雜難題或偶發 Bug。
 - **什麼時候用**：遇到那種「偶爾才發生一次」的怪問題、效能卡頓，或複雜的商業／演算法邏輯設計。
-- **入門自然語言 Prompt**：
+- **① 先做這個操作**：先用 `@` 點名出問題的程式檔（或用 `+ → Files` 附上報錯紀錄與程式碼片段）。
+- **② 實際貼進對話框的 Prompt**：
   ```text
-  /boost 我這段程式在資料量小都正常，但匯入超過一千筆資料時偶爾會算錯總額或卡住，請幫我深入找出可能出錯的原因並提出修正。
+  /boost [請先用 @ 指定出錯的程式檔] 我這支程式在資料量小都正常，但匯入超過一千筆資料時偶爾會算錯總額或卡住，請幫我深入找出可能出錯的原因並提出修正。
   ```
 - **新手重點**：因為會動用多角度深度推理，配額消耗較多，建議留給真正棘手的問題。
 
@@ -272,16 +308,16 @@ Antigravity 三個介面共用同一套本機 Agent Runtime 與 `~/.gemini/antig
 
 - **工程／研究實戰 Prompt**：
   ```text
-  /boost 我們的 WebSocket 音訊串流在同時有兩位講者斷線重連時，偶爾會發生字幕順序錯亂或連線鎖死。請從連線生命週期、asyncio.Lock 取得順序與狀態清理路徑深入排查根本原因，提出最小改動修正並補上可重現的併發測試。
+  [示意範本，請替換為你的併發問題] /boost 我們的 WebSocket 音訊串流在同時有兩位講者斷線重連時，偶爾會發生順序錯亂或連線鎖死。請從連線生命週期、asyncio.Lock 取得順序與狀態清理路徑深入排查根本原因，提出最小改動修正並補上可重現的併發測試。
   ```
 - **常見踩坑與避雷**：別拿 `/boost` 來做改字體顏色、補註解這種簡單事（殺雞用牛刀、既慢又耗額度）；同時務必附上重現條件或錯誤線索。
-- **相近功能怎麼選**：`/boost` 專注在「單一難題的深度推理與驗證」；如果是工作量大、需要分頭寫程式與寫文件的工程，應該選 `/teamwork` 或 `/swarm`。
+- **相近功能怎麼選**：`/boost` 專注在「單一難題的深度推理與驗證」；如果是工作量大、需要分頭寫程式與寫文件的工程，應該選 `/teamwork`。
 
 </details>
 
 #### `/teamwork <task>`（付費方案）
-- **白話功用**：派出一支可跨任務協作的專業 AI 團隊，分頭處理大型開發、系統搬遷或深度研究。
-- **什麼時候用**：要一口氣完成「改程式＋補測試＋更新說明文件」這種跨面向的大型專案任務。
+- **白話功用**：派出一支可跨任務協作的專業 AI 團隊，分頭處理大型開發、系統搬遷或深度研究（啟動時會先進行第一階段需求釐清，並建立專屬專案工作區）。
+- **什麼時候用**：要一口氣完成「改程式＋補測試＋更新說明文件」這種跨日或跨面向的大型專案任務。
 - **入門自然語言 Prompt**：
   ```text
   /teamwork 請幫我把這份專案的使用手冊整理成結構清楚的文件網站，同時補上常見問題集與可執行的範例腳本，最後幫我檢查所有連結與排版都正常。
@@ -293,10 +329,10 @@ Antigravity 三個介面共用同一套本機 Agent Runtime 與 `~/.gemini/antig
 
 - **工程／研究實戰 Prompt**：
   ```text
-  /teamwork 請幫我們把整套後端 API 從舊版同步請求改寫為非同步架構，同時更新對應的型別檢查、整合測試與部署文件中的環境變數說明，並確保既有 API 回傳格式完全相容，完成後輸出變更摘要與測試報告。
+  [示意範本，請替換為你的遷移目標] /teamwork 請幫我們把整套後端 API 從舊版同步請求改寫為非同步架構，同時更新對應的型別檢查、整合測試與部署文件中的環境變數說明，並確保既有 API 回傳格式完全相容，完成後輸出變更摘要與測試報告。
   ```
-- **常見踩坑與避雷**：付費方案限定；且團隊啟動成本高，如果只是改一兩個檔案的小需求，用一般對話或 `/plan` 會更快更省。
-- **相近功能怎麼選**：`/teamwork` 是官方完整支援 IDE/App/CLI 的長時團隊專案模式；`/swarm` 則為全方案可用但偏向單次多檔平行派工（且在 IDE 無專屬看板）。
+- **常見踩坑與避雷**：付費方案限定；啟動後會先走過第一階段範圍訪談並在 `~/teamwork_projects/{PROJECT_NAME}` 建立專屬專案，啟動成本較高，改一兩個檔案的小需求用一般對話或 `/plan` 更快更省。
+- **相近功能怎麼選**：`/teamwork` 是官方完整支援 IDE / App / CLI 的長時專案團隊模式；`/swarm` 則為 App / CLI 專屬的單次訊息板平行派工。
 
 </details>
 
@@ -305,13 +341,17 @@ Antigravity 三個介面共用同一套本機 Agent Runtime 與 `~/.gemini/antig
 ### 4.3 瀏覽器、排程與旁支提問
 
 #### `/browser <task>`
-- **白話功用**：讓 AI 真的打開 Chrome 瀏覽器幫你點按鈕、看網頁畫面、檢查有沒有破版並截圖回報。
+- **白話功用**：讓 AI 真的打開本機 Chrome 瀏覽器幫你點按鈕、看網頁畫面、檢查有沒有破版並截圖回報。
 - **什麼時候用**：剛做完一個網頁、表單或報表頁，想確認在電腦與手機上實際打開正不正常。
-- **入門自然語言 Prompt**：
+- **① 先做這個操作（IDE 前置條件）**：
+  1. 僅限本機工作區（不支援 Remote-SSH / Dev Containers）。
+  2. 本機已安裝 **Google Chrome v144+** 並於 `chrome://inspect/#remote-debugging` 開啟遠端除錯，且 `PATH` 有 **Node.js（`npx`）**。
+  3. 啟動本機伺服器（例：`python3 -m http.server 8080`），執行時於 60 秒內點擊 Chrome 的 **Allow** 授權。
+- **② 實際貼進對話框的 Prompt**：
   ```text
   /browser 請幫我打開 http://127.0.0.1:8080/ ，點看看「深色模式切換」跟「搜尋框」，確認畫面都能正常切換、沒有破版或錯誤訊息。
   ```
-- **新手重點**：不必自己當人肉測試員，寫好檢查清單交給 `/browser` 跑一輪最省事。
+- **新手重點**：Antigravity IDE / VS Code 沒有 App 內建瀏覽器，必須明確打出 `/browser` 才會喚起本機 Chrome 連線檢查。
 
 <details>
 <summary>展開進階實戰、踩坑提醒與對比</summary>
@@ -320,7 +360,7 @@ Antigravity 三個介面共用同一套本機 Agent Runtime 與 `~/.gemini/antig
   ```text
   /browser 請打開 http://127.0.0.1:8080/ ，依序驗證：(1) 切換到手機寬度 375px 檢查是否有橫向卷軸；(2) 開啟 Ctrl+K 搜尋並輸入「/plan」確認能跳轉定位；(3) 檢查 Console 與 Network 有無錯誤，若有異常請截圖並指出發生步驟。
   ```
-- **常見踩坑與避雷**：要讓瀏覽器連得上本機網頁，必須先把本機伺服器跑起來（或提供可開啟的本機檔案／公開網址）；此外瀏覽器子代理遇到登入驗證碼會停下請你手動處理。
+- **常見踩坑與避雷**：1) 沒先啟動 `http.server` 會撞到 `ERR_CONNECTION_REFUSED`；2) 沒在 60 秒內點 Allow 或沒裝 `npx` 會連線逾時；3) 遇到登入驗證碼或人機驗證會暫停交由你手動處理。
 - **相近功能怎麼選**：純靜態看 HTML/CSS 程式常常漏掉執行期 JS 報錯或真實排版重疊；`/browser` 能做真正的黑箱互動驗收。
 
 </details>
@@ -339,7 +379,7 @@ Antigravity 三個介面共用同一套本機 Agent Runtime 與 `~/.gemini/antig
 
 - **工程／研究實戰 Prompt**：
   ```text
-  /schedule "in 15m" 請檢查 logs/build_latest.log 是否已出現完成標記或最終退出狀態；若失敗請抓出最後 40 行關鍵錯誤並提出修復建議，若仍在執行請回報目前階段。
+  [示意範本，請替換為你的日誌路徑] /schedule "in 15m" 請檢查 logs/build_latest.log 是否已出現完成標記或最終退出狀態；若失敗請抓出最後 40 行關鍵錯誤並提出修復建議，若仍在執行請回報目前階段。
   ```
 - **常見踩坑與避雷**：`/schedule` 綁定在「目前這段對話」內喚醒；如果關掉對話或離開工作階段，且沒設為獨立自動化，便不會繼續在背景執行。
 - **相近功能怎麼選**：若需要每天固定背景巡檢且獨立於單一對話之外（例如每日摘要），App 版專屬的 `/automation` 更合適；臨時倒數或對話內定時則用 `/schedule`。
@@ -347,23 +387,23 @@ Antigravity 三個介面共用同一套本機 Agent Runtime 與 `~/.gemini/antig
 </details>
 
 #### `/btw <query>`
-- **白話功用**：在主任務進行到一半時「順手插話問個小問題」，不會打斷原本的工作，也不會亂入主對話紀錄。
+- **白話功用**：在主任務進行到一半時「順手插話問個小問題」，不會打斷原本的工作，也不會寫入主對話紀錄。
 - **什麼時候用**：AI 正在專心幫你重構檔案，你突然想查某個設定檔路徑或函式叫什麼名字。
 - **入門自然語言 Prompt**：
   ```text
-  /btw 順便問一下，我們專案裡負責設定字型的 CSS 檔案是放在哪一個資料夾？
+  /btw 順便問一下，我們這個資料夾裡負責控制深淺色配色的 CSS 檔案是哪一支？
   ```
-- **新手重點**：唯讀不改檔、不佔主線思路，最適合臨時想到的小問題。
+- **新手重點**：不會佔用主線對話脈絡，最適合臨時想到的小問題（僅查詢，勿在裡面下改檔指令）。
 
 <details>
 <summary>展開進階實戰、踩坑提醒與對比</summary>
 
 - **工程／研究實戰 Prompt**：
   ```text
-  /btw 幫我快速確認 config.example.env 裡的 MAX_SESSIONS 預設上限是多少，以及對應的 Python 參數名稱寫在 server 哪一支檔案（僅查詢，勿修改任何檔案或中斷主任務）。
+  [示意範本，請替換為你的設定檔] /btw 幫我快速確認 config.example.env 裡的 MAX_SESSIONS 預設上限是多少，以及對應的 Python 參數名稱寫在 server 哪一支檔案（僅查詢，勿修改任何檔案或中斷主任務）。
   ```
-- **常見踩坑與避雷**：`/btw` 是唯讀分支，不要在 `/btw` 裡下達「幫我順便改寫某個檔案」的要求；需要改檔的任務請留給主線或等目前回合結束。
-- **相近功能怎麼選**：不用另外新開一個視窗重頭解釋背景（因為 `/btw` 會繼承當前對話的唯讀視角），又比直接插話打斷主線安全得多。
+- **常見踩坑與避雷**：`/btw` 的「唯讀」是靠對模型的提示約束而非獨立沙盒限制；如果你在 `/btw` 裡明確要求修改檔案仍有可能發生寫入，因此請堅持只用來問事實查詢。
+- **相近功能怎麼選**：不用另外新開一個視窗重頭解釋背景（因為 `/btw` 會繼承當前對話視角），又比直接插話打斷主線安全得多。
 
 </details>
 
@@ -385,9 +425,9 @@ Antigravity 三個介面共用同一套本機 Agent Runtime 與 `~/.gemini/antig
 
 - **工程／研究實戰 Prompt**：
   ```text
-  /learn 請把「修改 src/web/ 前端後必須執行 python3 scripts/build_extension.py 同步到瀏覽器擴充目錄，絕不可直接手改 dist/extension/ 產物」濃縮成簡潔的專案 Rule（50 字內摘要觸發條件與強制步驟），給我確認後寫入 .agents/rules/。
+  [示意範本，請替換為你自己的專案規則] /learn 請把「修改 src/web/ 前端後必須執行 python3 scripts/build_extension.py 同步到瀏覽器擴充目錄，絕不可直接手改 dist/extension/ 產物」濃縮成簡潔的專案 Rule（50 字內摘要觸發條件與強制步驟），給我確認後寫入 .agents/rules/。
   ```
-- **常見踩坑與避雷**：所有載入的 Rules 與 Skills 都有各自 20,000 tokens 的共享總預算；寫得太囉唆或把整段聊天都存進去，容易擠掉其他重要規則（觸發預算裁剪）。
+- **常見踩坑與避雷**：Rules（所有規則共享 20,000 tokens）與 Customization（Skills／Subagents／Workflows／MCP 共享另外 20,000 tokens）各有容量上限；寫得太囉唆容易擠掉其他重要規則。
 - **相近功能怎麼選**：單純一句「永遠記住某件事」用 `/learn` 存成 Rule 最快；若包含多步驟標準流程與附帶腳本，則應該存成 Skill。
 
 </details>
@@ -406,7 +446,7 @@ Antigravity 三個介面共用同一套本機 Agent Runtime 與 `~/.gemini/antig
 
 - **工程／研究實戰 Prompt**：
   ```text
-  /agy-customizations 請先檢查目前專案與全域目錄的 Rules、Skills、hooks.json 與 mcp_config.json 載入優先序，我想在 hooks.json 新增一個 post-edit hook 自動執行 ruff check，請提供符合最新 1.1.0 規範的設定方案並於確認後建立。
+  /agy-customizations 請先檢查目前專案與全域目錄（~/.gemini/config/）的 Rules、Skills、hooks.json 與 mcp_config.json 載入優先序，我想新增一個 post-edit hook 自動執行 ruff check，請提供符合最新規範（含 Agent Plugins 1.1.0 可攜式 hooks.json 寫法）的設定方案並於確認後建立。
   ```
 - **常見踩坑與避雷**：不要憑舊版記憶把設定寫進已棄用的 `.agents/workflows/`；透過 `/agy-customizations` 會讀取最新探索路徑與優先權規則。
 - **相近功能怎麼選**：想把剛聊到的心得存起來用 `/learn`；要從頭設計複雜的 Hook、MCP 或跨層級 Rule 架構則用 `/agy-customizations`。
@@ -427,7 +467,7 @@ Antigravity 三個介面共用同一套本機 Agent Runtime 與 `~/.gemini/antig
 
 - **工程／研究實戰 Prompt**：
   ```text
-  /plugin 請列出目前本機已安裝且啟用中的 plugins，檢查是否有重複功能或衝突的 MCP 工具；若我想把專案內的 3 個自訂 Skills 與規則打包成團隊可分享的內部 plugin，請說明目錄結構與 manifest 寫法。
+  /plugin 請列出目前本機已安裝且啟用中的 plugins，檢查是否有重複功能或衝突的 MCP 工具；若我想把專案內的自訂 Skills 與規則打包成團隊可分享的內部 plugin，請說明目錄結構與 manifest 寫法。
   ```
 - **常見踩坑與避雷**：不要嘗試請 AI 用指令幫你繞過 Marketplace 卡片自己偷裝插件；官方規範由使用者自行從卡片啟用與登入授權。
 - **相近功能怎麼選**：`/plugin` 偏向「整包功能的安裝與 Marketplace 查找」；單一專案內部規則或腳本通常放在 `.agents/` 下即可。
@@ -436,16 +476,16 @@ Antigravity 三個介面共用同一套本機 Agent Runtime 與 `~/.gemini/antig
 
 ---
 
-### 4.5 配額查詢（部分 IDE 擴充套件）
+### 4.5 配額查詢（指定 IDE 擴充套件）
 
 #### `/usage`（別名 `/quota`）
-- **白話功用**：快速看目前模型額度還剩多少（支援 JetBrains、Android Studio、Zed、Xcode；VS Code 與獨立版 IDE 可直接看介面）。
-- **什麼時候用**：準備開始大工程前，先看一下模型額度會不會做到一半不夠用。
+- **白話功用**：快速看目前模型額度還剩多少（正式支援於 JetBrains、Android Studio、Zed、Xcode；Antigravity IDE 與 VS Code 請直接看介面面板）。
+- **什麼時候用**：使用 JetBrains 等編輯器準備開始大工程前，先看一下模型額度會不會做到一半不夠用。
 - **入門自然語言 Prompt**：
   ```text
   /usage 請幫我查一下目前的模型使用額度還剩多少，如果高階模型快滿了，建議我這回合先換哪個比較省？
   ```
-- **新手重點**：在 Antigravity IDE 獨立版與 VS Code 裡通常直接看介面狀態列即可。
+- **新手重點**：如果你用的是 Antigravity IDE 獨立版或 VS Code 擴充套件，輸入 `/usage` 可能不會出現指令，直接看介面狀態列即可。
 
 <details>
 <summary>展開進階實戰、踩坑提醒與對比</summary>
@@ -454,7 +494,7 @@ Antigravity 三個介面共用同一套本機 Agent Runtime 與 `~/.gemini/antig
   ```text
   /usage 檢視目前帳號各等級模型的剩餘配額百分比與重置時間；若高階推理模型額度低於 20%，請評估目前任務複雜度是否可降階改用較輕量模型處理例行測試修復。
   ```
-- **常見踩坑與避雷**：在 Antigravity IDE 與 VS Code 擴充套件中不一定提供這個斜線指令（因為介面已有專屬顯示）；遇到無反應時請直接看右下角或側邊欄額度面板。
+- **常見踩坑與避雷**：在 Antigravity IDE 獨立版與 VS Code 擴充套件中不提供這個斜線指令（介面已有專屬額度面板）；請勿誤以為功能壞掉。
 - **相近功能怎麼選**：CLI 也有同名 `/usage` 與終端機子指令 `agy usage`，功能完全一致。
 
 </details>
@@ -469,9 +509,10 @@ Skill 不必刻意背指令——只要用自然語言描述你想做的事，�
 
 #### `permissioned-github`
 - **白話功用**：安全地用 Git 和 GitHub（例如檢查修改差異、準備 Pull Request 草稿），遇到沒權限的地方會老實請你授權。
+- **什麼時候用**：準備把改好的程式碼推上 GitHub 或請 AI 幫你寫 PR 說明時，不需特別喊名稱就會自動啟用。
 - **入門自然語言 Prompt**：
   ```text
-  請幫我看看我這個分支跟主線 main 差了哪些修改，並幫我擬一份清楚的 Pull Request 標題和說明草稿給我確認。
+  [限位於 Git 專案且有 feature 分支時] 請幫我看看我這個分支跟主線 main 差了哪些修改，並幫我擬一份清楚的 Pull Request 標題和說明草稿給我確認。
   ```
 - **新手重點**：在送出 PR 前多加一句「草稿先給我看」，就能先檢查內容再正式發布。
 
@@ -489,6 +530,7 @@ Skill 不必刻意背指令——只要用自然語言描述你想做的事，�
 
 #### `agy-customizations`
 - **白話功用**：當你想幫自己或團隊訂製「專屬 AI 技能（Skill）」或專案規則時，提供最標準的寫法與結構。
+- **什麼時候用**：每次都要做同一套固定流程（像寫週報、審查文件），想教 AI 學會這套標準作業程序時。
 - **入門自然語言 Prompt**：
   ```text
   我想幫團隊做一個「自動整理會議週報」的專屬 Skill，請先教我檔案要建在哪裡、內容結構怎麼寫，並幫我建一個範本。
@@ -502,16 +544,17 @@ Skill 不必刻意背指令——只要用自然語言描述你想做的事，�
   ```text
   我想在 .agents/skills/weekly-report/ 建立一個可攜式的 Skill。請依循 Agent Skills 開放標準（name <= 64 字元、description <= 1024 字元並加上 negative triggers、主體控制在 500 行內並把長範本拆到 references/）幫我建構完整目錄。
   ```
-- **常見踩坑與避雷**：`SKILL.md` 主文過長（超過 24,000 bytes 或 800 行）會被截斷，且 `description` 寫得太肥會佔用 20,000-token 的總客製化預算，導致其他 Skill 被優先剔除。
+- **常見踩坑與避雷**：`SKILL.md` 主文過長（超過 24,000 bytes 或 800 行）會被截斷；且 Customization（Skills／Subagents／Workflows／MCP）與 Rules 各自有獨立的 20,000-token 預算，`description` 寫太肥會優先被剔除。
 - **相近功能怎麼選**：跟斜線指令 `/agy-customizations` 是同一套知識來源；當你在自然語言裡討論建立 Skill/Rule 時會自動載入。
 
 </details>
 
 #### `plugin`
 - **白話功用**：把你做好的一堆 Skills、Rules 和小工具打包成「一鍵開關」的套件，方便分享給同事或管理開關。
+- **什麼時候用**：自己累積了兩三個好用的專案 Skill，想整包帶去別的專案或分享給團隊時。
 - **入門自然語言 Prompt**：
   ```text
-  我在 .agents/ 底下寫了兩個實用的工作 Skill，想把它們打包成一個可隨時開關的 Antigravity Plugin 分享給同事，請幫我建立完整結構。
+  [示意範本，請先確定專案下已有想打包的 Skill 或先請 AI 幫你建一個] 我想把目前專案的客製化設定打包成一個可隨時開關的 Antigravity Plugin 分享給同事，請先告訴我會需要哪些檔案與標準結構。
   ```
 - **新手重點**：打包成 Plugin 的最大好處是可逆性高：一鍵停用就能全部關掉，不留殘骸。
 
@@ -520,7 +563,7 @@ Skill 不必刻意背指令——只要用自然語言描述你想做的事，�
 
 - **工程／研究實戰 Prompt**：
   ```text
-  請檢查我專案下的 .agents/skills/ 與 .agents/rules/，幫我封裝成符合最新規範的 Plugin 目錄結構（包含 plugin.json、命名空間前綴檢查、README 與負面觸發確認），並說明如何在本機測試啟用與停用。
+  [示意範本，需先有 .agents/skills/ 與 rules/] 請檢查我專案下的 .agents/skills/ 與 .agents/rules/，幫我封裝成符合最新規範的 Plugin 目錄結構（包含 plugin.json、命名空間前綴檢查、README 與負面觸發確認），並說明如何在本機測試啟用與停用。
   ```
 - **常見踩坑與避雷**：Plugin 內的名稱與指令會帶入命名空間；建立前要確認沒有與既有全域或內建 Skill 衝突，且不要把本機密碼寫進套件內。
 - **相近功能怎麼選**：單一專案自己用直接放 `.agents/` 即可；需要跨專案複用、版本管理或整組開關時再打包成 Plugin。
@@ -529,6 +572,7 @@ Skill 不必刻意背指令——只要用自然語言描述你想做的事，�
 
 #### `antigravity-guide`
 - **白話功用**：內建的 Antigravity 官方使用百科，任何關於介面功能、設定檔在哪或怎麼操作都可以問它。
+- **什麼時候用**：忘記某個快捷鍵、不清楚設定寫在專案還是個人目錄比較優先，或想看最新功能變化時。
 - **入門自然語言 Prompt**：
   ```text
   請幫我查一下 Antigravity 官方說明裡，IDE 版、App 版跟 CLI 版分別支援哪些不同的功能，設定檔各自放在哪裡？
@@ -540,7 +584,7 @@ Skill 不必刻意背指令——只要用自然語言描述你想做的事，�
 
 - **工程／研究實戰 Prompt**：
   ```text
-  請查閱 Antigravity 官方文件（包含 ~/.gemini/antigravity/ 與官方 sitemap .md 文件），說明專案層級 .agents/rules 與個人全域 ~/.gemini/config/rules 的載入優先順序、覆蓋規則以及最近 changelog 中的 IDE 相關更新。
+  請查閱 Antigravity 官方文件（包含官方 sitemap .md 文件與 customization-discovery），說明專案層級 .agents/rules 與個人全域 ~/.gemini/config/rules 的載入優先順序、覆蓋規則以及最近 changelog 中的 IDE 相關更新。
   ```
 - **常見踩坑與避雷**：App 與 CLI 更新很快，遇到極新的設定鍵值時記得提醒代理連網讀取官方對應 `.md` 文件（例如 `docs/cli/reference.md` 或 `docs/changelog.md`），不要只靠舊印象回答。
 - **相近功能怎麼選**：在 App 與 CLI 也可直接輸入 `/antigravity-guide`；在 IDE 中則透過自然語言提問 Antigravity 使用方式自動觸發此 Skill。
@@ -553,6 +597,7 @@ Skill 不必刻意背指令——只要用自然語言描述你想做的事，�
 
 #### `migrate-agent-settings`
 - **白話功用**：把你在 Cursor、Claude Code、Codex 或 Gemini CLI 用習慣的規則、指令與工具設定，一次搬來 Antigravity。
+- **什麼時候用**：以前在別的 AI 編輯器調教過一整套順手的工作流，不想從零重寫的時候。
 - **入門自然語言 Prompt**：
   ```text
   我之前在 Cursor 和 Claude Code 有整理一套寫程式規範跟常用設定，想整個搬過來 Antigravity 用，請幫我掃描並匯入打包成一個可開關的 Plugin。
@@ -567,34 +612,36 @@ Skill 不必刻意背指令——只要用自然語言描述你想做的事，�
   請掃描我電腦上的 Claude Code（~/.claude/、CLAUDE.md）與 Cursor（.cursor/rules）設定，把裡面的 MCP 伺服器、自訂指令與規範檔匯入成一個名為 my-migrated-setup 的 Antigravity Plugin（位於 ~/.gemini/config/plugins/my-migrated-setup/），匯入前先列清單讓我確認有哪些項目可對應轉寫。
   ```
 - **常見踩坑與避雷**：這支 Skill 專門做「從其他代理工具遷移過來」；如果是要從零建立新 Plugin 或是從 Marketplace 裝現成插件，應該改用 `plugin` skill。
-- **相近功能怎麼選**：搬家外部工具設定用 `migrate-agent-settings`；把 Antigravity 自己舊版的 `.agents/workflows/*.md` 升級成 Skill 則用 `migrate-workflows`。
+- **相近功能怎麼選**：搬家外部工具設定用 `migrate-agent-settings`；把 Antigravity 自己舊版的 `workflows/*.md` 升級成 Skill 則用 `migrate-workflows`。
 
 </details>
 
 #### `migrate-workflows`
-- **白話功用**：幫忙檢查資料夾裡還有沒有舊版的 workflow 設定檔，自動幫你升級成新版標準 Skill 並把舊檔收好。
+- **白話功用**：幫忙檢查有沒有舊版的 workflow 設定檔，自動幫你轉換成新版標準 `SKILL.md`，並把原檔就地備份成 `.md.bak`。
+- **什麼時候用**：打開以前建的專案時，發現裡面還留著舊版 `.agents/workflows/`（或 `~/.gemini/config/global_workflows/`）資料夾。
 - **入門自然語言 Prompt**：
   ```text
-  請幫我檢查這個專案裡有沒有舊版的 workflows 設定檔，有的話幫我轉換成新版 Skills，並把舊檔好好封存起來。
+  請幫我檢查目前專案與全域設定裡有沒有舊版的 workflows 設定檔，有的話幫我轉換成新版 Skills，並把原檔備份成 .md.bak。
   ```
-- **新手重點**：舊檔不會直接被暴力刪掉，而是安全封存並附上前後對照清單。
+- **新手重點**：原檔會就地加上 `.bak` 副檔名保留，不用擔心轉換後找不到原始內容。
 
 <details>
 <summary>展開進階實戰、踩坑提醒與對比</summary>
 
 - **工程／研究實戰 Prompt**：
   ```text
-  請掃描全域目錄與目前專案下的 .agents/workflows/*.md（含 _agents/workflows/*.md），將每支舊 workflow 遷移為獨立的 SKILL.md，把原檔移至封存目錄，並列出遷移前後的檔名與觸發條件對照表。
+  請掃描全域（~/.gemini/config/global_workflows/*.md、~/.gemini/config/workflows/*.md、workflows.json）與目前專案下（.agents/workflows/*.md、.agent/workflows/*.md、_agents/workflows/*.md、_agent/workflows/*.md）的舊 workflow，將每支轉換為獨立的 SKILL.md、原檔就地更名為 <name>.md.bak，並列出前後對照表。
   ```
-- **常見踩坑與避雷**：執行前確認該目錄沒有正在進行的 Git 未提交變更，避免和原本的檔案異動混在一起。
+- **常見踩坑與避雷**：舊檔是就地更名為 `.md.bak`（不會移去別的封存資料夾），執行前請先確認該目錄沒有未提交的重要異動；另外 `/migrate-workflows` 斜線指令是 App 2.12.0+ 專屬，在 IDE 請用自然語言描述觸發此 Skill。
 - **相近功能怎麼選**：只針對 Antigravity 舊版 `workflows/*.md` 升級；若是動態 Python 多代理腳本（`run_workflow`）則是完全不同的 `/run-workflow` 指令。
 
 </details>
 
 #### `document_deliverables`
 - **白話功用**：幫你直接做出 Word（`.docx`）、Excel（`.xlsx`）、簡報（`.pptx`）或 PDF，而且會自己檢查排版有沒有切到字。
+- **什麼時候用**：要把會議筆記、開銷明細 CSV 或專案報告變成可以直接寄給主管／客戶的正式 Office 檔時。
 - **① 先做這個操作**：點 **`+` → `Files`** 選擇 [`samples/monthly_expenses.csv`](./samples/monthly_expenses.csv)。
-- **② 入門自然語言 Prompt**：
+- **② 實際貼進對話框的 Prompt**：
   ```text
   請根據我附上的這份 monthly_expenses.csv，幫我做成一份乾淨好讀的「本月報表.xlsx」，要有「明細」與「各類別加總統計」兩個分頁（統計欄請用 Excel SUMIF 公式計算），產出後幫我檢查排版正不正常。
   ```
@@ -603,11 +650,12 @@ Skill 不必刻意背指令——只要用自然語言描述你想做的事，�
 <details>
 <summary>展開進階實戰、踩坑提醒與對比</summary>
 
-- **工程／研究實戰 Prompt**：
+- **① 先做這個操作**：點 **`+` → `Files`** 夾帶 `samples/monthly_expenses.csv`（若有公司公版 `.xlsx` 範本也請一併夾帶）。
+- **② 工程／研究實戰 Prompt**：
   ```text
-  請根據我附上的 monthly_expenses.csv 與現有範本，直接在原範本上填入數據生成「月度費用驗收報告.xlsx」，所有統計欄位必須使用 Excel 公式（SUM / AVERAGE / SUMIF）而非寫死數值；同時轉出一份「月度費用驗收報告.pdf」並以工具視覺檢查每一頁渲染畫面確認無文字重疊或表格截斷。
+  請根據我附上的 monthly_expenses.csv（若有附上範本則就地編輯該範本），生成「月度費用驗收報告.xlsx」，所有統計欄位必須使用 Excel 公式（SUM / AVERAGE / SUMIF）而非寫死數值；同時轉出一份「月度費用驗收報告.pdf」並以工具視覺檢查每一頁渲染畫面確認無文字重疊或表格截斷。
   ```
-- **常見踩坑與避雷**：單純的 Markdown、JSON、CSV 或互動式 HTML 網頁不需要這支 Skill；另外若已有公司公版 `.xlsx`/`.docx`/`.pptx` 範本，務必一併用 `+` 附上請它「就地編輯範本」而非重畫。
+- **常見踩坑與避雷**：單純的 Markdown、JSON、CSV 或互動式 HTML 網頁不需要這支 Skill；若希望依公司公版產出，務必把範本檔也一起夾帶並要求就地編輯。
 - **相近功能怎麼選**：想做出正式列印或寄給客戶的 Office / PDF 用 `document_deliverables`；想在瀏覽器互動操作、搜尋與複製則做成純靜態 HTML（如本導覽站）。
 
 </details>
@@ -618,6 +666,7 @@ Skill 不必刻意背指令——只要用自然語言描述你想做的事，�
 
 #### `conversations`
 - **白話功用**：幫你查看、整理、重新命名、釘選、封存或刪除本機累積的 Antigravity 對話紀錄。
+- **什麼時候用**：對話越開越多找不到以前那串，想把練習用的舊對話批次整理封存起來時。
 - **入門自然語言 Prompt**：
   ```text
   請幫我列出最近 10 個 Antigravity 對話的標題，並把標題寫著「測試」的舊對話找出來列清單給我看，等我確認後再幫我封存。
@@ -632,50 +681,54 @@ Skill 不必刻意背指令——只要用自然語言描述你想做的事，�
   請透過本機對話管理 API 列出最近 20 筆對話的 ID、標題、工作區路徑與最後狀態，依照所屬專案分組整理給我看；針對超過兩週且標題含 test 或 scratch 的對話先標記為「建議封存候選」，經我明確核准後再批次呼叫封存。
   ```
 - **常見踩坑與避雷**：刪除對話是不可逆動作，絕對不要沒確認就讓腳本直接批次 delete；平時優先用 archive（封存）或 tag 分類更安全。
-- **相近功能怎麼選**：若要在對話中「引用」舊對話內容，句中直接用 `@` 即可；若要「管理／整理／封存」一整批對話清單，才會用到 `conversations` skill。
+- **相近功能怎麼選**：若要在對話中「引用」舊對話內容，句中直接用 `@conversation:` 即可；若要「管理／整理／封存」一整批對話清單，才會用到 `conversations` skill。
 
 </details>
 
 ---
 
-## 6. 共用後端「可執行，但 IDE 無專屬介面」的進階指令（2 項）
+## 6. App / CLI 進階指令（IDE 需透過終端機或 ACP）
+
+> 依據 Antigravity 官方文件，`/swarm` 與 `/run-workflow` 的正式支援介面為 **Antigravity App 與 Antigravity CLI**（App 具備側邊 Swarm 看板，CLI 具備 `/swarm board` 與 `Alt+S`）。若你在 IDE 裡想使用這兩個功能，請直接在 IDE 內建終端機執行 `agy`，或以支援 ACP 的編輯器連接 `agy acp`。
 
 #### `/swarm <task>`
 - **白話功用**：派出一組各自獨立工作的 AI 小幫手（例如一位寫程式、一位寫測試、一位當審查員），在共享訊息板上分頭並進。
-- **IDE 使用提醒**：IDE 裡雖然跑得動，但看不到即時訊息板（App 的 Swarm 側邊欄與 CLI 的 `/swarm board`）；如果要盯進度，直接問 Coordinator 就好。
+- **什麼時候用**：在 Antigravity App 或 CLI（可在 IDE 內建終端機執行 `agy`）處理可乾淨拆成 2～4 個互不干擾檔案的平行任務時。
 - **入門自然語言 Prompt**：
   ```text
-  /swarm 我想同時幫這三個互相獨立的網頁區塊（頁首導覽、搜尋視窗、速查表過濾）加上檢查並補上說明文字，請各派一位小幫手負責一塊，再派一位檢查員統一驗收，完成後再一起回報給我。
+  /swarm [請於 Antigravity App 或 IDE 終端機啟動 agy 後執行] 我想同時幫這三個互相獨立的網頁區塊（頁首導覽、搜尋視窗、速查表過濾）加上檢查並補上說明文字，請各派一位小幫手負責一塊，再派一位檢查員統一驗收，完成後再一起回報給我。
   ```
+- **新手重點**：官方列為 App 與 CLI 專屬指令（目前為 Preview 階段，配額消耗高）；在 IDE 建議於終端機執行 `agy` 搭配 `/swarm board`（`Alt+S`）即時監控。
 
 <details>
 <summary>展開進階實戰、踩坑提醒與對比</summary>
 
 - **工程／研究實戰 Prompt**：
   ```text
-  /swarm 請幫我同時重構 src/api/ 下三個互不衝突的模組（users.py、orders.py、billing.py）：各派一位 worker 負責修改與補測試（明確切分檔案所有權），再派一位 @verifier 在修改後跑完整 pytest 套件驗證相容性，過程中每個階段彙整進度回報給我。
+  [示意範本，於 Antigravity App 或 agy CLI 執行] /swarm 請幫我同時重構 src/api/ 下三個互不衝突的模組（users.py、orders.py、billing.py）：各派一位 worker 負責修改與補測試（明確切分檔案所有權），再派一位 @verifier 在修改後跑完整 pytest 套件驗證相容性，過程中每個階段彙整進度回報給我。
   ```
-- **常見踩坑與避雷**：IDE 沒有 App 的側邊 Swarm 面板與 CLI 的 `/swarm board`，若某位 worker 卡住或撞到額度限制，在 IDE 中較難第一時間察覺；且多代理平行跑非常消耗模型配額，兩個 worker 若改同一支檔案會衝突。
-- **相近功能怎麼選**：想看完整即時看板與單一 worker 對話，建議到 Antigravity App 或在 IDE 終端機啟動 `agy` CLI 跑 `/swarm`（配 `/swarm board`）。
+- **常見踩坑與避雷**：IDE 與擴充套件不在官方支援清單且缺少 Swarm 看板與 `/swarm board`；若僅單純開終端機跑 `agy` 或透過 `agy acp` 連接才具備完整體驗；此外兩位 worker 不可編輯同一支檔案。
+- **相近功能怎麼選**：在 IDE 介面裡想做多代理分工，請優先使用官方支援 IDE 的 `/teamwork`（付費方案）；若要使用全方案免費開放的 `/swarm`，建議在終端機跑 `agy` 或使用 Antigravity App。
 
 </details>
 
 #### `/run-workflow`
 - **白話功用**：讓 AI 寫一支 Python 小腳本，用程式精準控制幾十個子任務「平行處理 → 分階段過濾 → 最後彙總」。
+- **什麼時候用**：在 Antigravity App 或 CLI 中，要對數十個檔案做「一模一樣的平行檢查」並彙總報告時。
 - **入門自然語言 Prompt**：
   ```text
-  /run-workflow 請幫我寫一個工作流腳本，平行檢查目前資料夾裡每一個文件檔案的標題、連結與錯字，最後彙總成一張檢查報告給我看。
+  /run-workflow [請於 Antigravity App 或 agy CLI 執行] 請幫我寫一個工作流腳本，平行檢查目前資料夾裡每一個文件檔案的標題、連結與錯字，最後彙總成一張檢查報告給我看。
   ```
-- **新手重點**：一般 1～3 個任務用普通 subagent 就好；超過五六個高度重複的平行檢查再用它。
+- **新手重點**：官方僅列支援 App 與 CLI；一般 1～3 個簡單委託不需用到它，超過五六個高度重複的平行檢查才划算。
 
 <details>
 <summary>展開進階實戰、踩坑提醒與對比</summary>
 
 - **工程／研究實戰 Prompt**：
   ```text
-  /run-workflow 請先讀取 run-workflow skill 規範，撰寫一支 Python workflow 腳本平行掃描 src/ 底下的所有模組，分別檢查未關閉的檔案句柄與潛在 race condition，並在第二階段交叉驗證後彙總成依嚴重度排序的報告。
+  [示意範本，於 Antigravity App 或 agy CLI 執行] /run-workflow 請先讀取 run-workflow skill 規範，撰寫一支 Python workflow 腳本平行掃描 src/ 底下的所有模組，分別檢查未關閉的檔案句柄與潛在 race condition，並在第二階段交叉驗證後彙總成依嚴重度排序的報告。
   ```
-- **常見踩坑與避雷**：與 `/swarm` 一樣，在 IDE 觸發後只能看到腳本執行狀態與最終回傳，沒有 App / CLI 專屬的階段視覺化檢視；另外簡單單一委託不應濫用 workflow。
+- **常見踩坑與避雷**：IDE 不在官方支援介面之列（除非透過 `agy acp`）；另注意不要拿它取代單一 subagent 就能解決的簡單任務。
 - **相近功能怎麼選**：工作步驟有固定程式碼管線、需要大量 fan-out 與資料彙整時用 `/run-workflow`；需要各角色在訊息板上靈活對話討論與互審時用 `/swarm`。
 
 </details>
@@ -684,33 +737,45 @@ Skill 不必刻意背指令——只要用自然語言描述你想做的事，�
 
 ## 7. IDE 編輯器獨有操作（3 項）
 
-#### 1. Antigravity Tab（自動補全 / Supercomplete / Tab to Jump / Tab to Import）
+#### 1. Antigravity Tab（獨立版 IDE 專屬：Autocomplete / Supercomplete / Tab to Jump / Tab to Import）
 - **白話功用**：打程式時在游標處主動浮現灰字建議，按一下 `Tab` 就幫你補完下一行、補上 import，甚至跳到下一個要改的地方。
-- **入門自然語言註解引導**：
-  ```python
-  # 寫一個小函式：把使用者的英文名字去掉前後空白，並把每個單字第一個字改成大寫
-  ```
-- **新手重點**：常用按鍵：`Tab` 整段接受、`Esc` 取消、`Ctrl+→`（macOS 為 `⌘+→`）只接受下一個字。
+- **什麼時候用**：在編輯器實際寫程式時，先打一行註解再換行停頓半秒，讓它自動接續寫出實作（注意：**不要把這段貼進右側聊天室**）。
+- **① 先做這個操作**：打開一支 `.py` 編輯器檔案，直接在檔案裡輸入下方這行註解（勿貼進聊天框），換行停頓半秒即可按 `Tab` 接受建議：
+```python
+# 在 .py 編輯器裡輸入（勿貼聊天室）：
+# 寫一個小函式：把使用者的英文名字去掉前後空白，並把每個單字第一個字改成大寫
+```
+- **新手重點**：常用按鍵：`Tab` 整段接受、`Esc` 取消、`Ctrl+→`（macOS 為 `⌘+→`）只接受下一個字。審閱整段 Diff 時可用 `Alt+Enter` 接受／`Alt+Shift+Enter` 退回。
 
 <details>
 <summary>展開進階實戰、踩坑提醒與對比</summary>
 
-- **工程／研究實戰註解**：
+- **工程／研究實戰註解**（在 `.py` 編輯器裡輸入，勿貼聊天室）：
   ```python
   # 撰寫一個函式：解析 ISO-8601 時間字串，若無時區資訊則預設為 Asia/Taipei，並處理空字串與格式錯誤時回傳 None（附型別標註）
   ```
-- **常見踩坑與避雷**：別在複雜多檔邏輯裡苦等 Tab 補全——Tab 強在局部接續與固定樣板（含跨行刪除的 Supercomplete）；跨檔設計請交給側邊聊天室。
+- **常見踩坑與避雷**：Antigravity Tab 與 `Ctrl+I` 主要是獨立版 Antigravity IDE 的體驗（VS Code 擴充套件改用 `Ctrl+L` 開側邊欄、Visual Studio 使用 `Ctrl+\` 組合鍵）；此外別在跨多檔的大架構重構時苦等 Tab 補全。
 - **相近功能怎麼選**：完全不打斷寫碼節奏的「被動式」輔助；想主動下文字指令改寫特定區塊時，改按 `Ctrl+I` / `Cmd+I`。
 
 </details>
 
-#### 2. Inline Command（`Ctrl+I` / `Cmd+I` 行內指令）
+#### 2. Inline Command（`Ctrl+I` / `Cmd+I` 獨立版 IDE 游標處行內指令）
 - **白話功用**：在編輯器框選一段程式按 `Ctrl+I`（macOS 為 `⌘+I`），用一句自然語言就能原地改寫、解釋或補註解；沒框選就是在游標處生新碼。
-- **入門自然語言 Prompt**：
+- **什麼時候用**：只針對眼前這一個函式或這幾行排版做快速調整，不想在右側聊天室拉出一長串紀錄時。
+- **① 先做這個操作**：先在編輯器開一個練習檔貼上以下函式，滑鼠框選整段後按 `Ctrl+I`（macOS 為 `⌘+I`）：
+  ```python
+  def normalize(items):
+      res = []
+      for x in items:
+          if x:
+              res.append(x.strip())
+      return res
+  ```
+- **② 實際輸入的 Prompt**：
   ```text
   幫這段程式碼加上清楚好懂的繁體中文註解，並把變數名稱改得更有意義。
   ```
-- **新手重點**：修改完會在原本的位置出現紅綠對比，確認沒問題按下接受即可。
+- **新手重點**：修改完會在原位出現紅綠 Diff（可按 `Alt+Enter` 接受、`Alt+Shift+Enter` 退回，或按 `Ctrl+Alt+M` / `⌘+Option+M` 留下行內審閱註解）。
 
 <details>
 <summary>展開進階實戰、踩坑提醒與對比</summary>
@@ -726,9 +791,15 @@ Skill 不必刻意背指令——只要用自然語言描述你想做的事，�
 
 #### 3. Code Lenses & Diagnostic Auto-Fix（函式快捷動作與錯誤一鍵修復）
 - **白話功用**：在函式上方直接點選 Refactor / Write Tests / Explain Code，或看到紅線報錯時點燈泡一鍵請 AI 診斷並修好。
-- **入門自然語言 Prompt**：
+- **什麼時候用**：寫完一支函式想馬上補測試、看不懂某個類別在幹嘛，或編輯器底下出現紅色波浪底線報錯時。
+- **① 先做這個操作**：當編輯器出現紅色錯誤底線（如下例）、或開啟 Problems 面板點選 Fix with Antigravity 後，可在接續對話補上這句限制：
+  ```python
+  def add_tax(price: int) -> int:
+      return price * 1.05  # 型別檢查會報 float 無法指派給 int
+  ```
+- **② 實際貼進對話框的 Prompt**：
   ```text
-  請幫我修好這處紅色錯誤，但請從原本的資料格式修正，不要只用註解或 ignore 遮掉警告。
+  請幫我修好這處紅色錯誤，但請從原本的資料格式或型別標註修正，不要只用註解或 ignore 遮掉警告。
   ```
 - **新手重點**：紅線報錯時把「不要敷衍繞過」講清楚，AI 就會從源頭修乾淨。
 
@@ -753,35 +824,39 @@ Skill 不必刻意背指令——只要用自然語言描述你想做的事，�
 | 分類 | 項目 | 可直接複製的入門自然語言 Prompt |
 | :--- | :--- | :--- |
 | **5 分鐘上手** | 第 1 分鐘 `+` 夾檔（先用 `+ → Files` 選 `samples/meeting_notes.md`） | `請幫我把附上的會議紀錄整理成待辦事項清單。如果某項待辦沒寫到負責人或截止日，請直接標註「未註明」，不要自己猜測。` |
-| **5 分鐘上手** | 第 2 分鐘 `/plan` | `/plan 我想把目前這個資料夾裡的說明文件整理得更好讀，請先檢查現有檔案結構，提出修改計畫與預計改動的檔案清單給我審閱，先不要動手修改。` |
-| **5 分鐘上手** | 第 3 分鐘 `Ctrl+I` | `把這段文字或函式改寫得更精簡好讀，補上清楚的繁體中文註解，但不要改變原本的輸入與輸出。` |
+| **5 分鐘上手** | 第 2 分鐘 `/plan` | `/plan 我想把目前附上的 README.md 或 samples/meeting_notes.md 整理得更清楚好讀，請先檢查內容結構，提出改寫計畫與預計改動的區塊給我審閱，先不要直接修改檔案。` |
+| **5 分鐘上手** | 第 3 分鐘 `Ctrl+I`（框選練習函式後按 `Ctrl+I`） | `把這段函式加上清楚好懂的繁體中文註解與參數型別標註，但不要改變原本的回傳結果。` |
 | **三大符號** | `+` 加掛檔案（先用 `+ → Files` 選 `2026_Q4_price_list.csv` 與 `client_request_draft.md`） | `請比對我附上的這兩份檔案（2026_Q4_price_list.csv 與 client_request_draft.md），逐筆檢查客戶要的品項、數量與標準單價，列出有誤用舊價、未達最低訂購量或找不到品項的衝突；沒寫到的價格先標註「待確認」，不要自己猜。` |
-| **三大符號** | `@` 點名舊對話與檔案 | `請接續我們在 @昨天討論的認證架構調整 裡的結論，幫我修改 @src/auth/session.py，補上過期自動檢查，改完先說明你改了哪裡。` |
-| **三大符號** | `/` 切換模式 | `/plan 我想幫這份網頁加上一個「回到頂部」的按鈕，請先告訴我會改到哪幾個檔案、怎麼設計樣式，我確認後你再動手。` |
-| **斜線指令** | `/plan` | `/plan 我想幫這份網頁加上深色模式切換並記住使用者選擇，請先檢查目前的 CSS 與 JS 寫法，提出修改計畫給我審閱，先不要改檔案。` |
-| **斜線指令** | `/grill-me` | `/grill-me 我想把這份活動報名資料整理成一份網頁或表格讓同事好查詢，但我還沒想好呈現方式和欄位，請一次問我一個問題幫我釐清需求。` |
-| **斜線指令** | `/goal` | `/goal 請幫我檢查這份資料夾裡的 Markdown 連結，把所有失效或路徑寫錯的連結找出來並修好，最後列出一份修改前後對照清單確認全部連結都正常。` |
-| **斜線指令** | `/boost` | `/boost 我這段程式在資料量小都正常，但匯入超過一千筆資料時偶爾會算錯總額或卡住，請幫我深入找出可能出錯的原因並提出修正。` |
+| **三大符號** | `@` 句中點名（開啟本資料夾後用 `@` 選單挑選） | `請依照 @samples/pricing_rules.md 的折扣與 MOQ 規則，先幫我檢查 @samples/client_request_draft.md 裡有哪些不符合公司規定的地方，條列出來先不要改原檔。` |
+| **三大符號** | `/` 切換模式 | `/plan 我想幫這份導覽網頁加上一個「回到頂部」的浮動按鈕，請先告訴我會改到哪幾個檔案、怎麼設計樣式，我確認後你再動手。` |
+| **三大符號** | 情境一：跨檔核對報價（先用 `+ → Files` 選價目表與需求草稿） | `/plan 請根據我附上的最新價目表與客戶需求草稿，並套用 @samples/pricing_rules.md 的折扣與 MOQ 規範。幫我逐筆核對單價、最低訂購量與急件風險，先整理出一份風險檢查清單給我確認（未列於價目表的品項標記「待確認」），確認沒問題後再生成正式報價摘要。` |
+| **三大符號** | 情境二：接續舊對話改寫網頁（請替換 `@` 對象） | `/grill-me [示意範本，請替換 @ 對象] 延續 @conversation:昨天討論的導覽功能，我想幫網站加上「學習進度打勾」功能。請參考 @app.js 目前的互動寫法，在動工前先用問答幫我確認儲存方式與 UI 呈現。` |
+| **三大符號** | 情境三：週會與開銷轉報表（先用 `+ → Files` 選 `monthly_expenses.csv` 與 `meeting_notes.md`） | `/goal 請根據我附上的月度開銷明細與週會紀錄，嚴格遵守 @samples/report_style_rules.md 的格式與缺漏標記原則，幫我彙整並產出一份「月度營運摘要.docx」，產出後請視覺檢查表格欄位沒有文字截斷。` |
+| **斜線指令** | `/plan` | `/plan 我想幫這份導覽網頁加上「字體大小切換（標準／放大）」並記住使用者選擇，請先檢查目前的 CSS 與 JS 寫法，提出修改計畫給我審閱，先不要改檔案。` |
+| **斜線指令** | `/grill-me`（先用 `+ → Files` 選 `samples/monthly_expenses.csv`） | `/grill-me 我想把附上的這份 monthly_expenses.csv 整理成一個方便同事查詢的網頁或彙整表，但我還沒想好呈現方式和篩選欄位，請一次問我一個問題幫我釐清需求。` |
+| **斜線指令** | `/goal` | `/goal 請幫我檢查目前資料夾裡所有 Markdown 檔案的相對連結與檔名拼寫，把所有失效或路徑寫錯的連結找出來並修好，最後列出一份檢查結果清單確認全部連結都正常。` |
+| **斜線指令** | `/boost`（先用 `@` 指定出錯的程式檔） | `/boost [請先用 @ 指定出錯的程式檔] 我這支程式在資料量小都正常，但匯入超過一千筆資料時偶爾會算錯總額或卡住，請幫我深入找出可能出錯的原因並提出修正。` |
 | **斜線指令** | `/teamwork` | `/teamwork 請幫我把這份專案的使用手冊整理成結構清楚的文件網站，同時補上常見問題集與可執行的範例腳本，最後幫我檢查所有連結與排版都正常。` |
-| **斜線指令** | `/browser` | `/browser 請幫我打開 http://127.0.0.1:8080/ ，點看看「深色模式切換」跟「搜尋框」，確認畫面都能正常切換、沒有破版或錯誤訊息。` |
+| **斜線指令** | `/browser`（先開本機 server + Chrome v144+ 遠端除錯 + `npx`） | `/browser 請幫我打開 http://127.0.0.1:8080/ ，點看看「深色模式切換」跟「搜尋框」，確認畫面都能正常切換、沒有破版或錯誤訊息。` |
 | **斜線指令** | `/schedule` | `/schedule "in 10m" 請幫我確認剛才背景跑的測試腳本是不是已經結束了，如果完成了就摘要結果給我；還在跑就告訴我目前的進度。` |
-| **斜線指令** | `/btw` | `/btw 順便問一下，我們專案裡負責設定字型的 CSS 檔案是放在哪一個資料夾？` |
+| **斜線指令** | `/btw` | `/btw 順便問一下，我們這個資料夾裡負責控制深淺色配色的 CSS 檔案是哪一支？` |
 | **斜線指令** | `/learn` | `/learn 請把我剛才提醒你的「這份專案的教學文件都要同時維持 Markdown 版與網頁版內容一致」記下來，整理成一條專案規則讓我確認後存檔。` |
 | **斜線指令** | `/agy-customizations` | `/agy-customizations 我想幫這個專案設定一個規則或小工具，讓 AI 每次改完 Python 檔案後自動幫我檢查語法格式，請先告訴我該放哪裡、怎麼設定。` |
 | **斜線指令** | `/plugin` | `/plugin 請幫我看看現在已經裝了哪些插件，另外如果我想讓 AI 直接讀取 Google Sheets 試算表，有推薦的官方插件嗎？` |
-| **斜線指令** | `/usage` | `/usage 請幫我查一下目前的模型使用額度還剩多少，如果高階模型快滿了，建議我這回合先換哪個比較省？` |
-| **內建 Skill** | `permissioned-github` | `請幫我看看我這個分支跟主線 main 差了哪些修改，並幫我擬一份清楚的 Pull Request 標題和說明草稿給我確認。` |
+| **斜線指令** | `/usage`（限 JetBrains / Android Studio / Zed / Xcode） | `/usage 請幫我查一下目前的模型使用額度還剩多少，如果高階模型快滿了，建議我這回合先換哪個比較省？` |
+| **內建 Skill** | `permissioned-github`（限位於 Git 專案且有 feature 分支） | `[限位於 Git 專案且有 feature 分支時] 請幫我看看我這個分支跟主線 main 差了哪些修改，並幫我擬一份清楚的 Pull Request 標題和說明草稿給我確認。` |
 | **內建 Skill** | `agy-customizations` | `我想幫團隊做一個「自動整理會議週報」的專屬 Skill，請先教我檔案要建在哪裡、內容結構怎麼寫，並幫我建一個範本。` |
-| **內建 Skill** | `plugin` | `我在 .agents/ 底下寫了兩個實用的工作 Skill，想把它們打包成一個可隨時開關的 Antigravity Plugin 分享給同事，請幫我建立完整結構。` |
+| **內建 Skill** | `plugin` | `[示意範本，請先確定專案下已有想打包的 Skill 或先請 AI 幫你建一個] 我想把目前專案的客製化設定打包成一個可隨時開關的 Antigravity Plugin 分享給同事，請先告訴我會需要哪些檔案與標準結構。` |
 | **內建 Skill** | `antigravity-guide` | `請幫我查一下 Antigravity 官方說明裡，IDE 版、App 版跟 CLI 版分別支援哪些不同的功能，設定檔各自放在哪裡？` |
 | **內建 Skill** | `migrate-agent-settings` | `我之前在 Cursor 和 Claude Code 有整理一套寫程式規範跟常用設定，想整個搬過來 Antigravity 用，請幫我掃描並匯入打包成一個可開關的 Plugin。` |
-| **內建 Skill** | `migrate-workflows` | `請幫我檢查這個專案裡有沒有舊版的 workflows 設定檔，有的話幫我轉換成新版 Skills，並把舊檔好好封存起來。` |
+| **內建 Skill** | `migrate-workflows` | `請幫我檢查目前專案與全域設定裡有沒有舊版的 workflows 設定檔，有的話幫我轉換成新版 Skills，並把原檔備份成 .md.bak。` |
 | **內建 Skill** | `document_deliverables`（先用 `+ → Files` 選 `samples/monthly_expenses.csv`） | `請根據我附上的這份 monthly_expenses.csv，幫我做成一份乾淨好讀的「本月報表.xlsx」，要有「明細」與「各類別加總統計」兩個分頁（統計欄請用 Excel SUMIF 公式計算），產出後幫我檢查排版正不正常。` |
 | **內建 Skill** | `conversations` | `請幫我列出最近 10 個 Antigravity 對話的標題，並把標題寫著「測試」的舊對話找出來列清單給我看，等我確認後再幫我封存。` |
-| **進階無 UI** | `/swarm` | `/swarm 我想同時幫這三個互相獨立的網頁區塊（頁首導覽、搜尋視窗、速查表過濾）加上檢查並補上說明文字，請各派一位小幫手負責一塊，再派一位檢查員統一驗收，完成後再一起回報給我。` |
-| **進階無 UI** | `/run-workflow` | `/run-workflow 請幫我寫一個工作流腳本，平行檢查目前資料夾裡每一個文件檔案的標題、連結與錯字，最後彙總成一張檢查報告給我看。` |
-| **IDE 操作** | `Ctrl+I` / `Cmd+I` | `幫這段程式碼加上清楚好懂的繁體中文註解，並把變數名稱改得更有意義。` |
-| **IDE 操作** | Diagnostic Auto-Fix | `請幫我修好這處紅色錯誤，但請從原本的資料格式修正，不要只用註解或 ignore 遮掉警告。` |
+| **App / CLI 進階** | `/swarm`（於 App 或 `agy` CLI 執行） | `/swarm [請於 Antigravity App 或 IDE 終端機啟動 agy 後執行] 我想同時幫這三個互相獨立的網頁區塊（頁首導覽、搜尋視窗、速查表過濾）加上檢查並補上說明文字，請各派一位小幫手負責一塊，再派一位檢查員統一驗收，完成後再一起回報給我。` |
+| **App / CLI 進階** | `/run-workflow`（於 App 或 `agy` CLI 執行） | `/run-workflow [請於 Antigravity App 或 agy CLI 執行] 請幫我寫一個工作流腳本，平行檢查目前資料夾裡每一個文件檔案的標題、連結與錯字，最後彙總成一張檢查報告給我看。` |
+| **IDE 操作** | `Antigravity Tab`（打在 `.py` 編輯器裡，勿貼聊天室） | `# 寫一個小函式：把使用者的英文名字去掉前後空白，並把每個單字第一個字改成大寫` |
+| **IDE 操作** | `Ctrl+I` / `Cmd+I`（框選函式後按 `Ctrl+I`） | `幫這段程式碼加上清楚好懂的繁體中文註解，並把變數名稱改得更有意義。` |
+| **IDE 操作** | Diagnostic Auto-Fix | `請幫我修好這處紅色錯誤，但請從原本的資料格式或型別標註修正，不要只用註解或 ignore 遮掉警告。` |
 
 ---
 

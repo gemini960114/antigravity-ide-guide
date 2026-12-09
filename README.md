@@ -2,7 +2,7 @@
 
 線上互動網頁導覽：**[https://gemini960114.github.io/antigravity-ide-guide/](https://gemini960114.github.io/antigravity-ide-guide/)**
 
-這是一份專為 **Antigravity IDE**（以及 VS Code、Visual Studio、Eclipse、JetBrains 擴充套件）整理的繁體中文教學指南，採用 **「新手友善＋實戰進階」雙層設計**：
+這是一份專為 **Antigravity IDE**（以及 VS Code、Visual Studio、Eclipse、JetBrains、Android Studio、Zed、Xcode 擴充套件）整理的繁體中文教學指南，採用 **「新手友善＋實戰進階」雙層設計**：
 
 - 預設提供白話一句話說明與直接可複製的入門 Prompt
 - 可展開 `<details>` 進階抽屜查看工程／研究實戰 Prompt、常見踩坑避雷與相近功能比較
@@ -16,7 +16,7 @@
   - **`+` / `@` / `/` 符號互動實驗室**
   - **`Ctrl+K` / `Cmd+K` 全文搜尋**（涵蓋入門與進階避雷關鍵字）、**Prompt 速查表篩選**、**深淺色切換**與**一鍵複製**
 - [antigravity-ide-guide.md](./antigravity-ide-guide.md)：完整可編輯的繁體中文 Markdown 手冊，與網頁版內容同步。
-- [samples/](./samples/README.md)：實作練習檔案包（含 `2026_Q4_price_list.csv`、`client_request_draft.md`、`pricing_rules.md`、`meeting_notes.md`、`monthly_expenses.csv` 與參考解答），可直接搭配 IDE 的 `+ → Files` 與 `@` 練習。
+- [samples/](./samples/README.md)：實作練習檔案包（含 `2026_Q4_price_list.csv`、`client_request_draft.md`、`pricing_rules.md`、`meeting_notes.md`、`monthly_expenses.csv`、`report_style_rules.md` 與參考解答），可直接搭配 IDE 的 `+ → Files` 與 `@` 練習。
 
 ## 本機預覽方式
 
