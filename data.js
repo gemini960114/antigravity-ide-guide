@@ -1,4 +1,7 @@
 window.AGY_GUIDE_DATA = {
+  meta: {
+    disclaimer: "非官方繁體中文教學・最後對照官方文件驗證：2026-12-09（實測環境：獨立版 Antigravity IDE；功能與版本條件可能隨官方更新調整）"
+  },
   chapters: [
     {
       group: "入門與心法",
@@ -33,8 +36,8 @@ window.AGY_GUIDE_DATA = {
     {
       group: "IDE 核心能力",
       id: "builtin-skills",
-      title: "IDE 可用的內建 Skills（8 項）",
-      lead: "不必死背指令——只要用自然語言描述需求，代理就會自動讀取對應 SKILL.md 執行任務。"
+      title: "IDE 實測可用內建 Skills（8 項）",
+      lead: "官方文件未公開固定內建 Skills 清單，以下 8 項整理自 2026-12-09 獨立版 Antigravity IDE 實測觀察（可能隨版本調整；其中 /antigravity-guide 斜線指令官方列於 App／CLI，在 IDE 則可透過自然語言觸發）。"
     },
     {
       group: "進階與編輯器",
@@ -133,7 +136,7 @@ window.AGY_GUIDE_DATA = {
       tier: "advanced",
       goal: "等長時任務跑完，想設定倒數或固定時間自動檢查回報",
       recommendation: "/schedule",
-      why: "支援 \"in 10m\" 倒數或 cron 排程，時間到自動喚醒這段對話",
+      why: "支援 \"in 10 minutes\" 倒數或 cron 排程，時間到自動喚醒這段對話",
       chapterId: "slash-commands",
       itemId: "schedule"
     },
@@ -172,7 +175,7 @@ window.AGY_GUIDE_DATA = {
         badge: "前半段 · 入門實戰",
         badgeClass: "badge-support",
         title: "CSV 報價單／週會實戰包",
-        subtitle: "第 1–3 章 · 非程式與新手必練",
+        subtitle: "入門起點 · 非程式與新手必練",
         description: "使用 6 份現成 CSV 與 Markdown 練習檔（價目表、客戶需求草稿、月度開銷、週會紀錄），演練 + 夾檔、@ 引用規範與 /plan 唯讀確認。",
         highlights: [
           "samples/meeting_notes.md（抓漏負責人／截止日）",
@@ -188,7 +191,7 @@ window.AGY_GUIDE_DATA = {
         badge: "後半段 · 進階壓軸",
         badgeClass: "badge-skill",
         title: "/swarm 天際滑翔多模組 Demo",
-        subtitle: "第 6 章 · 多角色平行協作",
+        subtitle: "進階壓軸 · 多代理選擇指南與實戰",
         description: "實際體驗 @coordinator 拆解任務，派 @world、@physics、@gameplay、@verifier 四個代理平行開發零依賴 HTML5 Canvas 天際滑翔小遊戲並跑 node --test 驗收。",
         highlights: [
           "4 個獨立 ES 模組明確切分檔案所有權，不互相踩檔",
@@ -205,7 +208,7 @@ window.AGY_GUIDE_DATA = {
   dayZeroGuide: [
     {
       title: "1. 用 File → Open Folder 開啟整個資料夾（而非只丟進 Downloads）",
-      detail: "若想同時練習 @samples/... 句中點名，請先下載本倉庫並在 IDE 點選 File → Open Folder 開啟資料夾；若只從網頁單獨下載檔案到 Downloads/，請使用輸入框的「+ → Files」選擇檔案（@ 僅搜尋目前開啟的工作區）。"
+      detail: "若要同時練習 @samples/... 句中點名與 /swarm，請先到 GitHub 倉庫點 Code → Download ZIP（解壓縮取得 antigravity-ide-guide/），再於 IDE 點選 File → Open Folder 開啟整個資料夾；若只從網頁單獨下載檔案到 Downloads/，請用輸入框左下角「+ → Files」挑選檔案（@ 僅搜尋目前開啟的工作區）。"
     },
     {
       title: "2. 學會審閱修改（Accept / Reject）與終端機授權確認",
@@ -217,7 +220,7 @@ window.AGY_GUIDE_DATA = {
     },
     {
       title: "4. 兩條學習分流建議",
-      detail: "非程式／辦公使用者可專注「第 1–3 章 + document_deliverables + /browser + /learn」；開發者則可全開進階抽屜，搭配第 4、5、7 章的程式庫與測試實戰。"
+      detail: "非程式／辦公使用者可專注「安裝與初始設定」「5 分鐘快速上手」「三大符號實戰」搭配 document_deliverables、/browser 與 /learn；開發者則可切換「進階全開」，延伸練習「IDE 支援的斜線指令」「多代理選擇指南與進階指令」與「IDE 編輯器獨有操作」。"
     }
   ],
 
@@ -248,12 +251,12 @@ window.AGY_GUIDE_DATA = {
       title: "動手前先看計畫：在句子最前面加上 /plan",
       summary: "怕 AI 一上來就把檔案改得面目全非？在請求前面加上 /plan，讓它先當「唯讀顧問」給方案，等你同意才改檔。",
       prep: {
-        action: "確認工作區已打開本練習資料夾（或先用「+ → Files」附上 samples/meeting_notes.md 或 README.md），再輸入下方 Prompt：",
+        action: "確認工作區已打開本練習資料夾（或先用「+ → Files」附上 samples/meeting_notes.md），再輸入下方 Prompt：",
         files: [
           { label: "下載 meeting_notes.md", path: "samples/meeting_notes.md" }
         ]
       },
-      prompt: "/plan 我想把目前附上的 README.md 或 samples/meeting_notes.md 整理得更清楚好讀，請先檢查內容結構，提出改寫計畫與預計改動的區塊給我審閱，先不要直接修改檔案。",
+      prompt: "/plan 我想把目前附上的 samples/meeting_notes.md 整理得更清楚好讀，請先檢查內容結構，提出改寫計畫與預計改動的區塊給我審閱，先不要直接修改檔案。",
       expected: "AI 只會閱讀檔案並回傳步驟計畫與影響範圍，工作區不會有任何檔案被更動。",
       whyBetter: "養成「有猶豫就加 /plan」的習慣，就再也不怕 AI 好心做壞事，隨時能先喊停或微調方向。",
       advanced: {
@@ -285,7 +288,7 @@ window.AGY_GUIDE_DATA = {
   vitepressTemplates: [
     {
       id: "vp-one-liner",
-      name: "一句話精華版（95 分版）",
+      name: "一句話精簡版",
       alias: "適合趕時間直接套用，把 [你的檔案] 換成目標即可",
       badge: "萬用範本",
       badgeClass: "badge-support",
@@ -425,17 +428,17 @@ window.AGY_GUIDE_DATA = {
     {
       aspect: "支援來源",
       plusCol: "電腦任意位置的檔案（CSV / PDF / MD）與圖片／影音媒體（或 Drive／Browser）",
-      atCol: "目前工作區內的檔案／資料夾、@terminal（終端機輸出）、@rules: 與 @conversation:（另支援框選按 Ctrl+L 引用選取片段）"
+      atCol: "目前工作區內的檔案／資料夾、@rules: 與 @conversation:（終端機輸出改由終端機 Quote 動作帶入；部分環境實測另支援 @terminal；另支援框選按 Ctrl+L 引用選取片段）"
     },
     {
       aspect: "AI 實際收到什麼",
       plusCol: "圖片與文件附件內容隨該回合訊息傳給模型處理；不改動本機原檔也不會推上 GitHub",
-      atCol: "檔案／行號範圍只傳完整路徑與行號（不硬塞全文）；@conversation: 傳標題與 ID 按需讀紀錄；@rules: 傳規則全文；@terminal 傳工作目錄、指令與最多 8 KB 輸出"
+      atCol: "檔案／行號範圍只傳完整路徑與行號（不硬塞全文）；@conversation: 傳標題與 ID 按需讀紀錄；@rules: 傳規則全文；終端機 Quote 動作帶入終端機名稱與最多 8 KB 輸出"
     },
     {
       aspect: "什麼時候該用",
       plusCol: "要 AI 看畫面截圖、非專案內部的 PDF／Excel，或不想記路徑只想點選檔案時",
-      atCol: "打字不離鍵盤、要明確指定修改哪個程式檔、貼入 @terminal 錯誤，或延續昨天討論（@conversation）時"
+      atCol: "打字不離鍵盤、要明確指定修改哪個程式檔、搭配終端機 Quote 附入錯誤輸出，或延續昨天討論（@conversation）時"
     }
   ],
 
@@ -443,7 +446,7 @@ window.AGY_GUIDE_DATA = {
     {
       surface: "Antigravity IDE / 擴充套件",
       role: "編寫程式與檔案協作主力（涵蓋獨立版 IDE 與 VS Code、JetBrains、Xcode 等擴充）",
-      highlights: "Antigravity Tab、Ctrl+I 行內指令、Code Lenses、11+1 官方斜線指令與 8 項內建 Skills；獨立版 IDE 實測亦可順暢執行 /swarm 與 /run-workflow（擴充套件另走 agy / agy acp）"
+      highlights: "Antigravity Tab、Ctrl+I 行內指令、Code Lenses、11+1 官方斜線指令與實測可用內建 Skills（第三方擴充套件多代理可改走終端機 agy / agy acp）"
     },
     {
       surface: "Antigravity App (2.0)",
@@ -495,9 +498,9 @@ window.AGY_GUIDE_DATA = {
       badge: "句中點名",
       badgeClass: "badge-skill",
       category: "三大符號",
-      title: "@ 句中點名檔案、資料夾、終端機、舊對話與 Rules",
-      summary: "直接在句子裡輸入 @ 挑選目前工作區的檔案、資料夾、@terminal、@conversation 或 @rules:（另可在編輯器或回應反白按 Ctrl+L / ⌘+L 引用選取片段）。",
-      when: "想指定只參考或修改某兩個檔案、貼入終端機錯誤、或接續過去對話討論過的結論時。",
+      title: "@ 句中點名檔案、資料夾、舊對話與 Rules",
+      summary: "直接在句子裡輸入 @ 挑選目前工作區的檔案、資料夾、@conversation 或 @rules:（終端機輸出可透過終端機 Quote 動作帶入〔上限 8 KB＋終端機名稱〕，部分環境實測亦支援 @terminal；編輯器反白可按 Ctrl+L / ⌘+L 引用）。",
+      when: "想指定只參考或修改某兩個檔案、搭配終端機輸出除錯、或接續過去對話討論過的結論時。",
       prep: {
         action: "用 File → Open Folder 開啟本練習資料夾後，在輸入框輸入下方文字並用 @ 選單挑選這兩支實戰檔案：",
         files: [
@@ -508,9 +511,9 @@ window.AGY_GUIDE_DATA = {
       prompt: "請依照 @samples/pricing_rules.md 的折扣與 MOQ 規則，先幫我檢查 @samples/client_request_draft.md 裡有哪些不符合公司規定的地方，條列出來先不要改原檔。",
       note: "只要資料夾開在工作區內，句中打 @ 就能自動補出檔案路徑，不需手動複製貼上整份文章。",
       advanced: {
-        prompt: "[示意範本，請將 @ 對象換成你自己的對話與程式檔案] 延續 @conversation:昨天討論的認證架構調整 共識，同步更新 @src/auth/session.py 與 @tests/test_session.py，參考 @terminal 最近一次測試失敗輸出，並遵守 @rules:testing 規則跑完驗證。",
-        pitfalls: "@ 只搜尋「目前開啟的工作區」內的檔案（且單純只打 @ 只會先列出 Rules 與 Conversation 分類，繼續打檔名關鍵字才會出現檔案）；若用 @ 同時點名太大的資料夾會拖慢檢索。",
-        compare: "@file 只傳完整路徑（行號選取 Ctrl+L 只傳路徑與行號）、@conversation: 傳標題與 ID、@terminal 傳最後指令與最多 8 KB 輸出、@rules: 才傳全文。"
+        prompt: "[示意範本，請將 @ 對象換成你自己的對話與程式檔案] 延續 @conversation:昨天討論的認證架構調整 共識，同步更新 @src/auth/session.py 與 @tests/test_session.py，參考終端機 Quote 帶入的最近一次測試失敗輸出（或實測支援時用 @terminal），並遵守 @rules:testing 規則跑完驗證。",
+        pitfalls: "@ 只搜尋「目前開啟的工作區」內的檔案（且單純只打 @ 只會先列出 Rules 與 Conversation 分類，繼續打檔名關鍵字才會出現檔案）；官方 @-mentions 文件未列出 @terminal，終端機輸出建議用 Quote 動作帶入（部分環境實測支援 @terminal）。",
+        compare: "@file 只傳完整路徑（行號選取 Ctrl+L 只傳路徑與行號）、@conversation: 傳標題與 ID、終端機 Quote 傳終端機名稱與最多 8 KB 輸出、@rules: 才傳全文。"
       }
     },
     {
@@ -674,7 +677,7 @@ window.AGY_GUIDE_DATA = {
           advanced: {
             prompt: "[示意範本，請替換為你自己的測試目錄] /goal 請幫我把 tests/ 目錄下所有目前失敗的單元測試找出來並逐一修復，每修完一個模組就重跑 pytest -q 驗證，同時執行 ruff check 確保沒有 lint 錯誤，直到全部測試綠燈且無新增警告為止。",
             pitfalls: "如果沒有寫出「可驗證的結束條件」（例如執行哪條測試指令、檢查哪項指標），代理可能會過早宣布完成，或在細節上一直兜圈消耗額度。",
-            compare: "/goal 是單一主線代理長跑到底；如果任務屬於極難除錯的邏輯瓶頸用 /boost，拆給多個具名角色平行分工用 /swarm，跨日大型專案則用 /teamwork（完整 5 選 1 對比見第 6 章）。"
+            compare: "/goal 是單一主線代理長跑到底；如果任務屬於極難除錯的邏輯瓶頸用 /boost，拆給多個具名角色平行分工用 /swarm，跨日大型專案則用 /teamwork（完整 5 選 1 對比見「多代理選擇指南與進階指令」章節）。"
           }
         },
         {
@@ -695,7 +698,7 @@ window.AGY_GUIDE_DATA = {
           advanced: {
             prompt: "[示意範本，請替換為你的併發問題] /boost 我們的 WebSocket 音訊串流在同時有兩位講者斷線重連時，偶爾會發生順序錯亂或連線鎖死。請從連線生命週期、asyncio.Lock 取得順序與狀態清理路徑深入排查根本原因，提出最小改動修正並補上可重現的併發測試。",
             pitfalls: "別拿 /boost 來做改字體顏色、補註解這種簡單事（殺雞用牛刀、既慢又耗額度）；同時務必附上重現條件或錯誤線索。",
-            compare: "/boost 專注在「單一難題的深度推理與驗證」；內部會走「初版工人（Layer 0）先實作 → 挑毛病改進工人（Improvement）審查修補並重驗」兩輪自修迴圈。若任務可切分為獨立檔案平行分工用 /swarm，跨日大型工程用 /teamwork（完整 5 選 1 對比與接力組合技請見第 6 章）。"
+            compare: "/boost 專注在「單一難題的深度推理與驗證」；內部會走「初版工人（Layer 0）先實作 → 挑毛病改進工人（Improvement）審查修補並重驗」兩輪自修迴圈。若任務可切分為獨立檔案平行分工用 /swarm，跨日大型工程用 /teamwork（完整 5 選 1 對比與接力流程請見「多代理選擇指南與進階指令」章節）。"
           }
         },
         {
@@ -712,7 +715,7 @@ window.AGY_GUIDE_DATA = {
           advanced: {
             prompt: "[示意範本，請替換為你的遷移目標] /teamwork 請幫我們把整套後端 API 從舊版同步請求改寫為非同步架構，同時更新對應的型別檢查、整合測試與部署文件中的環境變數說明，並確保既有 API 回傳格式完全相容，完成後輸出變更摘要與測試報告。",
             pitfalls: "付費方案限定；啟動後會先走過第一階段範圍訪談並在 ~/teamwork_projects/{PROJECT_NAME} 建立專屬專案，啟動成本較高，改一兩個檔案的小需求用一般對話或 /plan 更快更省。",
-            compare: "/teamwork 適合多里程碑、跨日大工程（內含範圍訪談與審核閘門）；若任務切得開且想單次平行完成並互審，改用 /swarm（完整 5 選 1 對比請見第 6 章）。"
+            compare: "/teamwork 適合多里程碑、跨日大工程（內含範圍訪談與審核閘門）；若任務切得開且想單次平行完成並互審，改用 /swarm（完整 5 選 1 對比請見「多代理選擇指南與進階指令」章節）。"
           }
         }
       ]
@@ -752,10 +755,10 @@ window.AGY_GUIDE_DATA = {
           category: "斜線指令",
           summary: "設定一個倒數計時或固定時間鬧鐘，時間到了自動在這段對話裡喚醒 AI 幫你做事。",
           when: "跑了一個需要 10 分鐘的下載或測試，想讓 AI 時間到自動去看結果並整理給你。",
-          prompt: "/schedule \"in 10m\" 請幫我確認剛才背景跑的測試腳本是不是已經結束了，如果完成了就摘要結果給我；還在跑就告訴我目前的進度。",
-          note: "支援像 \"in 10m\" 這種倒數寫法，也支援標準的 cron 定時語法。",
+          prompt: "/schedule \"in 10 minutes\" 請幫我確認剛才背景跑的測試腳本是不是已經結束了，如果完成了就摘要結果給我；還在跑就告訴我目前的進度。",
+          note: "支援像 \"in 10 minutes\" 這種官方寫法，也支援標準的 cron 定時語法。",
           advanced: {
-            prompt: "[示意範本，請替換為你的日誌路徑] /schedule \"in 15m\" 請檢查 logs/build_latest.log 是否已出現完成標記或最終退出狀態；若失敗請抓出最後 40 行關鍵錯誤並提出修復建議，若仍在執行請回報目前階段。",
+            prompt: "[示意範本，請替換為你的日誌路徑] /schedule \"in 15 minutes\" 請檢查 logs/build_latest.log 是否已出現完成標記或最終退出狀態；若失敗請抓出最後 40 行關鍵錯誤並提出修復建議，若仍在執行請回報目前階段。",
             pitfalls: "/schedule 綁定在「目前這段對話」內喚醒；如果關掉對話或離開工作階段，且沒設為獨立自動化，便不會繼續在背景執行。",
             compare: "若需要每天固定背景巡檢且獨立於單一對話之外（例如每日摘要），App 版專屬的 /automation 更合適；臨時倒數或對話內定時則用 /schedule。"
           }
@@ -899,7 +902,7 @@ window.AGY_GUIDE_DATA = {
           note: "用白話描述你想教會 AI 的流程，它就會幫你套進標準 Skill 結構。",
           advanced: {
             prompt: "我想在 .agents/skills/weekly-report/ 建立一個可攜式的 Skill。請依循 Agent Skills 開放標準（name <= 64 字元、description <= 1024 字元並加上 negative triggers、主體控制在 500 行內並把長範本拆到 references/）幫我建構完整目錄。",
-            pitfalls: "SKILL.md 主文過長（超過 24,000 bytes 或 800 行）會被截斷；且 Customization（Skills／Subagents／Workflows／MCP）與 Rules 各自有獨立的 20,000-token 預算，description 寫太肥會優先被剔除。",
+            pitfalls: "預先載入／內嵌的 SKILL.md 主文（YAML frontmatter 之後）超過 24,000 bytes（24 KB）會從尾端截斷；按需讀取檔案的單次上限為 800 行或 46,080 bytes（45 KiB）；開放標準建議主文控制在 500 行內。另 Customization（Skills／Subagents／Workflows／MCP）與 Rules 各自有獨立的 20,000-token 預算，description 過長會優先被精簡。",
             compare: "跟斜線指令 /agy-customizations 是同一套知識來源；當你在自然語言裡討論建立 Skill/Rule 時會自動載入。"
           }
         },
@@ -934,7 +937,7 @@ window.AGY_GUIDE_DATA = {
           advanced: {
             prompt: "請查閱 Antigravity 官方文件（包含官方 sitemap .md 文件與 customization-discovery），說明專案層級 .agents/rules 與個人全域 ~/.gemini/config/rules 的載入優先順序、覆蓋規則以及最近 changelog 中的 IDE 相關更新。",
             pitfalls: "App 與 CLI 更新很快，遇到極新的設定鍵值時記得提醒代理連網讀取官方對應 .md 文件（例如 docs/cli/reference.md 或 docs/changelog.md），不要只靠舊印象回答。",
-            compare: "在 App 與 CLI 也可直接輸入 /antigravity-guide；在 IDE 中則透過自然語言提問 Antigravity 使用方式自動觸發此 Skill。"
+            compare: "官方表格將 /antigravity-guide 斜線指令列於 App 與 CLI；在 IDE 則可透過自然語言提問 Antigravity 使用方式自動觸發此 Skill。"
           }
         }
       ]
@@ -1139,7 +1142,7 @@ window.AGY_GUIDE_DATA = {
       verification: "專屬 @verifier Worker 審查 Diff 並跑完整測試後簽核",
       horizon: "分鐘～小時",
       planTier: "全方案（Preview，配額消耗較快）",
-      surfaces: "官方列 App / CLI；獨立版 Antigravity IDE 實測可順暢啟動；第三方擴充套件走 agy / agy acp"
+      surfaces: "官方列 App / CLI（獨立版 IDE 可實測啟動；擴充走 agy）"
     },
     {
       mode: "/teamwork",
@@ -1157,7 +1160,7 @@ window.AGY_GUIDE_DATA = {
       verification: "由腳本控制固定「審查者 → 修復者」迴圈與第二階段交叉驗證彙總",
       horizon: "分鐘～數小時（依批次數量）",
       planTier: "全方案",
-      surfaces: "官方列 App / CLI；獨立版 Antigravity IDE 可直接呼叫（第三方擴充套件走 agy / agy acp）"
+      surfaces: "官方列 App / CLI（獨立版 IDE 可直接呼叫；擴充走 agy）"
     }
   ],
 
@@ -1229,14 +1232,14 @@ window.AGY_GUIDE_DATA = {
     {
       id: "swarm",
       name: "/swarm <task>",
-      alias: "官方列 App / CLI · 獨立版 IDE 實測流暢可用（Preview）",
+      alias: "官方列 App / CLI（Preview，多角色看板平行協作）",
       badge: "全方案 · Preview",
       badgeClass: "badge-support",
       category: "多代理進階指令",
       summary: "派出一組各自獨立工作的 AI 小幫手（例如一位寫程式、一位寫測試、一位當審查員），在共享訊息板上分頭並進。",
-      when: "在 Antigravity App、CLI 或獨立版 Antigravity IDE 中，處理可乾淨拆成 2～4 個互不干擾檔案的平行任務時（第三方擴充套件請在終端機跑 agy）。",
+      when: "處理可乾淨拆成 2～4 個互不干擾檔案的平行任務時（詳見上方支援範圍與 IDE 實測說明）。",
       prompt: "/swarm 我想同時幫這三個互相獨立的網頁區塊（頁首導覽、搜尋視窗、速查表過濾）加上檢查並補上說明文字，請各派一位小幫手負責一塊，再派一位檢查員統一驗收，完成後再一起回報給我。",
-      note: "全方案免費可用（Preview 階段，配額消耗較快）。官方文件列為 App 與 CLI 支援（具側邊 Swarm 看板與 CLI /swarm board、Alt+S），實測獨立版 Antigravity IDE 也能順暢啟動；使用第三方編輯器擴充套件時，建議於終端機執行 agy。",
+      note: "全方案免費可用（Preview 階段，配額消耗較快）；官方具側邊 Swarm 看板與 CLI /swarm board（Alt+S）。",
       advanced: {
         prompt: "[示意範本，請替換為你的模組清單] /swarm 請幫我同時重構 src/api/ 下三個互不衝突的模組（users.py、orders.py、billing.py）：各派一位 worker 負責修改與補測試（明確切分檔案所有權），再派一位 @verifier 在修改後跑完整 pytest 套件驗證相容性，過程中每個階段彙整進度回報給我。",
         pitfalls: "1) 兩位 worker 不可編輯同一支檔案（除非啟用隔離工作複本）；2) 第三方 IDE 擴充套件（VS Code / JetBrains 等）不在官方清單且缺少專用 Swarm 看板，改用終端機 agy 或 agy acp 才會有完整看板體驗。",
@@ -1246,14 +1249,14 @@ window.AGY_GUIDE_DATA = {
     {
       id: "run-workflow",
       name: "/run-workflow",
-      alias: "官方列 App / CLI · Python 多代理編排（獨立版 IDE 可直接呼叫）",
+      alias: "官方列 App / CLI · Python 多代理編排腳本",
       badge: "全方案",
       badgeClass: "badge-support",
       category: "多代理進階指令",
       summary: "讓 AI 寫一支 Python 小腳本，用程式精準控制幾十個子任務「平行處理 → 分階段過濾 → 最後彙總」。",
       when: "要對數十個檔案做「一模一樣的平行檢查」，或執行固定步驟的 parallel() / pipeline() 並回傳結構化結果時。",
       prompt: "/run-workflow 請幫我寫一個工作流腳本，平行檢查目前資料夾裡每一個文件檔案的標題、連結與錯字，最後彙總成一張檢查報告給我看。",
-      note: "全方案可用且可將好用的 Python 工作流腳本存檔重用。官方列為 App 與 CLI 支援，獨立版 Antigravity IDE 亦可直接呼叫（第三方擴充套件請走 agy 或 agy acp）；超過五六個高度重複的平行檢查才划算。",
+      note: "全方案可用且可將好用的 Python 工作流腳本存檔重用；超過五六個高度重複的平行檢查才划算。",
       advanced: {
         prompt: "[示意範本，請替換為你的掃描目錄] /run-workflow 請先讀取 run-workflow skill 規範，撰寫一支 Python workflow 腳本平行掃描 src/ 底下的所有模組，分別檢查未關閉的檔案句柄與潛在 race condition，並在第二階段交叉驗證後彙總成依嚴重度排序的報告。",
         pitfalls: "第三方 IDE 擴充套件不在官方支援介面之列（可改於終端機執行 agy 或透過 agy acp）；若需要各代理在過程中動態討論互審，請改用 /swarm 而非寫死在腳本裡；另別拿它取代單一 subagent 就能解決的簡單任務。",
@@ -1316,9 +1319,9 @@ window.AGY_GUIDE_DATA = {
       when: "寫完一支函式想馬上補測試、看不懂某個類別在幹嘛，或編輯器底下出現紅色波浪底線報錯時。",
       prep: {
         action: "當編輯器出現紅色錯誤底線、或開啟 Problems 面板點選 Fix with Antigravity 後，可在接續對話補上這句限制：",
-        snippet: "def add_tax(price: int) -> int:\n    return price * 1.05  # 型別檢查會報 float 無法指派給 int"
+        snippet: "def add_tax(price: int) -> float:\n    return pric * 1.05  # 拼錯變數名稱 pric，編輯器會立刻出現紅線未定義錯誤"
       },
-      prompt: "請幫我修好這處紅色錯誤，但請從原本的資料格式或型別標註修正，不要只用註解或 ignore 遮掉警告。",
+      prompt: "請幫我修好這處紅色錯誤，但請從原本的變數或型別定義修正，不要只用註解或 ignore 遮掉警告。",
       note: "紅線報錯時把「不要敷衍繞過」講清楚，AI 就會從源頭修乾淨。",
       advanced: {
         prompt: "請診斷 Problems 面板中的這處型別不相容錯誤，從上游資料結構或介面定義補齊正確型別，禁止使用 Any、as any 或 # type: ignore 繞過，修完後重新確認診斷面板歸零。",
@@ -1329,8 +1332,8 @@ window.AGY_GUIDE_DATA = {
   ],
 
   comboPlaybook: {
-    title: "黃金組合技：/plan /grill-me → /swarm → /boost 三階段接力",
-    intro: "規劃期可以同一句疊加，執行期則改採分回合接力——先定藍圖、再平行開發、最後局部精修，既省額度又能把品質拉到最高。",
+    title: "三階段接力流程：/plan /grill-me → /swarm → /boost",
+    intro: "規劃期可以同一句疊加，執行期則改採分回合接力——先定藍圖、再平行開發、最後局部精修，既省額度又能維持穩定品質。",
     warningTitle: "避雷提醒：不要在同一句同時輸入 /boost /swarm",
     warningBody: "同一句可以疊加 /plan /grill-me（官方推薦的規劃組合）；但 /boost 與 /swarm 都是頂層多代理編排模式，寫在同一句容易互相搶奪主導權或重複消耗配額，正確做法是分回合接力。",
     stages: [
@@ -1357,8 +1360,8 @@ window.AGY_GUIDE_DATA = {
         stepLabel: "第 3 回合（局部精修）",
         title: "/boost：針對單一難解 Bug 或細節做深度兩輪打磨",
         summary: "若 /swarm 跑完後發現其中某個演算法、併發狀態或 UI 排版細節不夠理想，再單獨對那一塊發動 /boost 進行初版＋挑毛病兩輪深度精修。",
-        prompt: "/boost 剛剛做出來的 [某個模組／特定功能] 還有瑕疵（例如：[具體描述問題或邊界條件]），請幫我深入排查根本原因，反覆挑戰修正並重新驗證到完美。",
-        when: "多數模組已經到位，只剩 1 個棘手問題或最後 10% 精緻度需要深度打磨時。",
+        prompt: "/boost 剛剛做出來的 [某個模組／特定功能] 還有瑕疵（例如：[具體描述問題或邊界條件]），請幫我深入排查根本原因，反覆挑戰修正並驗證至全部通過。",
+        when: "多數模組已經到位，只剩 1 個棘手問題或最後細節需要深度打磨時。",
         note: "把 /boost 留給最後單點難題，就不會讓整個專案都以高消耗模式重跑。"
       }
     ]
@@ -1366,8 +1369,8 @@ window.AGY_GUIDE_DATA = {
 
   setupGuide: {
     officialVisualNote: {
-      title: "關於畫面示意圖與官方文件截圖對照",
-      body: "本頁以可點擊、支援淺／深色與手機版縮放的互動式排版示意圖（四區塊介面圖與權限卡片）呈現，因為教學網頁無法直接擷取你電腦本機的桌面軟體畫面。若需要對照最新官方介面真實截圖，請直接查看官方文件：",
+      title: "關於互動式版面圖解與官方截圖對照",
+      body: "本頁以可點擊、支援淺／深色與手機版縮放的互動式四區塊版面圖與權限卡片輔助快速定位；若需要對照最新官方介面真實截圖與詳細選項，請搭配官方文件檢視：",
       links: [
         {
           label: "官方 Settings 設定說明（antigravity.google/docs/settings）",
@@ -1401,21 +1404,21 @@ window.AGY_GUIDE_DATA = {
         badgeClass: "badge-support",
         summary: "首次啟動會引導你登入 Google 帳號。建議使用「個人 Gmail 帳號（@gmail.com）」，登入完成即可直接使用內建模型額度，不需要另外去申請或貼上 API Key。",
         details: [
-          "避免使用學校帳號或公司 Google Workspace 組織帳號：多數組織網域預設會關閉外部 AI 開發工具權限，容易卡在授權失敗或模型不可用。",
-          "若未來升級 Google AI Pro / Ultra 方案，只要登入同一個個人帳號即可解鎖較高配額與進階角色分配。"
+          "避免使用學校帳號或公司 Google Workspace 組織帳號：受管組織帳號常預設限制部分 AI 功能，且依官方權限文件，Auto 權限預設目前不開放給企業／商業帳號（包含 Gemini Enterprise）。",
+          "若未來升級 Google AI Pro / Ultra 方案，只要登入同一個個人帳號即可解鎖較高配額與 Orchestrator / Executor 角色分配。"
         ],
         tip: "個人 Gmail 與 Gemini App 的額度／權限控管相互獨立，放心登入不會影響日常信箱。"
       },
       {
         id: "setup-step-folder",
         stepLabel: "步驟 3",
-        title: "建立乾淨空白資料夾，再用 File → Open Folder 開啟",
+        title: "建立乾淨空白資料夾（或下載本教學倉庫），再用 File → Open Folder 開啟",
         badge: "沙盒安全",
         badgeClass: "badge-skill",
-        summary: "千萬不要直接打開「桌面」或「整個家目錄」！請先在桌面或工作目錄新建一個乾淨的資料夾（例如 my-first-ai-project），接著在 IDE 上方選單點選 File → Open Folder 開啟它。",
+        summary: "千萬不要直接打開「桌面」或「整個家目錄」！剛裝好時請先新建空白資料夾（例如 my-first-ai-project）測試環境；若要跟著「5 分鐘快速上手」練 @samples/... 與 /swarm，則請開啟下載的本教學倉庫資料夾 antigravity-ide-guide/。",
         details: [
-          "只開啟專屬專案資料夾能把 AI 的讀取與搜尋範圍自然限定在該工作區內，既安全又不會被電腦裡不相干的檔案干擾。",
-          "若要跟著本手冊實作，可以把整個教學練習資料夾或 samples/ 放進這個工作區資料夾裡。"
+          "取得練習倉庫步驟：前往 GitHub → 點「Code → Download ZIP」→ 解壓縮取得 antigravity-ide-guide/ → 在 IDE 點 File → Open Folder 開啟它。",
+          "只開啟專屬專案資料夾能把 AI 的讀取與搜尋範圍限定在該工作區內，既安全又不會被電腦其他檔案干擾。"
         ],
         tip: "這步做對，後續用 @ 搜尋檔案與開啟 Terminal Sandbox 都會乾淨精準得多。"
       },
@@ -1461,8 +1464,8 @@ window.AGY_GUIDE_DATA = {
           title: "Right Agent Panel（AI 對話、模型與思考強度）",
           enTitle: "Right Agent Panel",
           badge: "Secondary Side Bar",
-          description: "與代理對話、貼上自然語言 Prompt、用 + / @ / / 鎖定檔案與模式，並在輸入框下方切換模型與 Thinking Level（Low / Med / High）。",
-          highlights: ["Model 切換＋Low / Med / High Thinking", "Queued Messages 自動排隊", "Accept / Run 動作審批按鈕"]
+          description: "與代理對話、貼上自然語言 Prompt、用 + / @ / / 鎖定檔案與模式，並在輸入框下方切換模型與 Thinking Level（Low / Medium（預設）/ High，支援 Extra）。",
+          highlights: ["Model 切換＋Low / Medium / High / Extra", "Queued Messages 自動排隊", "Accept / Run 動作審批按鈕"]
         },
         {
           id: "zone-strip",
@@ -1503,7 +1506,7 @@ window.AGY_GUIDE_DATA = {
           badge: "平衡自動",
           badgeClass: "badge-skill",
           summary: "允許工作區內常見的例行檔案讀寫與安全測試指令自動執行，減少頻繁點擊；但遇到越界存取、危險指令或高風險外部操作仍會停下來詢問。",
-          bestFor: "已經熟悉專案結構、正在頻繁修改並跑本地單元測試的開發與寫作過程。"
+          bestFor: "個人帳號熟悉專案結構後日常開發使用（注意：依官方權限文件，Auto 預設目前不開放給企業／商業帳號，含 Gemini Enterprise）。"
         },
         {
           id: "preset-turbo",
@@ -1527,7 +1530,7 @@ window.AGY_GUIDE_DATA = {
           action: "Ask",
           pillClass: "rule-ask",
           meaning: "執行前暫停，等你按 Accept / Run",
-          example: "例如 write_file、command(...)、read_url、mcp(...)"
+          example: "例如 write_file、command(...)、read_url、execute_url、download_url、mcp(...)"
         },
         {
           action: "Deny",
@@ -1540,18 +1543,20 @@ window.AGY_GUIDE_DATA = {
         { token: "read_file", defaultAction: "Allow", desc: "讀取工作區內的檔案內容" },
         { token: "write_file", defaultAction: "Ask", desc: "新增或修改檔案（Request Review 下先問）" },
         { token: "command(...)", defaultAction: "Ask", desc: "在終端機執行 Shell / Python / Node 指令" },
-        { token: "read_url", defaultAction: "Ask", desc: "連網抓取指定 URL 網頁或文件" },
+        { token: "read_url", defaultAction: "Ask", desc: "連網抓取指定網域網頁內容" },
+        { token: "execute_url", defaultAction: "Ask", desc: "瀏覽器子代理開啟或導向指定網域" },
+        { token: "download_url", defaultAction: "Ask", desc: "瀏覽器代理自指定網域下載檔案" },
         { token: "mcp(...)", defaultAction: "Ask", desc: "呼叫已連接的外部 MCP 伺服器工具" }
       ]
     },
     sharedSettings: [
       {
         id: "setting-thinking",
-        title: "Model 與 Thinking Level（Low / Med / High）",
+        title: "Model 與 Thinking Level（Low / Medium（預設）/ High／Extra）",
         badge: "IDE + App 共用",
         badgeClass: "badge-skill",
-        summary: "聊天輸入框下方可直接調整模型與思考深度：",
-        detail: "日常查檔、改錯字或格式整理選 Low / Med 回應最快；遇到複雜架構規劃、多檔邏輯除錯或設計演算法時切到 High，讓代理多想幾步再動手。"
+        summary: "聊天輸入框下方可直接調整模型與思考深度（預設為 Medium，部分進階模型支援 Extra）：",
+        detail: "日常查檔或文字微調選 Low / Medium 回應最快；複雜架構規劃或跨檔除錯切到 High（或支援模型上的 Extra），讓代理多想幾步再動手。"
       },
       {
         id: "setting-orchestrator",
@@ -1564,10 +1569,10 @@ window.AGY_GUIDE_DATA = {
       {
         id: "setting-sandbox",
         title: "Terminal Sandbox 與非工作區檔案邊界",
-        badge: "IDE + App 共用",
-        badgeClass: "badge-support",
-        summary: "把 AI 終端機指令與讀寫範圍鎖在開啟的資料夾沙盒內：",
-        detail: "啟用 Terminal Sandbox 後，指令執行會受到工作區邊界保護；一旦代理想讀取或寫入專案資料夾以外的路徑，系統會特別跳出警告要求確認。"
+        badge: "IDE 預設關閉 · App 預設啟用",
+        badgeClass: "badge-caveat",
+        summary: "把終端指令與讀寫範圍隔離在工作區沙盒內（IDE 與 App 的預設行為不同）：",
+        detail: "依官方設定文件，Antigravity IDE 的 Terminal Sandbox 目前預設關閉且支援 macOS（sandbox-exec）與 Linux（kernel namespaces），可在設定手動開啟（啟用 Strict Mode 時會自動開啟並封鎖網路）；Antigravity App 則在 Request Review / Auto 下支援自動啟用（macOS / Linux / Windows 11 24H2+）。"
       },
       {
         id: "setting-queue",
@@ -1597,14 +1602,14 @@ window.AGY_GUIDE_DATA = {
           note: "決定寫檔、終端指令與外部存取是否逐項確認"
         },
         {
-          setting: "Allow / Ask / Deny 規則（read_file / write_file / command / read_url / mcp）",
+          setting: "Allow / Ask / Deny 規則（含 read_url / execute_url / download_url）",
           scope: "IDE + App 共用",
           scopeClass: "badge-support",
           ideStatus: "有（Settings → Permissions）",
-          note: "針對特定指令前綴或工具建立白名單／黑名單"
+          note: "針對指令前綴、網頁瀏覽／下載或 MCP 建立規則"
         },
         {
-          setting: "Model & Thinking（Low/Med/High）＋ Orchestrator / Executor",
+          setting: "Model & Thinking（Low / Medium [預設] / High / Extra）＋ Orchestrator / Executor",
           scope: "IDE + App 共用",
           scopeClass: "badge-support",
           ideStatus: "有（面板與模型設定）",
@@ -1612,9 +1617,9 @@ window.AGY_GUIDE_DATA = {
         },
         {
           setting: "Terminal Sandbox 與工作區外存取保護",
-          scope: "IDE + App 共用",
-          scopeClass: "badge-support",
-          ideStatus: "有（Terminal / Sandbox）",
+          scope: "IDE + App（預設不同）",
+          scopeClass: "badge-skill",
+          ideStatus: "IDE 預設關閉（支援 macOS / Linux，可手動或隨 Strict Mode 開啟）",
           note: "防止終端指令與檔案讀寫誤觸非工作區路徑"
         },
         {

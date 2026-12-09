@@ -143,6 +143,7 @@
     .stage-wrap {
       position: relative;
       flex: 1;
+      display: flex;
       min-height: 360px;
       border-radius: 14px;
       overflow: hidden;
@@ -152,8 +153,10 @@
 
     #game-canvas {
       display: block;
+      flex: 1;
       width: 100%;
-      height: clamp(340px, 64vh, 620px);
+      height: 100%;
+      min-height: 360px;
       touch-action: none;
     }
 

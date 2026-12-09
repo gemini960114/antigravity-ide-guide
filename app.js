@@ -434,6 +434,7 @@
 
     return (
       '<section class="hero-panel">' +
+        (DATA.meta && DATA.meta.disclaimer ? '<p class="site-meta-note">' + escapeHtml(DATA.meta.disclaimer) + '</p>' : '') +
         '<h1>' + escapeHtml(overviewChapter.title) + '</h1>' +
         '<p>' + escapeHtml(overviewChapter.lead) + '</p>' +
         '<div class="hero-actions">' +
@@ -477,8 +478,8 @@
           '</div>' +
           '<p class="table-scroll-hint" style="margin:4px 0 0;">提示：手機版表格可左右滑動檢視完整欄位</p>' +
           '<div class="callout" style="margin:4px 0 0;">' +
-            '<strong>關於 /swarm 與 /run-workflow 的介面說明</strong>' +
-            '依據官方文件，<code>/swarm</code> 與 <code>/run-workflow</code> 正式列為 <strong>Antigravity App 與 Antigravity CLI</strong> 支援；但在<strong>獨立版 Antigravity IDE</strong> 實測已可直接執行 <code>/swarm</code>（與 <code>/run-workflow</code>）並流暢協作。若使用第三方 IDE 擴充套件，則可於內建終端機執行 <code>agy</code> 或連接 <code>agy acp</code>；詳細用法與多代理 5 選 1 指南請見「<a href="#advanced-no-ui" data-nav="advanced-no-ui">多代理選擇指南與進階指令</a>」。' +
+            '<strong>關於 <code>/swarm</code> 與 <code>/run-workflow</code> 的介面說明</strong>' +
+            '官方文件將 <code>/swarm</code> 與 <code>/run-workflow</code> 列於 Antigravity App 與 CLI；獨立版 Antigravity IDE 實測紀錄與完整說明請見「<a href="#advanced-no-ui" data-nav="advanced-no-ui">多代理選擇指南與進階指令</a>」。' +
           '</div>' +
         '</div>' +
       '</details>' +
@@ -663,7 +664,7 @@
       '<p class="section-desc">' + escapeHtml(pp.intro) + '</p>' +
       '<div class="preset-grid">' + presetsHtml + '</div>' +
       '<details class="advanced-drawer" id="drawer-setup-rules" style="margin-bottom:18px;">' +
-        '<summary class="advanced-drawer-summary">展開細部權限規則（Allow / Ask / Deny 與 5 種工具目標）</summary>' +
+        '<summary class="advanced-drawer-summary">展開細部權限規則（Allow / Ask / Deny 與 7 種工具目標，含 execute_url / download_url）</summary>' +
         '<div class="advanced-drawer-body">' +
           '<div class="setup-rules-box" style="margin:0;border:none;padding:0;background:transparent;">' +
             '<div class="setup-rules-summary-grid">' + ruleGroupsHtml + '</div>' +
@@ -903,7 +904,7 @@
       '<h2 class="section-heading" id="sec-each-symbol">個別符號用法與 Prompt 範例</h2>' +
       cardsHtml +
       '<h2 class="section-heading" id="sec-plus-vs-at">弄懂「+（Add Context）」選單與 @file 的實際差異</h2>' +
-      '<p class="section-desc">很多新手好奇點「+」會不會把電腦檔案上傳到 GitHub 或寫進專案裡，以及它跟在句子裡打 <code>@file</code> 有什麼不同：</p>' +
+      '<p class="section-desc">很多新手好奇點「+」會不會把電腦檔案上傳到 GitHub 或寫進專案裡，以及它跟在句子裡打 <code>@file</code> 有什麼不同（以下 6 項選單項目整理自 2026-12-09 獨立版 Antigravity IDE 實測；官方文件未逐項條列）：</p>' +
       '<div class="table-wrap">' +
         '<table class="doc-table table-plus-menu">' +
           '<thead><tr><th>+ 選單項目</th><th>會不會上傳？</th><th>實際行為說明</th></tr></thead>' +
@@ -948,6 +949,11 @@
         '<p class="doc-lead">' + escapeHtml(chapter.lead) + '</p>' +
       '</header>' +
       renderDepthStatusBarHtml() +
+      '<div class="callout">' +
+        '<strong>找不到 <code>/swarm</code> 或 <code>/run-workflow</code>？</strong>' +
+        '<div style="margin-bottom:8px;">官方斜線指令總覽表將 <code>/swarm</code> 與 <code>/run-workflow</code> 列在 Antigravity App 與 CLI，因此未計入本頁的官方 11 + 1 IDE 清單；但 2026-12-09 實測獨立版 Antigravity IDE 已可直接執行。</div>' +
+        '<button type="button" class="decision-row-btn" data-jump-chapter="advanced-no-ui" data-jump-item="swarm">前往「多代理選擇指南與進階指令」查看 /swarm 用法 →</button>' +
+      '</div>' +
       groupsHtml
     );
   }
@@ -972,8 +978,8 @@
       '</header>' +
       renderDepthStatusBarHtml() +
       '<div class="callout">' +
-        '<strong>Skills 是如何自動觸發的？</strong>' +
-        '每回合代理都會看到可用 Skills 的名稱與用途摘要。只要你的自然語言描述符合任務情境（例如「幫我匯出 Excel 並確認排版」），代理就會自動讀取對應的 <code>SKILL.md</code> 執行；也可直接點名該 Skill 名稱強制採用。' +
+        '<strong>關於本頁 8 項 Skills 清單（2026-12-09 獨立版 IDE 實測觀察）</strong>' +
+        '官方文件目前未公開固定「IDE 內建 Skills 完整清單」（且表格將 <code>/antigravity-guide</code> 斜線指令列於 App／CLI），以下 8 項整理自 2026-12-09 獨立版 Antigravity IDE 實測觀察。每回合代理都會看到可用 Skills 的名稱與用途摘要，只要自然語言符合情境（例如「幫我匯出 Excel 並確認排版」）就會自動讀取 <code>SKILL.md</code> 執行；也可直接點名該 Skill 名稱強制採用。' +
       '</div>' +
       groupsHtml
     );
@@ -1164,8 +1170,8 @@
       renderSwarmDemoShowcase() +
       renderComboPlaybook() +
       '<div class="callout is-amber">' +
-        '<strong>官方文件標示 vs 獨立版 Antigravity IDE 實測差異</strong>' +
-        '依據 Antigravity 官方文件，<code>/swarm</code> 與 <code>/run-workflow</code> 正式列為 <strong>Antigravity App 與 Antigravity CLI</strong> 支援（App 具備側邊 Swarm 看板，CLI 具備 <code>/swarm board</code> 與 <code>Alt+S</code>）；但在<strong>獨立版 Antigravity IDE</strong> 實測已可直接執行 <code>/swarm</code>（與呼叫 <code>/run-workflow</code>）並流暢啟動。若你使用第三方 IDE 擴充套件（VS Code / JetBrains 等）而無法觸發，請在內建終端機執行 <code>agy</code>，或以支援 ACP 的編輯器連接 <code>agy acp</code>。' +
+        '<strong>官方支援範圍 vs 獨立版 IDE 實測紀錄（2026-12-09）</strong>' +
+        '依據 Antigravity 官方文件，<code>/swarm</code> 與 <code>/run-workflow</code> 正式列為 <strong>Antigravity App 與 Antigravity CLI</strong> 支援（App 具備側邊 Swarm 看板，CLI 具備 <code>/swarm board</code> 與 <code>Alt+S</code>）；但於 <strong>2026-12-09 實測獨立版 Antigravity IDE</strong> 已可直接執行 <code>/swarm</code> 與 <code>/run-workflow</code>。若你使用第三方 IDE 擴充套件（VS Code / JetBrains 等）而無法觸發，請在內建終端機執行 <code>agy</code>，或以支援 ACP 的編輯器連接 <code>agy acp</code>。' +
       '</div>' +
       '<h2 class="section-heading" id="sec-advanced-list">/swarm 與 /run-workflow 實戰指令</h2>' +
       cardsHtml
@@ -1379,7 +1385,7 @@
     tocList.innerHTML = headings.map(function (h, index) {
       return (
         '<li>' +
-          '<a href="#' + escapeHtml(h.id) + '" class="toc-link' + (index === 0 ? ' is-active' : '') + '" data-toc="' + escapeHtml(h.id) + '">' +
+          '<a href="#' + escapeHtml(state.activeChapterId) + '/' + escapeHtml(h.id) + '" class="toc-link' + (index === 0 ? ' is-active' : '') + '" data-toc="' + escapeHtml(h.id) + '">' +
             escapeHtml(h.textContent) +
           '</a>' +
         '</li>'
@@ -1437,7 +1443,7 @@
   }
 
   function syncDepthSwitchUI() {
-    document.documentElement.dataset.depth = state.depthMode;
+    document.documentElement.dataset.depthMode = state.depthMode;
     var btns = document.querySelectorAll(".depth-btn[data-depth]");
     btns.forEach(function (btn) {
       var pressed = btn.getAttribute("data-depth") === state.depthMode ? "true" : "false";
@@ -1560,6 +1566,18 @@
     }
     if ((DATA.multiAgentCards || []).some(function (c) { return c.id === pathPart; })) {
       return { chapterId: "advanced-no-ui", targetId: pathPart, openAdvanced: openAdv };
+    }
+    if (pathPart.indexOf("cmd-") === 0) {
+      return { chapterId: "slash-commands", targetId: pathPart, openAdvanced: openAdv };
+    }
+    if (pathPart.indexOf("skill-") === 0) {
+      return { chapterId: "builtin-skills", targetId: pathPart, openAdvanced: openAdv };
+    }
+    if (pathPart === "sec-ide-ops") {
+      return { chapterId: "editor-features", targetId: pathPart, openAdvanced: openAdv };
+    }
+    if (pathPart === "sec-cheatsheet-list") {
+      return { chapterId: "cheatsheet", targetId: pathPart, openAdvanced: openAdv };
     }
 
     return { chapterId: "overview", targetId: null, openAdvanced: false };
@@ -1761,8 +1779,8 @@
         chapterId: "setup",
         category: "安裝與設定",
         name: "權限預設（Request Review / Auto / Turbo）與 Accept / Run 操作",
-        alias: "Request Review Auto Turbo Allow Ask Deny read_file write_file command read_url mcp Accept Run sudo macOS",
-        summary: "比較 Request Review（預設最安全）、Auto、Turbo 與 Allow / Ask / Deny 細部規則；認識 Accept / Run 核准與 macOS 隱藏密碼提示。",
+        alias: "Request Review Auto Turbo Allow Ask Deny read_file write_file command read_url execute_url download_url mcp Accept Run sudo macOS",
+        summary: "比較 Request Review（預設最安全）、Auto（不開放企業／商業帳號）、Turbo 與 Allow / Ask / Deny 7 類規則；認識 Accept / Run 核准與 macOS 隱藏密碼提示。",
         when: "剛裝好要選擇安全權限模式，或第一次看到 Run 按鈕與終端機密碼提示時。",
         note: "",
         prompt: "",
@@ -1773,7 +1791,7 @@
         chapterId: "setup",
         category: "安裝與設定",
         name: "IDE + App 共用核心設定 vs App 專屬開關對照（Interface Layout / Prevent Sleep）",
-        alias: "Interface Layout Knowledge Work Software Engineering Prevent Sleep Terminal Sandbox Orchestrator Executor Queued Messages Thinking Level",
+        alias: "Interface Layout Knowledge Work Software Engineering Prevent Sleep Terminal Sandbox Orchestrator Executor Queued Messages Thinking Level Low Medium High Extra",
         summary: "釐清 Interface Layout（Knowledge Work / Software Engineering）與 Prevent Sleep 為 App-Only 設定，IDE 使用者改用 View → Appearance 與系統電源設定。",
         when: "在 Standalone IDE 找不到 Interface Layout、Prevent Sleep，或想設定 Terminal Sandbox / Orchestrator 分工時。",
         note: "",
@@ -1832,9 +1850,9 @@
       extras.push({
         id: "sec-combo-playbook",
         chapterId: "advanced-no-ui",
-        category: "黃金組合技",
+        category: "三階段接力流程",
         name: cp.title,
-        alias: "組合技 接力 混用 /boost /swarm /plan /grill-me",
+        alias: "接力 混用 /boost /swarm /plan /grill-me",
         summary: cp.intro,
         when: cp.warningTitle + "：" + cp.warningBody,
         note: "",
@@ -1856,27 +1874,52 @@
         return { item: item, matchedAdvanced: false };
       });
     } else {
-      searchable.forEach(function (item) {
+      var scored = [];
+      searchable.forEach(function (item, idx) {
+        var nameLower = (item.name || "").toLowerCase();
+        var titleLower = (item.title || "").toLowerCase();
+        var aliasLower = (item.alias || "").toLowerCase();
+        var firstToken = nameLower.split(/[\s（(]/)[0];
+
         var basicText = [
-          item.name,
-          item.title || "",
-          item.alias || "",
-          item.category,
-          item.summary,
+          nameLower,
+          titleLower,
+          aliasLower,
+          item.category || "",
+          item.summary || "",
           item.when || "",
           item.note || "",
-          item.prompt
+          item.prompt || ""
         ].join(" ").toLowerCase();
         var advText = item.advanced
-          ? [item.advanced.prompt, item.advanced.pitfalls, item.advanced.compare].join(" ").toLowerCase()
+          ? [item.advanced.prompt || "", item.advanced.pitfalls || "", item.advanced.compare || ""].join(" ").toLowerCase()
           : "";
         var inBasic = basicText.indexOf(q) !== -1;
         var inAdv = advText.indexOf(q) !== -1;
-        if (inBasic || inAdv) {
-          matched.push({ item: item, matchedAdvanced: !inBasic && inAdv });
+        if (!inBasic && !inAdv) return;
+
+        var score = inBasic ? 10 : 5;
+        if (nameLower === q || firstToken === q) {
+          score = 100;
+        } else if (nameLower.indexOf(q) === 0) {
+          score = 65;
+        } else if (nameLower.indexOf(q) !== -1) {
+          score = 40;
+        } else if (aliasLower.indexOf(q) !== -1 || titleLower.indexOf(q) !== -1) {
+          score = 25;
         }
+
+        scored.push({
+          entry: { item: item, matchedAdvanced: !inBasic && inAdv },
+          score: score,
+          idx: idx
+        });
       });
-      matched = matched.slice(0, 18);
+      scored.sort(function (a, b) {
+        if (b.score !== a.score) return b.score - a.score;
+        return a.idx - b.idx;
+      });
+      matched = scored.slice(0, 18).map(function (s) { return s.entry; });
     }
 
     state.searchResults = matched;
@@ -1957,7 +2000,7 @@
 
   // Global Event Delegation
   document.addEventListener("click", function (ev) {
-    var depthBtn = ev.target.closest("[data-depth]");
+    var depthBtn = ev.target.closest("button[data-depth]");
     if (depthBtn) {
       setDepthMode(depthBtn.getAttribute("data-depth"));
       return;

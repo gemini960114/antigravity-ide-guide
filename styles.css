@@ -396,11 +396,11 @@ html:not(.dark) .sidebar-link.is-active .sidebar-count {
 }
 
 /* Depth Mode Visibility & Status Bar */
-html[data-depth="beginner"] [data-depth-only="advanced"]:not(.is-force-shown) {
+html[data-depth-mode="beginner"] [data-depth-only="advanced"]:not(.is-force-shown) {
   display: none;
 }
 
-html[data-depth="advanced"] [data-depth-only="beginner"] {
+html[data-depth-mode="advanced"] [data-depth-only="beginner"] {
   display: none;
 }
 
@@ -558,6 +558,13 @@ html.dark .depth-status-pill.is-advanced {
 }
 
 /* Overview Opening Hero */
+.site-meta-note {
+  margin: 0 0 10px !important;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-muted) !important;
+}
+
 .hero-panel {
   background: var(--bg-surface);
   border: 1px solid var(--border);

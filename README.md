@@ -1,5 +1,7 @@
 # Google Antigravity IDE 實戰導覽與自然語言 Prompt 手冊
 
+> 非官方繁體中文教學・最後對照官方文件驗證：2026-12-09（實測環境：獨立版 Antigravity IDE；功能與版本條件可能隨官方更新調整）
+
 線上互動網頁導覽：**[https://gemini960114.github.io/antigravity-ide-guide/](https://gemini960114.github.io/antigravity-ide-guide/)**
 GitHub Repository（原始碼與練習檔）：**[https://github.com/gemini960114/antigravity-ide-guide](https://github.com/gemini960114/antigravity-ide-guide)**
 
@@ -27,10 +29,10 @@ GitHub Repository（原始碼與練習檔）：**[https://github.com/gemini96011
 1. **總覽與情境選指令地圖**：快速對應目標與工具、Track A / Track B 雙軌路線與 App / CLI / IDE 定位比較
 2. **安裝與初始設定 Antigravity IDE（上手必看）**：下載避雷、四區版面、IDE vs App 設定差異、權限預設與 2 組環境檢查 Prompt
 3. **5 分鐘快速上手**：開工前 4 觀念、`samples/` 練習檔與三分鐘熱身
-4. **三大超級符號實戰：`+`、`@`、`/`**：加掛原料、句中點名、工作模式切換與三大綜合情境
+4. **三大常用符號實戰：`+`、`@`、`/`**：加掛原料、句中點名、工作模式切換與三大綜合情境
 5. **官方正式支援的 IDE 斜線指令（11 + 1 項）**：`/plan`、`/grill-me`、`/goal`、`/boost`、`/teamwork`、`/browser`、`/schedule`、`/btw`、`/learn`、`/agy-customizations`、`/plugin` 與 `/usage`
-6. **IDE 可用的內建 Skills（8 項）**：`permissioned-github`、`agy-customizations`、`plugin`、`antigravity-guide`、`migrate-agent-settings`、`migrate-workflows`、`document_deliverables`、`conversations`
-7. **多代理選擇指南與進階指令**：5 選 1 指南、`/swarm`、`/run-workflow`、Sky Glider 4 角色 Demo 與黃金組合技
+6. **IDE 實測可用內建 Skills（8 項）**：2026-12-09 實測觀察清單（`permissioned-github`、`agy-customizations`、`plugin`、`antigravity-guide`、`migrate-agent-settings`、`migrate-workflows`、`document_deliverables`、`conversations`）
+7. **多代理選擇指南與進階指令**：5 選 1 指南、`/swarm`、`/run-workflow`、Sky Glider 4 角色 Demo 與三階段接力流程
 8. **IDE 編輯器獨有操作（3 項）**：Antigravity Tab、`Ctrl+I` / `Cmd+I` 與 Code Lenses / Diagnostic Auto-Fix
 9. **附錄與延伸閱讀**：附錄 A（全手冊 Prompt 速查表）、附錄 B（VitePress 網頁導覽範本）與官方參考資源
 
@@ -60,3 +62,9 @@ cd samples/swarm-sky-glider && node --test tests/world_math.test.mjs
 - 教學影片（額度雙開與全功能／多代理實戰）：YouTube《[Gemini App 跟 Antigravity 額度分開算？雙開協作＋全功能教學](https://www.youtube.com/watch?v=c2TS9O43mx4)》
 - 導覽版型參考：[AI 研究工作坊（AI Research Workshop）](https://gemini960114.github.io/ai-workshop-research/)
 - 官方文件：[Google Antigravity Docs](https://antigravity.google/docs/)
+
+## 授權條款（License）
+
+本專案採雙重授權（詳見 [LICENSE](./LICENSE)）：
+- 教學文件與說明文字：**CC BY 4.0**
+- 網頁程式碼與 `samples/` 範例程式：**MIT License**
