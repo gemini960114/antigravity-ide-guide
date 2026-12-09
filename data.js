@@ -58,6 +58,7 @@ window.AGY_GUIDE_DATA = {
 
   decisionMap: [
     {
+      tier: "beginner",
       goal: "從零剛開始：還沒裝好 Antigravity IDE，或想搞懂版面與權限設定",
       recommendation: "安裝與初始設定（IDE 上手必看）",
       why: "避開誤載 App / CLI、學會 Secondary Side Bar 右側配置、Request Review 安全權限與 IDE vs App 差異",
@@ -65,6 +66,7 @@ window.AGY_GUIDE_DATA = {
       itemId: "sec-setup-install"
     },
     {
+      tier: "advanced",
       goal: "怕 AI 一上來就亂改檔案，想先看方案",
       recommendation: "/plan",
       why: "先唯讀檢查程式庫並列出修改清單，等你點頭才動手",
@@ -72,6 +74,7 @@ window.AGY_GUIDE_DATA = {
       itemId: "plan"
     },
     {
+      tier: "beginner",
       goal: "想法還很模糊，想讓 AI 一次一題問清楚規格",
       recommendation: "/plan /grill-me",
       why: "AI 先逐題訪談對齊細節（附建議選項），再產出完整計畫",
@@ -79,6 +82,7 @@ window.AGY_GUIDE_DATA = {
       itemId: "grill-me"
     },
     {
+      tier: "beginner",
       goal: "要同時核對多份檔案，或接續昨天討論繼續做",
       recommendation: "+ / @ / / 三大符號",
       why: "+ 鎖定最新檔案、@ 引用舊對話或程式碼、/ 指定工作模式",
@@ -86,6 +90,7 @@ window.AGY_GUIDE_DATA = {
       itemId: "sym-plus"
     },
     {
+      tier: "advanced",
       goal: "目標與驗收標準很明確，想讓 AI 一口氣做到完",
       recommendation: "/goal",
       why: "不中途反覆停下來問你，直到自行驗證全部條件通過為止",
@@ -93,6 +98,7 @@ window.AGY_GUIDE_DATA = {
       itemId: "goal"
     },
     {
+      tier: "advanced",
       goal: "改完前端頁面，想讓 AI 實地開瀏覽器截圖驗收",
       recommendation: "/browser",
       why: "派瀏覽器子代理真正點按鈕、測排版、抓 console error（需本機 Chrome v144+ 與 npx）",
@@ -100,6 +106,7 @@ window.AGY_GUIDE_DATA = {
       itemId: "browser"
     },
     {
+      tier: "advanced",
       goal: "主線任務跑一半，想順手問一個參數或檔案位置",
       recommendation: "/btw",
       why: "開旁支分支快速回答，不會打斷主線也不寫入主對話紀錄",
@@ -107,6 +114,7 @@ window.AGY_GUIDE_DATA = {
       itemId: "btw"
     },
     {
+      tier: "advanced",
       goal: "重複提醒過的專案規範，想讓 AI 以後永久記住",
       recommendation: "/learn",
       why: "把剛才教過的慣例整理成提案，核准後存為 Rule 或 Skill",
@@ -114,6 +122,7 @@ window.AGY_GUIDE_DATA = {
       itemId: "learn"
     },
     {
+      tier: "beginner",
       goal: "想把 CSV、筆記或報告直接做成正式 Excel / Word / 簡報",
       recommendation: "document_deliverables",
       why: "自動產出 Office 或 PDF 檔案，試算表會用公式並檢查排版截斷",
@@ -121,6 +130,7 @@ window.AGY_GUIDE_DATA = {
       itemId: "skill-docs"
     },
     {
+      tier: "advanced",
       goal: "等長時任務跑完，想設定倒數或固定時間自動檢查回報",
       recommendation: "/schedule",
       why: "支援 \"in 10m\" 倒數或 cron 排程，時間到自動喚醒這段對話",
@@ -128,6 +138,7 @@ window.AGY_GUIDE_DATA = {
       itemId: "schedule"
     },
     {
+      tier: "advanced",
       goal: "只想快速重構眼前框選起來的這一個函式",
       recommendation: "Inline Command (Ctrl+I / ⌘+I)",
       why: "原地就地改寫選取區或游標位置，不必跑到側邊聊天室繞一圈",
@@ -135,6 +146,7 @@ window.AGY_GUIDE_DATA = {
       itemId: "ide-inline"
     },
     {
+      tier: "advanced",
       goal: "想把任何筆記或手冊一鍵變成「VitePress 三欄式文件導覽網站」",
       recommendation: "萬用網頁導覽 Prompt 範本",
       why: "直接套用純靜態離線 VitePress 結構範本，雙擊就能打開預覽",
@@ -142,6 +154,7 @@ window.AGY_GUIDE_DATA = {
       itemId: "vp-standard"
     },
     {
+      tier: "beginner",
       goal: "不知道該派子代理、/boost、/swarm、/teamwork 還是 /run-workflow",
       recommendation: "多代理 5 選 1 指南",
       why: "依任務範圍、時間尺度與是否固定腳本流程，一張圖卡直接選出最省額度的協作模式",
@@ -222,7 +235,12 @@ window.AGY_GUIDE_DATA = {
       },
       prompt: "請幫我把附上的會議紀錄整理成待辦事項清單。如果某項待辦沒寫到負責人或截止日，請直接標註「未註明」，不要自己猜測。",
       expected: "AI 會只依據夾帶檔案列出 4 項待辦，並正確抓出「確認手機 375px 破版」缺截止日、「API 錯誤文案」缺負責人。",
-      whyBetter: "新手最常遇到的誤解是把動作寫進文字裡；實際操作時先點 + 把真實檔案掛進來，Prompt 只要直接告訴它「根據附上的檔案做什麼」就夠了。"
+      whyBetter: "新手最常遇到的誤解是把動作寫進文字裡；實際操作時先點 + 把真實檔案掛進來，Prompt 只要直接告訴它「根據附上的檔案做什麼」就夠了。",
+      advanced: {
+        prompt: "請依據附上的 samples/meeting_notes.md 產出結構化 Markdown 待辦表格（欄位：編號｜待辦事項｜負責人｜截止日｜風險備註），缺少欄位的列直接標記「未註明（待認領）」；若無任何遺漏證據禁止自行補齊。",
+        pitfalls: "僅貼檔名文字而不按 + → Files 或不用 @ 點名，AI 只能看到文字字串而無法保證讀取到正確版本。",
+        compare: "檔案不在目前資料夾時用 + → Files；純文字檔已在工作區內時用 @samples/... 更省 Context。"
+      }
     },
     {
       id: "qs-step-2",
@@ -237,7 +255,12 @@ window.AGY_GUIDE_DATA = {
       },
       prompt: "/plan 我想把目前附上的 README.md 或 samples/meeting_notes.md 整理得更清楚好讀，請先檢查內容結構，提出改寫計畫與預計改動的區塊給我審閱，先不要直接修改檔案。",
       expected: "AI 只會閱讀檔案並回傳步驟計畫與影響範圍，工作區不會有任何檔案被更動。",
-      whyBetter: "養成「有猶豫就加 /plan」的習慣，就再也不怕 AI 好心做壞事，隨時能先喊停或微調方向。"
+      whyBetter: "養成「有猶豫就加 /plan」的習慣，就再也不怕 AI 好心做壞事，隨時能先喊停或微調方向。",
+      advanced: {
+        prompt: "/plan /grill-me 我想重整 @README.md 與 @samples/ 下的說明結構以降低新手迷路率。請先一次一題確認讀者對象與目標章節，再輸出含影響檔案清單、標題結構與驗證方式的改寫計畫。",
+        pitfalls: "不要在要求 /plan 的同一句加上「並立刻幫我改好測試完」等矛盾動詞，容易混淆規劃階段與執行階段。",
+        compare: "/plan 適合自己心中已有方向；需要 AI 反問幫你釐清規格缺口時，改用 /plan /grill-me。"
+      }
     },
     {
       id: "qs-step-3",
@@ -250,7 +273,12 @@ window.AGY_GUIDE_DATA = {
       },
       prompt: "把這段函式加上清楚的繁體中文註解與參數型別標註，但不要改變原本的回傳結果。",
       expected: "編輯器會在原位顯示紅綠 Diff 對比，確認無誤按 Accept（或 Alt+Enter）即可。",
-      whyBetter: "小範圍修改用行內指令最快、最乾淨，不會讓右側主對話充滿瑣碎的「改這一行、改那一行」。"
+      whyBetter: "小範圍修改用行內指令最快、最乾淨，不會讓右側主對話充滿瑣碎的「改這一行、改那一行」。",
+      advanced: {
+        prompt: "把這個函式改寫成明確處理非法運算子 t 的安全版本（未知運算子丟出 ValueError），補齊 Python type hints 與 Google-style docstring，但保留對 'add' 與預設減法的既有行為。",
+        pitfalls: "Ctrl+I 專注在目前單一檔案的選取範圍，不要在裡面下「順便改隔壁 5 個檔案並跑 pytest」這類跨檔任務。",
+        compare: "單檔局部改寫用 Ctrl+I / ⌘+I；跨檔開發或要看整體結構請回到右側 Agent 面板。"
+      }
     }
   ],
 
@@ -414,12 +442,12 @@ window.AGY_GUIDE_DATA = {
   platformComparison: [
     {
       surface: "Antigravity IDE / 擴充套件",
-      role: "邊寫程式邊協作，專注專案程式碼開發與局部修改（涵蓋獨立版 Antigravity IDE 與 VS Code、Visual Studio、Eclipse、JetBrains、Android Studio、Zed、Xcode 擴充套件）",
-      highlights: "Antigravity Tab 補全、Ctrl+I / Cmd+I 行內指令、Code Lenses、錯誤一鍵修復，以及 11 + 1 個官方列記斜線指令與 8 個內建 Skills；獨立版 Antigravity IDE 實測也可流暢跑 /swarm 與 /run-workflow（第三方擴充套件走 agy / agy acp）"
+      role: "編寫程式與檔案協作主力（涵蓋獨立版 IDE 與 VS Code、JetBrains、Xcode 等擴充）",
+      highlights: "Antigravity Tab、Ctrl+I 行內指令、Code Lenses、11+1 官方斜線指令與 8 項內建 Skills；獨立版 IDE 實測亦可順暢執行 /swarm 與 /run-workflow（擴充套件另走 agy / agy acp）"
     },
     {
       surface: "Antigravity App (2.0)",
-      role: "桌面多任務指揮中心，視覺化管理多個平行對話與工具面板",
+      role: "桌面多任務指揮中心，管理多平行對話與視覺面板",
       highlights: "專屬 /automation、/generative_ui、/mcp-app-development，以及官方正式列記的 /swarm 側邊監控看板與 /run-workflow"
     },
     {
@@ -1393,6 +1421,7 @@ window.AGY_GUIDE_DATA = {
       },
       {
         id: "setup-step-cross-review",
+        tier: "advanced",
         stepLabel: "選用進階",
         title: "同場加映：在 IDE 內加裝 Claude Code / Codex 擴充套件做交叉審查",
         badge: "雙模型協作",
@@ -1558,56 +1587,56 @@ window.AGY_GUIDE_DATA = {
     },
     appVsIdeSettings: {
       heading: "IDE + App 共用設定 vs App 專屬設定（Standalone IDE 別找錯！）",
-      intro: "很多教學影片同時提到 Antigravity App 與 Antigravity IDE，但兩者的設定面板並非 100% 相同。下面幫你分清楚哪些在 Standalone IDE 找得到、哪些只有 App 版才有：",
+      intro: "很多教學同時提到 Antigravity App 與 Standalone IDE，但兩者設定項目並非 100% 相同，下表幫你分清楚：",
       rows: [
         {
           setting: "Permission Preset（Request Review / Auto / Turbo）",
           scope: "IDE + App 共用",
           scopeClass: "badge-support",
-          ideStatus: "有（設定與輸入區可調整）",
-          note: "決定寫檔、終端指令與外部存取是否需要逐項確認"
+          ideStatus: "有（設定與輸入區）",
+          note: "決定寫檔、終端指令與外部存取是否逐項確認"
         },
         {
-          setting: "Allow / Ask / Deny 細部規則（read_file / write_file / command / read_url / mcp）",
+          setting: "Allow / Ask / Deny 規則（read_file / write_file / command / read_url / mcp）",
           scope: "IDE + App 共用",
           scopeClass: "badge-support",
           ideStatus: "有（Settings → Permissions）",
-          note: "可針對特定指令前綴或工具建立白名單／黑名單"
+          note: "針對特定指令前綴或工具建立白名單／黑名單"
         },
         {
-          setting: "Model & Thinking Level（Low / Med / High）＋ Orchestrator / Executor",
+          setting: "Model & Thinking（Low/Med/High）＋ Orchestrator / Executor",
           scope: "IDE + App 共用",
           scopeClass: "badge-support",
           ideStatus: "有（面板與模型設定）",
-          note: "Pro / Ultra 方案可啟用 Orchestrator / Executor 分工"
+          note: "Pro / Ultra 方案可啟用規劃／執行雙模型分工"
         },
         {
           setting: "Terminal Sandbox 與工作區外存取保護",
           scope: "IDE + App 共用",
           scopeClass: "badge-support",
-          ideStatus: "有（Settings → Terminal / Sandbox）",
+          ideStatus: "有（Terminal / Sandbox）",
           note: "防止終端指令與檔案讀寫誤觸非工作區路徑"
         },
         {
           setting: "Queued Messages（執行期間訊息排隊）",
           scope: "IDE + App 共用",
           scopeClass: "badge-support",
-          ideStatus: "有（對話佇列自動支援）",
-          note: "AI 忙碌時仍可先行輸入下一項補充要求"
+          ideStatus: "有（佇列自動支援）",
+          note: "AI 忙碌時可先送出下一項補充要求排隊"
         },
         {
           setting: "Interface Layout（Knowledge Work vs Software Engineering）",
-          scope: "僅 App 專屬（App-Only）",
+          scope: "僅 App 專屬",
           scopeClass: "badge-caveat",
           ideStatus: "Standalone IDE 無此切換",
-          note: "Knowledge Work / Software Engineering 版面切換只存在 Antigravity App；IDE 改用 View → Appearance 調整面板"
+          note: "Knowledge / Engineering 切換僅限 App；IDE 用 View → Appearance 調整面板"
         },
         {
           setting: "Prevent Sleep（執行任務時防止電腦休眠）",
-          scope: "僅 App 專屬（App-Only）",
+          scope: "僅 App 專屬",
           scopeClass: "badge-caveat",
           ideStatus: "Standalone IDE 無此開關",
-          note: "若在 IDE 跑長時間任務，請從作業系統電源設定避免休眠"
+          note: "在 IDE 跑長時間任務時，從作業系統電源設定避免休眠"
         }
       ]
     },
@@ -1625,7 +1654,11 @@ window.AGY_GUIDE_DATA = {
         when: "剛裝好 Antigravity IDE、第一次打開 my-first-ai-project，想確認電腦還缺什麼前置工具時。",
         note: "這句只會執行唯讀版本查詢指令（如 --version / which / where），遇到 Run 確認按鈕時可安心核對後按下 Run；不會擅自安裝任何東西。",
         prompt: "請先幫我檢查目前這台電腦已經安裝了哪些基礎開發與自動化工具，包含 Python、Node.js（含 npm）、git 與 uv（或 pip），分別列出它們的版本號、安裝位置路徑，以及是否已經加入系統 PATH。\n\n規則：先完整回報檢查結果清單即可，如果有缺少或版本過舊的工具，先條列建議並詢問我是否要安裝，先不要擅自動手安裝或修改系統設定。",
-        advanced: null
+        advanced: {
+          prompt: "請唯讀檢查目前系統與專案環境：Python（python3 --version）、Node.js（node -v、npm -v）、git、uv，以及目前目錄的磁碟空間與虛擬環境路徑；以表格輸出「工具｜版本｜路徑｜狀態｜建議處置」，切勿安裝套件或寫入任何設定檔。",
+          pitfalls: "請勿要求 AI「順便幫我全部裝到好」，第一次健檢先看清楚系統內已有的版本，避免把 conda、pyenv 與系統 python 混裝衝突。",
+          compare: "這個階段只跑唯讀指令了解現況；確認缺漏後再用下一張環境初始化 Prompt 安裝。"
+        }
       },
       {
         id: "setup-env-install",
@@ -1640,12 +1673,20 @@ window.AGY_GUIDE_DATA = {
         when: "環境健檢發現缺少套件或需要在新資料夾建立獨立虛擬環境（例如 Python venv 或 Node 工具）準備開始練習時。",
         note: "搭配 Request Review 權限使用最安全：AI 每跑一步安裝指令都會停下來等你按 Run，看到 macOS sudo 密碼提示時直接輸入密碼並按 Enter 即可（畫面不會顯示星號）。",
         prompt: "我目前打開的是一個全新的專案資料夾，請依照剛才的環境檢查結果，幫我在這個資料夾內準備與設定所需的基礎執行環境（例如獨立的 Python 虛擬環境或必要的套件管理工具）。\n\n請遵守以下原則：\n1. 只安裝目前練習真正需要的必要元件，不要多裝不相干的套件。\n2. 每次準備執行終端機指令前，先用白話告訴我這行指令的用途與影響範圍，再讓我按確認。\n3. 盡量把環境與暫存限制在這個專案資料夾內，避免更動電腦全域設定。\n4. 只要有任何不確定我的作業系統權限或偏好的地方，先停下來問我再繼續。",
-        advanced: null
+        advanced: {
+          prompt: "請在目前專案資料夾內建立隔離環境（例如 .venv 或獨立快取路徑），產出依賴鎖定清單並附上一行驗證指令；若需要修改系統層級全域設定，必須先列出風險並要求我明確同意。完成後列出所有新增檔案與啟用方式。",
+          pitfalls: "在 Request Review 模式下看到大量連續 Run 提示別無腦連按；若看到 pip/npm 試圖寫入全域 /usr/local 或要求 sudo，先確認是否能改用專案內虛擬環境替代。",
+          compare: "單一新專案初始化可直接用本 Prompt 配合 Request Review；若要長期保留跨專案的快取與環境規範，之後可再補用 /learn 存成規則。"
+        }
       }
     ]
   },
 
   references: [
+    {
+      title: "本教學開源專案：GitHub Repository（gemini960114/antigravity-ide-guide）",
+      url: "https://github.com/gemini960114/antigravity-ide-guide"
+    },
     {
       title: "新手上路實戰導覽：《01 Antigravity 安裝與設定指南》（AI Research Workshop）",
       url: "https://gemini960114.github.io/ai-workshop-research/zh-TW/guide/01_antigravity.html"

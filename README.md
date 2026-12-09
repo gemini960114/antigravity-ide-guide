@@ -1,6 +1,7 @@
 # Google Antigravity IDE 實戰導覽與自然語言 Prompt 手冊
 
 線上互動網頁導覽：**[https://gemini960114.github.io/antigravity-ide-guide/](https://gemini960114.github.io/antigravity-ide-guide/)**
+GitHub Repository（原始碼與練習檔）：**[https://github.com/gemini960114/antigravity-ide-guide](https://github.com/gemini960114/antigravity-ide-guide)**
 
 這是一份專為 **Antigravity IDE**（以及 VS Code、Visual Studio、Eclipse、JetBrains、Android Studio、Zed、Xcode 擴充套件）整理的繁體中文教學指南，採用 **「新手友善＋實戰進階」雙層設計**：
 
@@ -51,6 +52,7 @@ cd samples/swarm-sky-glider && node --test tests/world_math.test.mjs
 
 ## 參考來源
 
+- 本教學 GitHub Repository：[gemini960114/antigravity-ide-guide](https://github.com/gemini960114/antigravity-ide-guide)
 - 新手安裝與環境設定參考：[AI 研究工作坊 — 01 Antigravity 安裝與設定](https://gemini960114.github.io/ai-workshop-research/zh-TW/guide/01_antigravity.html)
 - 官方設定說明：[Google Antigravity Settings](https://antigravity.google/docs/settings)
 - 官方權限與沙盒說明：[Google Antigravity Permissions](https://antigravity.google/docs/permissions)

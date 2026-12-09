@@ -6,6 +6,7 @@
 - **折疊進階層（`<details>`）**：點開即可看到工程／研究實戰 Prompt、常見踩坑避雷，以及相近功能的取捨比較。
 
 > **參考資料**
+> - 本教學開源倉庫（GitHub Repo）：[gemini960114/antigravity-ide-guide](https://github.com/gemini960114/antigravity-ide-guide)（線上導覽：[https://gemini960114.github.io/antigravity-ide-guide/](https://gemini960114.github.io/antigravity-ide-guide/)）
 > - 新手安裝與環境設定參考：[AI 研究工作坊 — 01 Antigravity 安裝與設定](https://gemini960114.github.io/ai-workshop-research/zh-TW/guide/01_antigravity.html)
 > - 官方設定說明：[Google Antigravity Settings](https://antigravity.google/docs/settings)
 > - 官方權限與沙盒說明：[Google Antigravity Permissions](https://antigravity.google/docs/permissions)
@@ -1148,6 +1149,7 @@ Skill 不必刻意背指令——只要用自然語言描述你想做的事，�
 
 ## 10. 延伸閱讀與參考資源
 
+- **本教學 GitHub Repository（原始碼與練習檔）**：[https://github.com/gemini960114/antigravity-ide-guide](https://github.com/gemini960114/antigravity-ide-guide)
 - **新手安裝與環境設定參考**：[AI 研究工作坊 — 01 Antigravity 安裝與設定](https://gemini960114.github.io/ai-workshop-research/zh-TW/guide/01_antigravity.html)
 - **Antigravity Settings 官方文件**：[https://antigravity.google/docs/settings](https://antigravity.google/docs/settings)
 - **Antigravity Permissions 官方文件**：[https://antigravity.google/docs/permissions](https://antigravity.google/docs/permissions)

@@ -6,6 +6,8 @@
     return;
   }
 
+  var GITHUB_REPO_URL = "https://github.com/gemini960114/antigravity-ide-guide";
+
   function loadDepthMode() {
     try {
       var saved = localStorage.getItem("agy-ide-guide-depth");
@@ -194,7 +196,7 @@
         note: step.whyBetter,
         prep: step.prep || null,
         prompt: step.prompt,
-        advanced: null
+        advanced: step.advanced || null
       });
     });
     DATA.vitepressTemplates.forEach(function (tpl) {
@@ -393,11 +395,18 @@
     );
   }
 
+  function renderDepthStatusBarHtml() {
+    return '<div class="depth-status-bar" id="depth-status-bar" role="status" aria-live="polite"></div>';
+  }
+
   function renderOverview() {
     var overviewChapter = getChapter("overview");
+    var advMapCount = 0;
     var decisionRowsHtml = DATA.decisionMap.map(function (row) {
+      var isAdv = row.tier === "advanced";
+      if (isAdv) advMapCount += 1;
       return (
-        '<tr>' +
+        '<tr' + (isAdv ? ' class="decision-adv-row" data-depth-only="advanced"' : '') + '>' +
           '<td>' + escapeHtml(row.goal) + '</td>' +
           '<td>' +
             '<button type="button" class="decision-row-btn" data-jump-chapter="' + escapeHtml(row.chapterId) + '" data-jump-item="' + escapeHtml(row.itemId) + '">' +
@@ -432,35 +441,47 @@
           '<a href="#quickstart" class="btn-primary" data-nav="quickstart">先做 5 分鐘快速上手</a>' +
           '<a href="#symbols" class="btn-secondary" data-nav="symbols">認識 + @ / 三大符號</a>' +
           '<a href="#cheatsheet" class="btn-secondary" data-nav="cheatsheet">打開 Prompt 速查表</a>' +
+          '<a href="' + GITHUB_REPO_URL + '" target="_blank" rel="noopener noreferrer" class="btn-secondary">GitHub Repo ↗</a>' +
         '</div>' +
       '</section>' +
+      renderDepthStatusBarHtml() +
 
       renderDualTrackRoadmap() +
 
       '<h2 class="section-heading" id="sec-decision-map">情境選指令地圖：我想做什麼 → 用哪個？</h2>' +
       '<p class="section-desc">不用先背指令名稱，先看左欄你想解決的情境，點擊藍色推薦按鈕就能直接跳到該功能卡片與範例 Prompt：</p>' +
       '<div class="table-wrap">' +
-        '<table class="doc-table">' +
+        '<table class="doc-table table-decision">' +
           '<thead><tr><th>你的目標情境</th><th>推薦使用的功能（點擊直達）</th><th>為什麼選它</th></tr></thead>' +
           '<tbody>' + decisionRowsHtml + '</tbody>' +
         '</table>' +
       '</div>' +
+      (advMapCount > 0
+        ? '<div class="depth-expand-hint" data-depth-only="beginner">' +
+            '<span>新手精簡模式先顯示最常用的 ' + (DATA.decisionMap.length - advMapCount) + ' 個起點情境（已隱藏其餘 ' + advMapCount + ' 個進階情境）。</span>' +
+            '<button type="button" class="copy-btn" data-depth="advanced">展開全部 ' + DATA.decisionMap.length + ' 筆情境（切換進階全開）</button>' +
+          '</div>'
+        : '') +
       '<p class="table-scroll-hint">提示：手機版表格可左右滑動檢視完整欄位</p>' +
 
       '<h2 class="section-heading" id="sec-platform">三種介面定位比較（App / CLI / IDE）</h2>' +
       '<p class="section-desc">Antigravity 三個介面共用同一套本機設定根目錄（<code>~/.gemini/config/</code>），但各自的強項與專屬介面功能不同：</p>' +
-      '<div class="table-wrap">' +
-        '<table class="doc-table">' +
-          '<thead><tr><th>平台介面</th><th>主要定位</th><th>代表性能力</th></tr></thead>' +
-          '<tbody>' + platformRowsHtml + '</tbody>' +
-        '</table>' +
-      '</div>' +
-      '<p class="table-scroll-hint">提示：手機版表格可左右滑動檢視完整欄位</p>' +
-
-      '<div class="callout">' +
-        '<strong>關於 /swarm 與 /run-workflow 的介面說明</strong>' +
-        '依據官方文件，<code>/swarm</code> 與 <code>/run-workflow</code> 正式列為 <strong>Antigravity App 與 Antigravity CLI</strong> 支援；但在<strong>獨立版 Antigravity IDE</strong> 實測已可直接執行 <code>/swarm</code>（與 <code>/run-workflow</code>）並流暢協作。若使用第三方 IDE 擴充套件，則可於內建終端機執行 <code>agy</code> 或連接 <code>agy acp</code>；詳細用法與多代理 5 選 1 指南請見「<a href="#advanced-no-ui" data-nav="advanced-no-ui">多代理選擇指南與進階指令</a>」。' +
-      '</div>' +
+      '<details class="advanced-drawer" id="drawer-overview-platform">' +
+        '<summary class="advanced-drawer-summary">展開三種介面定位比較（IDE / App / CLI）與 /swarm 支援補充說明</summary>' +
+        '<div class="advanced-drawer-body">' +
+          '<div class="table-wrap" style="margin:0;">' +
+            '<table class="doc-table table-platform">' +
+              '<thead><tr><th>平台介面</th><th>主要定位</th><th>代表性能力</th></tr></thead>' +
+              '<tbody>' + platformRowsHtml + '</tbody>' +
+            '</table>' +
+          '</div>' +
+          '<p class="table-scroll-hint" style="margin:4px 0 0;">提示：手機版表格可左右滑動檢視完整欄位</p>' +
+          '<div class="callout" style="margin:4px 0 0;">' +
+            '<strong>關於 /swarm 與 /run-workflow 的介面說明</strong>' +
+            '依據官方文件，<code>/swarm</code> 與 <code>/run-workflow</code> 正式列為 <strong>Antigravity App 與 Antigravity CLI</strong> 支援；但在<strong>獨立版 Antigravity IDE</strong> 實測已可直接執行 <code>/swarm</code>（與 <code>/run-workflow</code>）並流暢協作。若使用第三方 IDE 擴充套件，則可於內建終端機執行 <code>agy</code> 或連接 <code>agy acp</code>；詳細用法與多代理 5 選 1 指南請見「<a href="#advanced-no-ui" data-nav="advanced-no-ui">多代理選擇指南與進階指令</a>」。' +
+          '</div>' +
+        '</div>' +
+      '</details>' +
 
       '<h2 class="section-heading" id="sec-refs">參考影片與官方來源</h2>' +
       '<ul>' + refsHtml + '</ul>'
@@ -476,7 +497,7 @@
       return '<li><a href="' + escapeHtml(lnk.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(lnk.label) + ' ↗</a></li>';
     }).join("");
 
-    var installStepsHtml = (sg.installSteps || []).map(function (st) {
+    function renderSetupStepCard(st) {
       var detailsHtml = (st.details || []).map(function (d) {
         return '<li>' + escapeHtml(d) + '</li>';
       }).join("");
@@ -492,7 +513,12 @@
           (st.tip ? '<p class="setup-step-tip"><strong>小提醒：</strong>' + escapeHtml(st.tip) + '</p>' : '') +
         '</article>'
       );
-    }).join("");
+    }
+
+    var coreSteps = (sg.installSteps || []).filter(function (st) { return st.tier !== "advanced"; });
+    var advSteps = (sg.installSteps || []).filter(function (st) { return st.tier === "advanced"; });
+    var installStepsHtml = coreSteps.map(renderSetupStepCard).join("");
+    var advStepsHtml = advSteps.map(renderSetupStepCard).join("");
 
     var lz = sg.layoutZones || {};
     var zonesHtml = (lz.zones || []).map(function (z) {
@@ -591,6 +617,7 @@
         '<h1 class="doc-title">' + escapeHtml(chapter.title) + '</h1>' +
         '<p class="doc-lead">' + escapeHtml(chapter.lead) + '</p>' +
       '</header>' +
+      renderDepthStatusBarHtml() +
 
       '<div class="callout">' +
         '<strong>' + escapeHtml(sg.officialVisualNote.title) + '</strong>' +
@@ -599,8 +626,14 @@
       '</div>' +
 
       '<h2 class="section-heading" id="sec-setup-install">下載安裝、個人帳號與安全沙盒資料夾</h2>' +
-      '<p class="section-desc">首次安裝最容易踩的坑是誤載 App / CLI 或直接打開整個桌面／家目錄。照這 4 個步驟設定好起點，後面每一步都會順很多：</p>' +
+      '<p class="section-desc">首次安裝最容易踩的坑是誤載 App / CLI 或直接打開整個桌面／家目錄。照這 3 個必要步驟設定好起點，後面每一步都會順很多：</p>' +
       '<div class="setup-steps-grid">' + installStepsHtml + '</div>' +
+      (advStepsHtml
+        ? '<details class="advanced-drawer" id="drawer-setup-cross-review" style="margin:-10px 0 24px;">' +
+            '<summary class="advanced-drawer-summary">展開選用進階：在 IDE 加裝 Claude Code / Codex 做雙模型交叉審查</summary>' +
+            '<div class="advanced-drawer-body">' + advStepsHtml + '</div>' +
+          '</details>'
+        : '') +
 
       '<h2 class="section-heading" id="sec-setup-layout">' + escapeHtml(lz.heading) + '</h2>' +
       '<p class="section-desc">' + escapeHtml(lz.intro) + '</p>' +
@@ -609,8 +642,14 @@
           '<span class="ide-wireframe-dots" aria-hidden="true">' +
             '<span class="ide-dot"></span><span class="ide-dot"></span><span class="ide-dot"></span>' +
           '</span>' +
-          '<span class="ide-wireframe-caption">Antigravity IDE Workspace Layout（4-Zone Wireframe）</span>' +
+          '<span class="ide-wireframe-caption">Antigravity IDE 視窗空間比例圖（4-Zone）</span>' +
           '<span class="ide-wireframe-menu-badge">' + escapeHtml(tip.menuPath || "View → Appearance → Secondary Side Bar") + '</span>' +
+        '</div>' +
+        '<div class="ide-wireframe-map" aria-hidden="true">' +
+          '<div class="ide-map-block">① 左：檔案總管</div>' +
+          '<div class="ide-map-block">② 中：編輯器（Diff / Ctrl+I）</div>' +
+          '<div class="ide-map-block is-agent">③ 右：AI Agent＋Thinking</div>' +
+          '<div class="ide-map-block is-strip">④ 圖示</div>' +
         '</div>' +
         '<div class="ide-wireframe-grid">' + zonesHtml + '</div>' +
       '</div>' +
@@ -623,28 +662,37 @@
       '<h2 class="section-heading" id="sec-setup-settings">' + escapeHtml(pp.heading) + '</h2>' +
       '<p class="section-desc">' + escapeHtml(pp.intro) + '</p>' +
       '<div class="preset-grid">' + presetsHtml + '</div>' +
-      '<div class="setup-rules-box">' +
-        '<div class="setup-rules-summary-grid">' + ruleGroupsHtml + '</div>' +
-        '<div class="setup-rule-targets">' + ruleTargetsHtml + '</div>' +
-      '</div>' +
-
-      '<h3 style="margin:22px 0 8px;font-size:17px;">IDE + App 常用核心設定</h3>' +
-      '<div class="setup-shared-grid">' + sharedHtml + '</div>' +
+      '<details class="advanced-drawer" id="drawer-setup-rules" style="margin-bottom:18px;">' +
+        '<summary class="advanced-drawer-summary">展開細部權限規則（Allow / Ask / Deny 與 5 種工具目標）</summary>' +
+        '<div class="advanced-drawer-body">' +
+          '<div class="setup-rules-box" style="margin:0;border:none;padding:0;background:transparent;">' +
+            '<div class="setup-rules-summary-grid">' + ruleGroupsHtml + '</div>' +
+            '<div class="setup-rule-targets">' + ruleTargetsHtml + '</div>' +
+          '</div>' +
+        '</div>' +
+      '</details>' +
 
       '<div class="callout is-amber">' +
         '<strong>' + escapeHtml(firstRun.title) + '</strong>' +
         '<ul style="margin:6px 0 0;padding-left:18px;">' + firstRunItemsHtml + '</ul>' +
       '</div>' +
 
-      '<h3 style="margin:24px 0 6px;font-size:17px;">' + escapeHtml(cmp.heading) + '</h3>' +
-      '<p class="section-desc">' + escapeHtml(cmp.intro) + '</p>' +
-      '<div class="table-wrap">' +
-        '<table class="doc-table">' +
-          '<thead><tr><th>設定項目</th><th>適用範圍</th><th>Standalone IDE 有沒有？</th><th>說明與替代作法</th></tr></thead>' +
-          '<tbody>' + cmpRowsHtml + '</tbody>' +
-        '</table>' +
-      '</div>' +
-      '<p class="table-scroll-hint">提示：手機版表格可左右滑動檢視完整欄位</p>' +
+      '<details class="advanced-drawer" id="drawer-setup-advanced-settings" style="margin-bottom:24px;">' +
+        '<summary class="advanced-drawer-summary">展開 IDE + App 核心進階設定與 App 專屬開關對照表（含 Interface Layout / Prevent Sleep）</summary>' +
+        '<div class="advanced-drawer-body">' +
+          '<h3 style="margin:4px 0 4px;font-size:16.5px;">IDE + App 常用核心設定</h3>' +
+          '<div class="setup-shared-grid" style="margin:4px 0 8px;">' + sharedHtml + '</div>' +
+          '<h3 style="margin:8px 0 4px;font-size:16.5px;">' + escapeHtml(cmp.heading) + '</h3>' +
+          '<p class="section-desc" style="margin-bottom:8px;">' + escapeHtml(cmp.intro) + '</p>' +
+          '<div class="table-wrap" style="margin:0;">' +
+            '<table class="doc-table table-settings-cmp">' +
+              '<thead><tr><th>設定項目</th><th>適用範圍</th><th>IDE 支援</th><th>說明與替代作法</th></tr></thead>' +
+              '<tbody>' + cmpRowsHtml + '</tbody>' +
+            '</table>' +
+          '</div>' +
+          '<p class="table-scroll-hint" style="margin:4px 0 0;">提示：手機版表格可左右滑動檢視完整欄位</p>' +
+        '</div>' +
+      '</details>' +
 
       '<h2 class="section-heading" id="sec-setup-tools">初次環境健檢與安裝雙 Prompt（可直接複製）</h2>' +
       '<p class="section-desc">安裝完畢並用 <code>File → Open Folder</code> 打開你的乾淨專案資料夾後，把下面兩句依序貼進右側 AI 對話面板，就能安全確認本機環境並設定必要工具：</p>' +
@@ -677,6 +725,7 @@
           renderPromptBox(step.prompt, step.prep ? "步驟 2：實際貼進對話框的 Prompt" : "直接複製練習的入門 Prompt") +
           '<div class="quickstart-expected"><strong>執行後會看到什麼：</strong>' + escapeHtml(step.expected) + '</div>' +
           '<p class="feature-note"><strong>為什麼比乾打字更準：</strong>' + escapeHtml(step.whyBetter) + '</p>' +
+          renderAdvancedDrawer(step.advanced) +
         '</article>'
       );
     }).join("");
@@ -712,15 +761,25 @@
       );
     }).join("");
 
-    var vpHtml = DATA.vitepressTemplates.map(function (tpl) {
+    var vpQuick = DATA.vitepressTemplates.filter(function (tpl) { return tpl.id !== "vp-standard"; });
+    var vpStd = DATA.vitepressTemplates.filter(function (tpl) { return tpl.id === "vp-standard"; });
+    var vpHtml = vpQuick.map(function (tpl) {
       return renderFeatureCard(tpl, "直接套用的萬用網頁導覽 Prompt");
-    }).join("");
+    }).join("") + (vpStd.length
+      ? '<details class="advanced-drawer" id="drawer-vp-standard">' +
+          '<summary class="advanced-drawer-summary">展開通用標準完整版 Prompt（含離線 file:// 零 CORS 與四區版型規格）</summary>' +
+          '<div class="advanced-drawer-body">' +
+            vpStd.map(function (tpl) { return renderFeatureCard(tpl, "完整規格版萬用網頁導覽 Prompt"); }).join("") +
+          '</div>' +
+        '</details>'
+      : "");
 
     return (
       '<header class="doc-header">' +
         '<h1 class="doc-title">' + escapeHtml(chapter.title) + '</h1>' +
         '<p class="doc-lead">' + escapeHtml(chapter.lead) + '</p>' +
       '</header>' +
+      renderDepthStatusBarHtml() +
       '<h2 class="section-heading" id="sec-dayzero">開始前的 4 個新手保底觀念</h2>' +
       '<div class="dayzero-list">' + dayZeroHtml + '</div>' +
       '<h2 class="section-heading" id="sec-samples-pack">先下載實作練習檔案包（<code>samples/</code>）</h2>' +
@@ -840,23 +899,30 @@
         '<h1 class="doc-title">' + escapeHtml(chapter.title) + '</h1>' +
         '<p class="doc-lead">' + escapeHtml(chapter.lead) + '</p>' +
       '</header>' +
+      renderDepthStatusBarHtml() +
       '<h2 class="section-heading" id="sec-each-symbol">個別符號用法與 Prompt 範例</h2>' +
       cardsHtml +
       '<h2 class="section-heading" id="sec-plus-vs-at">弄懂「+（Add Context）」選單與 @file 的實際差異</h2>' +
       '<p class="section-desc">很多新手好奇點「+」會不會把電腦檔案上傳到 GitHub 或寫進專案裡，以及它跟在句子裡打 <code>@file</code> 有什麼不同：</p>' +
       '<div class="table-wrap">' +
-        '<table class="doc-table">' +
+        '<table class="doc-table table-plus-menu">' +
           '<thead><tr><th>+ 選單項目</th><th>會不會上傳？</th><th>實際行為說明</th></tr></thead>' +
           '<tbody>' + plusMenuRows + '</tbody>' +
         '</table>' +
       '</div>' +
-      '<div class="table-wrap">' +
-        '<table class="doc-table">' +
-          '<thead><tr><th>比較項目</th><th>+ → Files（Add Context）</th><th>@file（Mentions）</th></tr></thead>' +
-          '<tbody>' + plusVsAtRows + '</tbody>' +
-        '</table>' +
-      '</div>' +
       '<p class="table-scroll-hint">提示：手機版表格可左右滑動檢視完整欄位</p>' +
+      '<details class="advanced-drawer" id="drawer-plus-vs-at" style="margin-bottom:22px;">' +
+        '<summary class="advanced-drawer-summary">展開 +（Add Context）與 @file 完整機制對照表（AI 實際收到什麼）</summary>' +
+        '<div class="advanced-drawer-body">' +
+          '<div class="table-wrap" style="margin:0;">' +
+            '<table class="doc-table table-plus-vs-at">' +
+              '<thead><tr><th>比較項目</th><th>+ → Files（Add Context）</th><th>@file（Mentions）</th></tr></thead>' +
+              '<tbody>' + plusVsAtRows + '</tbody>' +
+            '</table>' +
+          '</div>' +
+          '<p class="table-scroll-hint" style="margin:4px 0 0;">提示：手機版表格可左右滑動檢視完整欄位</p>' +
+        '</div>' +
+      '</details>' +
       '<h2 class="section-heading" id="sec-combo-lab">綜合實戰：一次打通 +、@、/</h2>' +
       '<p class="section-desc">參考 YouTube 教學影片示範：與其來回解釋背景，不如先用 + 裝好真實檔案，再於同一句內用 / 與 @ 鎖定模式和規則。</p>' +
       renderSymbolLab()
@@ -881,6 +947,7 @@
         '<h1 class="doc-title">' + escapeHtml(chapter.title) + '</h1>' +
         '<p class="doc-lead">' + escapeHtml(chapter.lead) + '</p>' +
       '</header>' +
+      renderDepthStatusBarHtml() +
       groupsHtml
     );
   }
@@ -903,6 +970,7 @@
         '<h1 class="doc-title">' + escapeHtml(chapter.title) + '</h1>' +
         '<p class="doc-lead">' + escapeHtml(chapter.lead) + '</p>' +
       '</header>' +
+      renderDepthStatusBarHtml() +
       '<div class="callout">' +
         '<strong>Skills 是如何自動觸發的？</strong>' +
         '每回合代理都會看到可用 Skills 的名稱與用途摘要。只要你的自然語言描述符合任務情境（例如「幫我匯出 Excel 並確認排版」），代理就會自動讀取對應的 <code>SKILL.md</code> 執行；也可直接點名該 Skill 名稱強制採用。' +
@@ -1091,6 +1159,7 @@
         '<h1 class="doc-title">' + escapeHtml(chapter.title) + '</h1>' +
         '<p class="doc-lead">' + escapeHtml(chapter.lead) + '</p>' +
       '</header>' +
+      renderDepthStatusBarHtml() +
       renderMultiAgentSelector() +
       renderSwarmDemoShowcase() +
       renderComboPlaybook() +
@@ -1114,6 +1183,7 @@
         '<h1 class="doc-title">' + escapeHtml(chapter.title) + '</h1>' +
         '<p class="doc-lead">' + escapeHtml(chapter.lead) + '</p>' +
       '</header>' +
+      renderDepthStatusBarHtml() +
       '<h2 class="section-heading" id="sec-ide-ops">三大編輯器專屬操作</h2>' +
       cardsHtml
     );
@@ -1209,6 +1279,7 @@
         '<h1 class="doc-title">' + escapeHtml(chapter.title) + '</h1>' +
         '<p class="doc-lead">' + escapeHtml(chapter.lead) + '</p>' +
       '</header>' +
+      renderDepthStatusBarHtml() +
       '<div class="filter-bar">' +
         '<div class="filter-chips" role="group" aria-label="分類篩選">' + chipsHtml + '</div>' +
         '<label for="cheatsheet-search" class="visually-hidden">輸入關鍵字過濾 Prompt</label>' +
@@ -1259,6 +1330,10 @@
       '<div class="sidebar-footer">' +
         '<a href="' + escapeHtml(getMarkdownGuideHref()) + '" target="_blank" rel="noopener noreferrer" class="sidebar-link">' +
           '<span>閱讀完整 Markdown 手冊</span>' +
+          '<span class="sidebar-count">↗</span>' +
+        '</a>' +
+        '<a href="' + GITHUB_REPO_URL + '" target="_blank" rel="noopener noreferrer" class="sidebar-link">' +
+          '<span>GitHub Repository（原始碼）</span>' +
           '<span class="sidebar-count">↗</span>' +
         '</a>' +
       '</div>'
@@ -1353,7 +1428,16 @@
     });
   }
 
+  function getPageAdvancedItemCount() {
+    var drawers = Array.prototype.slice.call(docArticle.querySelectorAll(".advanced-drawer")).filter(function (d) {
+      return d.id !== "item-sample-answers";
+    });
+    var depthOnlyAdv = docArticle.querySelectorAll('[data-depth-only="advanced"]').length;
+    return drawers.length + depthOnlyAdv;
+  }
+
   function syncDepthSwitchUI() {
+    document.documentElement.dataset.depth = state.depthMode;
     var btns = document.querySelectorAll(".depth-btn[data-depth]");
     btns.forEach(function (btn) {
       var pressed = btn.getAttribute("data-depth") === state.depthMode ? "true" : "false";
@@ -1364,6 +1448,36 @@
       if (drawer.id === "item-sample-answers") return;
       drawer.open = state.depthMode === "advanced";
     });
+
+    var statusBar = document.getElementById("depth-status-bar");
+    if (statusBar) {
+      var advCount = getPageAdvancedItemCount();
+      if (state.depthMode === "advanced") {
+        statusBar.className = "depth-status-bar is-advanced";
+        statusBar.innerHTML =
+          '<div class="depth-status-info">' +
+            '<span class="depth-status-pill is-advanced">目前：進階全開</span>' +
+            '<span class="depth-status-text">' +
+              (advCount > 0
+                ? '已為你展開本頁全部 <strong>' + advCount + '</strong> 處進階實戰、踩坑對比與完整規格'
+                : '進階全開模式已啟用') +
+            '</span>' +
+          '</div>' +
+          '<button type="button" class="depth-status-toggle" data-depth="beginner">切回新手精簡</button>';
+      } else {
+        statusBar.className = "depth-status-bar";
+        statusBar.innerHTML =
+          '<div class="depth-status-info">' +
+            '<span class="depth-status-pill">目前：新手精簡</span>' +
+            '<span class="depth-status-text">' +
+              (advCount > 0
+                ? '已自動摺疊／精簡本頁 <strong>' + advCount + '</strong> 處進階細節，先看懂核心操作即可'
+                : '新手精簡模式已啟用') +
+            '</span>' +
+          '</div>' +
+          '<button type="button" class="depth-status-toggle" data-depth="advanced">一鍵展開進階內容</button>';
+      }
+    }
   }
 
   function setDepthMode(mode) {
@@ -1372,6 +1486,12 @@
       localStorage.setItem("agy-ide-guide-depth", state.depthMode);
     } catch (e) {}
     syncDepthSwitchUI();
+    var advCount = getPageAdvancedItemCount();
+    if (state.depthMode === "advanced") {
+      showToast(advCount > 0 ? "已切為「進階全開」（本頁已展開 " + advCount + " 處進階內容）" : "已切為「進階全開」");
+    } else {
+      showToast(advCount > 0 ? "已切為「新手精簡」（本頁已收合 " + advCount + " 處進階內容）" : "已切為「新手精簡」");
+    }
   }
 
   function buildHashString(chapterId, itemId, openAdv) {
@@ -1420,16 +1540,16 @@
       return { chapterId: matchedItem.chapterId, targetId: matchedItem.id, openAdvanced: openAdv };
     }
 
-    if (pathPart === "sec-setup-install" || pathPart === "sec-setup-layout" || pathPart === "sec-setup-settings" || pathPart === "sec-setup-tools" || pathPart.indexOf("setup-step-") === 0 || pathPart.indexOf("preset-") === 0 || pathPart.indexOf("setting-") === 0) {
+    if (pathPart === "sec-setup-install" || pathPart === "sec-setup-layout" || pathPart === "sec-setup-settings" || pathPart === "sec-setup-tools" || pathPart === "drawer-setup-advanced-settings" || pathPart === "drawer-setup-rules" || pathPart === "drawer-setup-cross-review" || pathPart.indexOf("setup-step-") === 0 || pathPart.indexOf("preset-") === 0 || pathPart.indexOf("setting-") === 0) {
       return { chapterId: "setup", targetId: pathPart, openAdvanced: openAdv };
     }
-    if (pathPart === "sec-combo-lab" || pathPart === "sec-plus-vs-at" || pathPart === "sec-each-symbol") {
+    if (pathPart === "sec-combo-lab" || pathPart === "sec-plus-vs-at" || pathPart === "sec-each-symbol" || pathPart === "drawer-plus-vs-at") {
       return { chapterId: "symbols", targetId: pathPart, openAdvanced: openAdv };
     }
-    if (pathPart === "sec-dual-track" || pathPart === "sec-decision-map" || pathPart === "sec-platform" || pathPart === "sec-refs") {
+    if (pathPart === "sec-dual-track" || pathPart === "sec-decision-map" || pathPart === "sec-platform" || pathPart === "sec-refs" || pathPart === "drawer-overview-platform") {
       return { chapterId: "overview", targetId: pathPart, openAdvanced: openAdv };
     }
-    if (pathPart === "sec-samples-pack" || pathPart === "sec-warmup" || pathPart === "sec-vitepress-templates" || pathPart === "sec-dayzero") {
+    if (pathPart === "sec-samples-pack" || pathPart === "sec-warmup" || pathPart === "sec-vitepress-templates" || pathPart === "sec-dayzero" || pathPart === "drawer-vp-standard") {
       return { chapterId: "quickstart", targetId: pathPart, openAdvanced: openAdv };
     }
     if (pathPart === "sec-multi-agent" || pathPart === "sec-swarm-demo" || pathPart === "sec-combo-playbook" || pathPart === "sec-advanced-list" || stripped === "multi-agent-matrix" || pathPart.indexOf("swarm-role-") === 0 || stripped.indexOf("combo-stage-") === 0) {
@@ -1488,6 +1608,16 @@
     if (scrollTargetId) {
       var target = document.getElementById("item-" + scrollTargetId) || document.getElementById(scrollTargetId);
       if (target) {
+        if (target.getAttribute("data-depth-only") === "advanced") {
+          target.classList.add("is-force-shown");
+        }
+        var ancestor = target.tagName === "DETAILS" ? target : target.parentElement;
+        while (ancestor) {
+          if (ancestor.tagName === "DETAILS") {
+            ancestor.open = true;
+          }
+          ancestor = ancestor.parentElement;
+        }
         if (openAdvancedTarget) {
           var drawer = target.classList && target.classList.contains("advanced-drawer")
             ? target
@@ -1630,10 +1760,22 @@
         id: "sec-setup-settings",
         chapterId: "setup",
         category: "安裝與設定",
-        name: "權限預設（Request Review / Auto / Turbo）、Allow / Ask / Deny 與 IDE vs App 設定差異",
-        alias: "read_file write_file command read_url mcp Interface Layout Knowledge Work Software Engineering Prevent Sleep Terminal Sandbox Orchestrator Executor Queued Messages Accept Run sudo macOS",
-        summary: "比較 Request Review（預設最安全）、Auto、Turbo 與 Allow / Ask / Deny 規則；釐清 Interface Layout、Prevent Sleep 為 App-Only 設定。",
-        when: "剛裝好要設定安全權限、或在 Standalone IDE 找不到 Interface Layout / Prevent Sleep 時。",
+        name: "權限預設（Request Review / Auto / Turbo）與 Accept / Run 操作",
+        alias: "Request Review Auto Turbo Allow Ask Deny read_file write_file command read_url mcp Accept Run sudo macOS",
+        summary: "比較 Request Review（預設最安全）、Auto、Turbo 與 Allow / Ask / Deny 細部規則；認識 Accept / Run 核准與 macOS 隱藏密碼提示。",
+        when: "剛裝好要選擇安全權限模式，或第一次看到 Run 按鈕與終端機密碼提示時。",
+        note: "",
+        prompt: "",
+        advanced: null
+      });
+      extras.push({
+        id: "drawer-setup-advanced-settings",
+        chapterId: "setup",
+        category: "安裝與設定",
+        name: "IDE + App 共用核心設定 vs App 專屬開關對照（Interface Layout / Prevent Sleep）",
+        alias: "Interface Layout Knowledge Work Software Engineering Prevent Sleep Terminal Sandbox Orchestrator Executor Queued Messages Thinking Level",
+        summary: "釐清 Interface Layout（Knowledge Work / Software Engineering）與 Prevent Sleep 為 App-Only 設定，IDE 使用者改用 View → Appearance 與系統電源設定。",
+        when: "在 Standalone IDE 找不到 Interface Layout、Prevent Sleep，或想設定 Terminal Sandbox / Orchestrator 分工時。",
         note: "",
         prompt: "",
         advanced: null
