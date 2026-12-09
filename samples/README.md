@@ -1,13 +1,16 @@
-# Antigravity IDE 實戰練習檔案包（`samples/`）
+# Antigravity IDE 前後接力雙軌實戰範例包（`samples/`）
 
-這裡收錄了本手冊所有實戰範例會用到的真實檔案（CSV 與 Markdown），讓你可以直接打開 Antigravity IDE 練習 **`+`（Add Context）**、**`@`（Mentions）** 與 **`/`（Slash Commands）**，不必自己從零造假資料。
+這裡收錄了本手冊從入門到進階的**前後接力雙軌實戰範例**，不必自己從零造假資料或構想架構：
+
+- **Track A（前半段入門）**：6 個真實 CSV／Markdown 報價單、週會與開銷練習檔，專練 **`+`（Add Context）**、**`@`（Mentions）**、**`/`（Slash Commands）** 與 `document_deliverables`。
+- **Track B（後半段進階壓軸）**：[`swarm-sky-glider/`](./swarm-sky-glider/README.md) **天際滑翔（Sky Glider）多模組 `/swarm` 專案**——零 npm 套件依賴的純靜態 HTML5 Canvas 遊戲，完整示範 4 角色檔案切分、`node --test tests/world_math.test.mjs` 單元測試與跨角色驗收流程（**[線上試玩](https://gemini960114.github.io/antigravity-ide-guide/samples/swarm-sky-glider/)**）。
 
 ## 使用前小提醒：`Open Folder` vs 單檔下載
 
-- **想同時練習 `@samples/...` 句中點名（推薦）**：請先把本倉庫複製或下載到本機後，在 Antigravity IDE 使用 **`File → Open Folder`** 開啟整個 `antigravity_ide_tutorial` 資料夾，這樣 `@` 選單才能搜尋並點名 `samples/` 裡的檔案。
+- **想同時練習 `@samples/...` 句中點名與 `/swarm`（推薦）**：請先把本倉庫複製或下載到本機後，在 Antigravity IDE 使用 **`File → Open Folder`** 開啟整個 `antigravity_ide_tutorial` 資料夾，這樣 `@` 選單才能搜尋並點名 `samples/` 裡的檔案。
 - **只從網頁個別下載檔案（存於 `Downloads/`）**：若只下載單一檔案而沒放進目前工作區，請使用 **`+` → `Files`** 從檔案總管挑選該檔（`+` 可選工作區外的檔案，`@` 僅搜尋目前開啟的工作區）。
 
-## 檔案清單與對應單元
+## Track A（前半段入門）：CSV / Markdown 6 檔實作包
 
 | 檔案 | 格式 | 對應練習單元 | 內容說明 |
 | :--- | :--- | :--- | :--- |
@@ -18,7 +21,23 @@
 | `monthly_expenses.csv` | CSV | `document_deliverables` / 情境三 | 10 筆團隊月度開銷明細，用來練習一鍵產出含 Excel 公式的 `.xlsx` 或營運摘要。 |
 | `report_style_rules.md` | Markdown | 情境三（週會與開銷轉報表） | 營運週報格式規範（`NT$` 貨幣格式、必要章節與缺漏標記規則）。 |
 
-## 怎麼在 Antigravity IDE 裡練習？
+## Track B（後半段進階壓軸）：`swarm-sky-glider/` 多模組 `/swarm` 專案
+
+- **線上直接試玩**：[https://gemini960114.github.io/antigravity-ide-guide/samples/swarm-sky-glider/](https://gemini960114.github.io/antigravity-ide-guide/samples/swarm-sky-glider/)
+- **專案說明與分工表**：見 [swarm-sky-glider/README.md](./swarm-sky-glider/README.md)
+- **特色**：零套件依賴（無須 `npm install`，無外部 CDN），直接拆成 `@world`（`src/terrain_math.js`、`src/world.js`）、`@physics`（`src/player.js`）、`@gameplay`（`src/gameplay.js`、`src/main.js`、`index.html`）與 `@verifier`（`tests/world_math.test.mjs`）四個互不踩檔的模組。
+- **本機執行與測試指令**（需於 `antigravity_ide_tutorial/` 透過 HTTP 伺服器開啟，勿直接雙擊 `file://`）：
+
+```bash
+# 1. 執行單元測試（於 samples/swarm-sky-glider/ 目錄下）
+cd samples/swarm-sky-glider && node --test tests/world_math.test.mjs
+
+# 2. 啟動本機伺服器試玩（於 antigravity_ide_tutorial/ 根目錄下）
+python3 -m http.server 8080
+# 開啟 http://127.0.0.1:8080/samples/swarm-sky-glider/
+```
+
+## 怎麼在 Antigravity IDE 裡練習 Track A？
 
 1. 點選輸入框左下角 **`+` → `Files`**，挑選對應檔案（若已開啟整個資料夾，也可用 `@samples/檔名` 句中點名）。
 2. 把教學手冊上 **「步驟 2：實際貼進對話框的 Prompt」** 複製貼上送出，對照下方解答檢查 AI 是否都有抓到重點！

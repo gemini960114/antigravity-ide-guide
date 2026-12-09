@@ -33,8 +33,18 @@
 | 只想快速重構眼前框選起來的這一個函式 | `Ctrl+I` / `Cmd+I` | 原地就地改寫選取區或游標位置，不必跑到側邊聊天室繞一圈 |
 | 想把任何筆記或手冊一鍵變成「VitePress 三欄式文件導覽網站」 | 萬用網頁導覽 Prompt 範本（第 2.4 節／附錄 B） | 直接套用純靜態離線 VitePress 結構範本，雙擊就能打開預覽 |
 | 不知道該派子代理、`/boost`、`/swarm`、`/teamwork` 還是 `/run-workflow` | 多代理 5 選 1 指南（第 6.1 節） | 依任務範圍、時間尺度與是否固定腳本流程，快速選出最省額度的協作模式 |
+| 想用完整多模組小遊戲實戰演練 `/swarm` 分工與驗收 | 壓軸 Demo：Sky Glider（第 6.3 節） | 直接體驗 `@coordinator`＋4 位具名角色不踩檔協作與 `node --test` 驗收 |
 
-### 1.2 三種介面定位比較（App / CLI / IDE）
+### 1.2 雙軌範例路線建議（前半段 CSV 報價入門 → 後半段 `/swarm` 多模組小遊戲）
+
+為了讓新手與工程師都能循序體驗 Antigravity，本手冊提供「前後接力」兩條實戰練習路線（皆收錄於 [`samples/`](./samples/README.md)）：
+
+| 路線階段 | 對應範例包 | 適合對象與練習重點 | 前往章節／連結 |
+| :--- | :--- | :--- | :--- |
+| **前半段入門（Track A）** | CSV／Markdown 報價單、週會與開銷 6 檔實作包 | 全員必練：先用 `+ → Files`、`@samples/...` 與 `/plan`、`/goal`、`document_deliverables` 跑通跨檔核對與自動產出報表 | [第 2.2 節](#22-實作練習檔案包samples) / [samples/README.md](./samples/README.md) |
+| **後半段進階壓軸（Track B）** | `samples/swarm-sky-glider/` 天際滑翔多模組 `/swarm` 專案 | 進階實戰：零套件依賴純靜態 ES Modules 遊戲，示範 `@coordinator` 拆出 `@world`、`@physics`、`@gameplay`、`@verifier` 四角色不踩檔開發與 `node --test` 驗收 | [第 6.3 節](#63-壓軸實戰-demo用-swarm-拆-4-個角色打造天際滑翔小遊戲sky-glider) / [線上試玩](https://gemini960114.github.io/antigravity-ide-guide/samples/swarm-sky-glider/) |
+
+### 1.3 三種介面定位比較（App / CLI / IDE）
 
 Antigravity 三個介面共用同一套本機個人設定根目錄（`~/.gemini/config/` 與專案 `.agents/`），但各自有最擅長的操作場景：
 
@@ -767,6 +777,61 @@ Skill 不必刻意背指令——只要用自然語言描述你想做的事，�
 
 </details>
 
+### 6.3 壓軸實戰 Demo：用 `/swarm` 拆 4 個角色打造天際滑翔小遊戲（Sky Glider）
+
+想親自看懂 `/swarm` 為什麼比單一長對話更穩、更不容易互改壞掉嗎？我們把這套多代理分工模式做成一個**零套件依賴（免 `npm install`、無外部 CDN）**的可玩範例：[`samples/swarm-sky-glider/`](./samples/swarm-sky-glider/README.md)。
+
+- **線上直接試玩**：[Sky Glider 互動試玩版](https://gemini960114.github.io/antigravity-ide-guide/samples/swarm-sky-glider/)
+- **本機試玩與測試**：於 `antigravity_ide_tutorial/` 執行 `python3 -m http.server 8080` 後開啟 `http://127.0.0.1:8080/samples/swarm-sky-glider/`（因採用原生 ES Modules，須透過 HTTP 伺服器開啟），並可用 Node 執行 `cd samples/swarm-sky-glider && node --test tests/world_math.test.mjs`。
+
+#### 協調者原則與 4 角色公開任務卡分工表
+
+在 `/swarm` 中，**`@coordinator` 只負責拆工作、寫清楚公開任務卡（brief）與最後整合驗收，絕不自己下場寫遊戲程式**；當四位角色正在各自寫模組時，`@coordinator` 會進入休眠等待（waiting），**沒事做的待機期間不花 token**，直到有成員在訊息板完成回報或提出跨檔介面問題才被喚醒。
+
+| 角色 | 擁有檔案（唯一可修改） | 禁止觸碰範圍 | 完成標準（Done Criteria） |
+| :--- | :--- | :--- | :--- |
+| **`@world`**<br>世界地形與天空繪製 | `src/terrain_math.js`<br>`src/world.js` | `src/player.js`、`src/gameplay.js`、`src/main.js`、`index.html`、`tests/world_math.test.mjs` | `terrain_math.js` 為純 ES 模組（無 DOM 依賴），提供確定性的地形高度／斜率計算、8 顆水晶地形上方座標、3 種天空主題（晨曦／正午／黃昏）；`world.js` 繪製 Canvas 2D 天空、雲層、地形與降落平台，支援按 `T` 鍵切換天空主題 |
+| **`@physics`**<br>滑翔機物理與鏡頭追蹤 | `src/player.js` | `src/terrain_math.js`、`src/world.js`、`src/gameplay.js`、`src/main.js`、`index.html`、`tests/world_math.test.mjs` | 實作滑翔升力、WASD／方向鍵俯仰與加速煞車、平滑鏡頭跟隨，以及降落平台的安全著陸與墜毀判定（僅呼叫公開地形數學介面） |
+| **`@gameplay`**<br>水晶收集、HUD 與主入口 | `src/gameplay.js`<br>`src/main.js`<br>`index.html` | `src/terrain_math.js`、`src/world.js`、`src/player.js`、`tests/world_math.test.mjs` | 實作 8 顆水晶收集、可安全降級的 Web Audio API 音效（被阻擋時靜默不報錯）、HUD（高度、速度、水晶 `X/8`、天空主題、降落狀態、`R` 重開）、鍵盤／觸控與返回導覽連結，全程零 console error |
+| **`@verifier`**<br>唯讀驗收與單元測試 | `tests/world_math.test.mjs`<br>（其餘檔案僅唯讀審查） | 禁止修改任何 `src/` 或 `index.html` 遊戲實作檔 | 用 `node:test` + `node:assert/strict` 驗證地形數學確定性、3 種天空主題循環、8 顆水晶皆位於地形上方安全高度；執行 `node --test tests/world_math.test.mjs` 全數通過，有介面問題則於訊息板 `@mention` 對應作者修復後再重測 |
+
+#### 實戰可直接複製的三組 Prompt
+
+**① 從零打造版 `/swarm` Prompt（開一個新空資料夾即可從頭生成整套遊戲）**
+
+```text
+/swarm 請在目前資料夾從零打造一個零套件依賴（無 npm install、無外部 CDN、使用原生瀏覽器 ES Modules）的 HTML5 Canvas「天際滑翔（Sky Glider）」小遊戲。
+
+請由 @coordinator 嚴格分工並遵守以下規則：
+- @coordinator 只負責拆工作、定義各模組公開介面與最後驗收整合，不要自己寫遊戲程式碼，派工後即休眠等待回報。
+- 拆出 4 位互不踩檔的具名角色：
+  1. @world：只可修改 src/terrain_math.js（純數學無 DOM 依賴：地形高度/斜率、8 顆水晶生成點、晨曦/正午/黃昏 3 種天空主題）與 src/world.js（Canvas 2D 天空、雲朵、地形、降落平台與 T 鍵切換天空）。
+  2. @physics：只可修改 src/player.js（滑翔升力物理、WASD/方向鍵控制、加速煞車、平滑鏡頭跟隨、安全著陸/墜毀判定）。
+  3. @gameplay：只可修改 src/gameplay.js、src/main.js、index.html（8 顆水晶收集、安全降級 Web Audio 音效、HUD 顯示高度/速度/水晶 X/8/天空主題/狀態、R 鍵重開與觸控按鈕）。
+  4. @verifier：只可修改 tests/world_math.test.mjs（唯讀審查 src/ 與 index.html，不可改動任何遊戲實作檔），用 node:test + node:assert/strict 測試地形確定性、3 種主題循環與 8 顆水晶安全高度。
+
+驗收標準：執行 node --test tests/world_math.test.mjs 必須全數通過；所有模組介面一致且無任何 console error。完成後由 @verifier 簽核並回報測試結果與檔案清單。
+```
+
+**② 基於 `samples/swarm-sky-glider/` 擴充新功能版 `/swarm` Prompt（在現成範例上接力升級）**
+
+```text
+/swarm 請基於 @samples/swarm-sky-glider/ 目前的架構，在不引入任何外部套件的前提下為天際滑翔小遊戲加入 3 項新功能，並嚴格維持 4 角色檔案所有權邊界（@coordinator 只拆工與驗收，不直接改實作檔）：
+1. @world（只改 src/terrain_math.js 與 src/world.js）：新增第 4 種「極光（Aurora）」夜間天空主題（含星星與極光光帶漸層），並提供高空上升氣流區域座標與視覺粒子指示。
+2. @physics（只改 src/player.js）：實作高空「風切與上升氣流」物理效果，飛入氣流區時獲得額外垂直升力與微幅水平側風擾動。
+3. @gameplay（只改 src/gameplay.js、src/main.js、index.html）：加入單局「計時挑戰與 localStorage 最佳通關時間排行榜（前 3 名）」，收集滿 8 顆水晶並安全著陸即記錄成績。
+4. @verifier（只改 tests/world_math.test.mjs，唯讀審查其餘檔案）：擴充單元測試驗證 4 種天空主題循環、上升氣流區域界定與地形/水晶安全高度不退化，執行 node --test tests/world_math.test.mjs 全數通過後再回報。
+```
+
+**③ `/browser` 實地開瀏覽器驗收 Prompt（確認畫面、互動與零錯誤）**
+
+```text
+/browser 請先確認本機已啟動 HTTP 伺服器（python3 -m http.server 8080），打開 http://127.0.0.1:8080/samples/swarm-sky-glider/ 進行實地驗收：
+1. 確認 Canvas 畫布正常渲染且寬高大於 0，HUD 顯示水晶「0/8」與目前天空主題名稱。
+2. 按下鍵盤「T」鍵測試切換天空主題，確認畫面色調與 HUD 主題文字同步更新；按下「R」鍵確認可重置遊戲。
+3. 切換到手機寬度 375px 檢查是否有橫向卷軸破版，並確認 Console 與 Network 全程零錯誤（0 errors）。
+```
+
 ---
 
 ## 7. IDE 編輯器獨有操作（3 項）
@@ -887,6 +952,9 @@ Skill 不必刻意背指令——只要用自然語言描述你想做的事，�
 | **內建 Skill** | `document_deliverables`（先用 `+ → Files` 選 `samples/monthly_expenses.csv`） | `請根據我附上的這份 monthly_expenses.csv，幫我做成一份乾淨好讀的「本月報表.xlsx」，要有「明細」與「各類別加總統計」兩個分頁（統計欄請用 Excel SUMIF 公式計算），產出後幫我檢查排版正不正常。` |
 | **內建 Skill** | `conversations` | `請幫我列出最近 10 個 Antigravity 對話的標題，並把標題寫著「測試」的舊對話找出來列清單給我看，等我確認後再幫我封存。` |
 | **多代理進階** | `/swarm`（官方列 App / CLI · 獨立版 IDE 實測可用） | `/swarm 我想同時幫這三個互相獨立的網頁區塊（頁首導覽、搜尋視窗、速查表過濾）加上檢查並補上說明文字，請各派一位小幫手負責一塊，再派一位檢查員統一驗收，完成後再一起回報給我。` |
+| **多代理進階** | `/swarm` 壓軸 Demo：從零打造 Sky Glider（4 角色不踩檔分工） | `/swarm 請在目前資料夾從零打造一個零套件依賴（無 npm install、無外部 CDN、使用原生瀏覽器 ES Modules）的 HTML5 Canvas「天際滑翔（Sky Glider）」小遊戲。請由 @coordinator 只拆工作與驗收（不自己寫程式），分派 @world（只改 src/terrain_math.js、src/world.js）、@physics（只改 src/player.js）、@gameplay（只改 src/gameplay.js、src/main.js、index.html）與 @verifier（只改 tests/world_math.test.mjs 並執行 node --test tests/world_math.test.mjs 驗證通過）。` |
+| **多代理進階** | `/swarm` 壓軸 Demo：基於 `samples/swarm-sky-glider/` 擴充新功能 | `/swarm 請基於 @samples/swarm-sky-glider/ 目前的架構擴充 3 項功能並維持 4 角色檔案邊界：@world 新增第 4 種「極光」天空主題與上升氣流區域；@physics 加入風切與上升氣流升力物理；@gameplay 新增計時與 localStorage 最佳通關排行榜；@verifier 擴充 tests/world_math.test.mjs 並執行 node --test tests/world_math.test.mjs 全數通過後回報。` |
+| **多代理進階** | `/browser` 壓軸 Demo 實機驗收（Sky Glider） | `/browser 請打開 http://127.0.0.1:8080/samples/swarm-sky-glider/ ，確認 Canvas 正常繪製且 HUD 顯示 0/8 水晶，按 T 鍵切換天空主題、按 R 鍵重開、檢查 375px 手機版無橫向破版且全程零 console error。` |
 | **多代理進階** | `/run-workflow`（官方列 App / CLI · 獨立版 IDE 可直接呼叫） | `/run-workflow 請幫我寫一個工作流腳本，平行檢查目前資料夾裡每一個文件檔案的標題、連結與錯字，最後彙總成一張檢查報告給我看。` |
 | **IDE 操作** | `Antigravity Tab`（打在 `.py` 編輯器裡，勿貼聊天室） | `# 寫一個小函式：把使用者的英文名字去掉前後空白，並把每個單字第一個字改成大寫` |
 | **IDE 操作** | `Ctrl+I` / `Cmd+I`（框選函式後按 `Ctrl+I`） | `幫這段程式碼加上清楚好懂的繁體中文註解，並把變數名稱改得更有意義。` |

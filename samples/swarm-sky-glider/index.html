@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sky Glider 天際滑翔 — /swarm 多模組實戰 Demo</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1220;
+      --panel: rgba(15, 23, 42, 0.84);
+      --border: rgba(148, 163, 184, 0.24);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    .brand-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .back-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .back-link:hover {
+      background: rgba(56, 189, 248, 0.22);
+    }
+
+    .game-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .hud-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+
+    .hud-label {
+      color: var(--muted);
+    }
+
+    .hud-val {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-val[data-state="landed"] {
+      color: var(--ok);
+    }
+
+    .hud-val[data-state="crashed"] {
+      color: var(--danger);
+    }
+
+    .hud-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.95);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+    }
+
+    .stage-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 360px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0f172a;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: clamp(340px, 64vh, 620px);
+      touch-action: none;
+    }
+
+    .result-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(4px);
+    }
+
+    .result-overlay[hidden] {
+      display: none;
+    }
+
+    .result-card {
+      max-width: 420px;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .result-card h2 {
+      margin: 0 0 8px;
+      font-size: 1.25rem;
+    }
+
+    .result-card p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #082f49;
+      border-color: transparent;
+      padding: 9px 16px;
+      font-size: 0.92rem;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .controls-hints {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+    }
+
+    .controls-hints kbd {
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      color: var(--text);
+      font-size: 0.78rem;
+    }
+
+    .touch-pad {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .touch-btn {
+      user-select: none;
+      -webkit-user-select: none;
+      min-width: 68px;
+    }
+
+    .touch-btn.is-active {
+      background: rgba(56, 189, 248, 0.25);
+      border-color: var(--accent);
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: 8px;
+      }
+
+      .topbar {
+        padding: 8px 10px;
+      }
+
+      .hud-pill {
+        font-size: 0.78rem;
+        padding: 3px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <a class="back-link" href="../../index.html#advanced-no-ui">← 返回導覽手冊</a>
+        <h1 class="game-title">Sky Glider 天際滑翔</h1>
+      </div>
+
+      <div class="hud-stats" aria-label="飛行儀表板">
+        <div class="hud-pill">
+          <span class="hud-label">水晶</span>
+          <span class="hud-val" id="hud-crystals">0/8</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">天色</span>
+          <span class="hud-val" id="hud-theme">晨曦</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">高度</span>
+          <span class="hud-val" id="hud-altitude">120 m</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">空速</span>
+          <span class="hud-val" id="hud-speed">215 kt</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">時間</span>
+          <span class="hud-val" id="hud-time">0.0s</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">狀態</span>
+          <span class="hud-val" id="hud-status" data-state="flying">飛行中</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button type="button" class="btn" id="btn-theme">T 切換天色</button>
+        <button type="button" class="btn" id="btn-mute" aria-pressed="false">M 音效開</button>
+        <button type="button" class="btn" id="btn-restart">R 重新起飛</button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <canvas id="game-canvas" width="1200" height="620" aria-label="Sky Glider 滑翔遊戲畫布"></canvas>
+
+      <div class="result-overlay" id="result-overlay" hidden>
+        <div class="result-card" role="dialog" aria-live="polite" aria-labelledby="result-title">
+          <h2 id="result-title">安全降落完成！</h2>
+          <p id="result-desc"></p>
+          <button type="button" class="btn btn-primary" id="btn-overlay-restart">再飛一次（R）</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="controls-bar">
+      <div class="controls-hints">
+        <span><kbd>W</kbd>/<kbd>↑</kbd> 拉升</span>
+        <span><kbd>S</kbd>/<kbd>↓</kbd> 俯衝加速</span>
+        <span><kbd>D</kbd>/<kbd>→</kbd> 推進</span>
+        <span><kbd>A</kbd>/<kbd>←</kbd> 減速降落</span>
+        <span><kbd>T</kbd> 天色</span>
+        <span><kbd>R</kbd> 重來</span>
+      </div>
+
+      <div class="touch-pad" aria-label="觸控飛行控制">
+        <button type="button" class="btn touch-btn" data-control="pitchUp">▲ 拉升</button>
+        <button type="button" class="btn touch-btn" data-control="pitchDown">▼ 俯衝</button>
+        <button type="button" class="btn touch-btn" data-control="brake">◀ 減速</button>
+        <button type="button" class="btn touch-btn" data-control="boost">▶ 推進</button>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

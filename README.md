@@ -16,18 +16,25 @@
   - **`+` / `@` / `/` 符號互動實驗室**
   - **`Ctrl+K` / `Cmd+K` 全文搜尋**（涵蓋入門與進階避雷關鍵字）、**Prompt 速查表篩選**、**深淺色切換**與**一鍵複製**
 - [antigravity-ide-guide.md](./antigravity-ide-guide.md)：完整可編輯的繁體中文 Markdown 手冊，與網頁版內容同步。
-- [samples/](./samples/README.md)：實作練習檔案包（含 `2026_Q4_price_list.csv`、`client_request_draft.md`、`pricing_rules.md`、`meeting_notes.md`、`monthly_expenses.csv`、`report_style_rules.md` 與參考解答），可直接搭配 IDE 的 `+ → Files` 與 `@` 練習。
+- [samples/](./samples/README.md)：**前後接力雙軌實作練習包**：
+  - **Track A（前半段入門）**：CSV／Markdown 報價單、週會與開銷 6 檔實作包（`2026_Q4_price_list.csv`、`client_request_draft.md`、`pricing_rules.md`、`meeting_notes.md`、`monthly_expenses.csv`、`report_style_rules.md` 與參考解答），可直接搭配 IDE 的 `+ → Files` 與 `@` 練習。
+  - **Track B（後半段進階壓軸）**：[samples/swarm-sky-glider/](./samples/swarm-sky-glider/README.md) 天際滑翔（Sky Glider）多模組 `/swarm` 實戰專案——零套件依賴純靜態 ES Modules，內附 4 角色檔案所有權分工、`node --test tests/world_math.test.mjs` 單元測試，以及**[線上直接試玩連結](https://gemini960114.github.io/antigravity-ide-guide/samples/swarm-sky-glider/)**。
 
 ## 本機預覽方式
 
-1. **直接離線開啟**：用瀏覽器直接開啟 `index.html`（不需建置工具或網路）。
-2. **本機 HTTP 伺服器開啟**：
+1. **直接離線開啟導覽網站**：用瀏覽器直接開啟 `index.html`（不需建置工具或網路）。
+2. **本機 HTTP 伺服器開啟（預覽 Track B 天際滑翔小遊戲必備）**：
 
 ```bash
 python3 -m http.server 8080
 ```
 
-接著打開 `http://127.0.0.1:8080/`。
+接著打開 `http://127.0.0.1:8080/`（或直接玩天際滑翔小遊戲：`http://127.0.0.1:8080/samples/swarm-sky-glider/`；因使用原生 ES Modules，遊戲頁需透過 HTTP 伺服器開啟）。
+3. **執行 Track B 單元測試**（需 Node.js 18+）：
+
+```bash
+cd samples/swarm-sky-glider && node --test tests/world_math.test.mjs
+```
 
 ## 參考來源
 

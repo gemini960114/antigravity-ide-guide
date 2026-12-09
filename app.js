@@ -61,6 +61,13 @@
     return "samples/README.md";
   }
 
+  function getSwarmReadmeHref() {
+    if (window.location && /\.github\.io$/i.test(window.location.hostname || "")) {
+      return "https://github.com/gemini960114/antigravity-ide-guide/blob/main/samples/swarm-sky-glider/README.md";
+    }
+    return (DATA.swarmDemoShowcase && DATA.swarmDemoShowcase.readmeUrl) || "samples/swarm-sky-glider/README.md";
+  }
+
   function escapeHtml(text) {
     return String(text)
       .replace(/&/g, "&amp;")
@@ -223,6 +230,54 @@
     DATA.advancedNoUiItems.forEach(function (item) {
       list.push(Object.assign({ chapterId: "advanced-no-ui" }, item));
     });
+    if (DATA.swarmDemoShowcase) {
+      var sd = DATA.swarmDemoShowcase;
+      list.push({
+        id: "swarm-sky-glider-build",
+        chapterId: "advanced-no-ui",
+        category: "多代理進階指令",
+        title: "Sky Glider：從零打造版 /swarm Prompt",
+        name: "Sky Glider（從零打造 /swarm）",
+        alias: "4 角色平行協作示範",
+        badge: "實戰 Demo",
+        badgeClass: "badge-support",
+        summary: "讓 @coordinator 拆派 @world、@physics、@gameplay、@verifier 從空白資料夾打造零依賴 Canvas 小遊戲並通過 node --test。",
+        when: "想從零完整體驗多角色不互相踩檔、各負其責的 /swarm 工作流時。",
+        note: "每個角色擁有明確檔案邊界，@verifier 禁止代改實作碼，確保審查獨立性。",
+        prompt: sd.buildFromScratchPrompt,
+        advanced: null
+      });
+      list.push({
+        id: "swarm-sky-glider-extend",
+        chapterId: "advanced-no-ui",
+        category: "多代理進階指令",
+        title: "Sky Glider：擴充練習版 /swarm Prompt",
+        name: "Sky Glider（擴充功能 /swarm）",
+        alias: "接手現有 samples/swarm-sky-glider/",
+        badge: "實戰 Demo",
+        badgeClass: "badge-skill",
+        summary: "基於現有 @samples/swarm-sky-glider/ 專案平行擴充極光天空、風切物理與計時排行榜，並補齊單元測試。",
+        when: "已有基礎版本想練習多代理平行迭代、在不改壞既有模組下新增功能時。",
+        note: "沿用原 4 角色檔案所有權，適合工作坊接手實作演練。",
+        prompt: sd.extendStarterPrompt,
+        advanced: null
+      });
+      list.push({
+        id: "swarm-sky-glider-browser",
+        chapterId: "advanced-no-ui",
+        category: "多代理進階指令",
+        title: "Sky Glider：/browser 實地開瀏覽器驗收",
+        name: "Sky Glider（/browser 驗收）",
+        alias: "HTTP 伺服器 + 畫面與互動檢查",
+        badge: "實戰 Demo",
+        badgeClass: "badge-ide",
+        summary: "啟動本地靜態伺服器後，派 /browser 檢查 Canvas 渲染、0/8 水晶 HUD、T 鍵切換天空與 375px 手機無破版。",
+        when: "多角色寫完小遊戲或網頁後，交給瀏覽器子代理做端對端視覺與互動驗收時。",
+        note: "ES Modules 需走 HTTP（python3 -m http.server 8080），不可直接用 file:// 開啟。",
+        prompt: sd.browserVerifyPrompt,
+        advanced: null
+      });
+    }
     DATA.editorFeatures.forEach(function (item) {
       list.push(Object.assign({ chapterId: "editor-features" }, item));
     });
@@ -280,6 +335,37 @@
     );
   }
 
+  function renderDualTrackRoadmap() {
+    var rm = DATA.dualTrackRoadmap;
+    if (!rm || !rm.tracks || !rm.tracks.length) return "";
+    var cardsHtml = rm.tracks.map(function (track) {
+      var listHtml = (track.highlights || []).map(function (h) {
+        return '<li>' + escapeHtml(h) + '</li>';
+      }).join("");
+      return (
+        '<article class="roadmap-card" id="' + escapeHtml(track.id) + '">' +
+          '<div class="roadmap-card-head">' +
+            '<span class="badge ' + escapeHtml(track.badgeClass) + '">' + escapeHtml(track.badge) + '</span>' +
+            '<span class="roadmap-subtitle">' + escapeHtml(track.subtitle) + '</span>' +
+          '</div>' +
+          '<h3 class="roadmap-title">' + escapeHtml(track.title) + '</h3>' +
+          '<p class="roadmap-desc">' + escapeHtml(track.description) + '</p>' +
+          (listHtml ? '<ul class="roadmap-highlights">' + listHtml + '</ul>' : '') +
+          '<div class="roadmap-foot">' +
+            '<button type="button" class="decision-row-btn roadmap-jump-btn" data-jump-chapter="' + escapeHtml(track.jumpChapter) + '" data-jump-item="' + escapeHtml(track.jumpItem) + '">' +
+              escapeHtml(track.jumpLabel) + ' →' +
+            '</button>' +
+          '</div>' +
+        '</article>'
+      );
+    }).join("");
+    return (
+      '<h2 class="section-heading" id="sec-dual-track">' + escapeHtml(rm.heading) + '</h2>' +
+      '<p class="section-desc">' + escapeHtml(rm.description) + '</p>' +
+      '<div class="roadmap-grid">' + cardsHtml + '</div>'
+    );
+  }
+
   function renderOverview() {
     var overviewChapter = getChapter("overview");
     var decisionRowsHtml = DATA.decisionMap.map(function (row) {
@@ -320,6 +406,8 @@
           '<a href="#cheatsheet" class="btn-secondary" data-nav="cheatsheet">打開 Prompt 速查表</a>' +
         '</div>' +
       '</section>' +
+
+      renderDualTrackRoadmap() +
 
       '<h2 class="section-heading" id="sec-decision-map">情境選指令地圖：我想做什麼 → 用哪個？</h2>' +
       '<p class="section-desc">不用先背指令名稱，先看左欄你想解決的情境，點擊藍色推薦按鈕就能直接跳到該功能卡片與範例 Prompt：</p>' +
@@ -684,6 +772,72 @@
     );
   }
 
+  function renderSwarmDemoShowcase() {
+    var demo = DATA.swarmDemoShowcase;
+    if (!demo) return "";
+
+    var rolesHtml = (demo.roles || []).map(function (role) {
+      var ownsHtml = (role.owns || []).map(function (p) {
+        return '<code class="swarm-file-pill">' + escapeHtml(p) + '</code>';
+      }).join("");
+      return (
+        '<article class="swarm-role-card" id="swarm-role-' + escapeHtml(role.id) + '">' +
+          '<div class="swarm-role-head">' +
+            '<div class="swarm-role-title-wrap">' +
+              '<span class="swarm-role-handle">' + escapeHtml(role.handle) + '</span>' +
+              '<span class="swarm-role-name">' + escapeHtml(role.roleTitle) + '</span>' +
+            '</div>' +
+            '<span class="badge ' + escapeHtml(role.badgeClass) + '">' + escapeHtml(role.badge) + '</span>' +
+          '</div>' +
+          '<div class="swarm-role-meta">' +
+            '<div class="swarm-role-row"><strong>擁有檔案（Owns）：</strong><div class="swarm-file-list">' + ownsHtml + '</div></div>' +
+            '<div class="swarm-role-row"><strong>禁止觸碰（Avoids）：</strong><span>' + escapeHtml(role.avoids) + '</span></div>' +
+            '<div class="swarm-role-row"><strong>完成標準（Done）：</strong><span>' + escapeHtml(role.doneCriteria) + '</span></div>' +
+          '</div>' +
+        '</article>'
+      );
+    }).join("");
+
+    var isFileProto = window.location && window.location.protocol === "file:";
+    var httpHint = isFileProto
+      ? '提醒：目前為 <code>file://</code> 離線檢視，因瀏覽器安全限制無法直接載入 ES Modules；請在專案目錄執行 <code>python3 -m http.server 8080</code> 後開啟試玩，或於 GitHub Pages 線上版直接點擊試玩。'
+      : '提示：本專案採用零建置原生 ES Modules（可直接在線上試玩；本機離線開啟時請執行 <code>python3 -m http.server 8080</code>）。';
+
+    return (
+      '<section class="swarm-demo-section" aria-labelledby="sec-swarm-demo">' +
+        '<h2 class="section-heading" id="sec-swarm-demo">' + escapeHtml(demo.title) + '</h2>' +
+        '<p class="section-desc">' + escapeHtml(demo.intro) + '</p>' +
+        '<div class="swarm-actions">' +
+          '<a href="' + escapeHtml(demo.livePlayUrl) + '" target="_blank" rel="noopener noreferrer" class="btn-primary">直接線上試玩 Sky Glider Demo ↗</a>' +
+          '<a href="' + escapeHtml(getSwarmReadmeHref()) + '" target="_blank" rel="noopener noreferrer" class="btn-secondary">檢視原始碼結構 README ↗</a>' +
+        '</div>' +
+        '<p class="swarm-http-hint">' + httpHint + '</p>' +
+        '<div class="swarm-arch-box">' +
+          '<div class="swarm-coordinator-bar">' +
+            '<div class="swarm-coord-badge-row">' +
+              '<span class="swarm-coord-handle">@coordinator</span>' +
+              '<span class="swarm-coord-label">Swarm 總協調者</span>' +
+            '</div>' +
+            '<p class="swarm-coord-note">' + escapeHtml(demo.coordinatorNote) + '</p>' +
+          '</div>' +
+          '<div class="swarm-board-divider"><span>共享訊息板公開任務卡（Public Briefs · 檔案所有權互不重疊）</span></div>' +
+          '<div class="swarm-roles-grid">' + rolesHtml + '</div>' +
+        '</div>' +
+        '<div class="swarm-prompts-stack">' +
+          '<div class="swarm-prompt-card" id="item-swarm-sky-glider-build">' +
+            renderPromptBox(demo.buildFromScratchPrompt, "① 從零打造版 /swarm Prompt（派 4 角色由空白資料夾建立）") +
+          '</div>' +
+          '<div class="swarm-prompt-card" id="item-swarm-sky-glider-extend">' +
+            renderPromptBox(demo.extendStarterPrompt, "② 擴充練習版 /swarm Prompt（基於 @samples/swarm-sky-glider/ 加新功能）") +
+          '</div>' +
+          '<div class="swarm-prompt-card" id="item-swarm-sky-glider-browser">' +
+            renderPromptBox(demo.browserVerifyPrompt, "③ /browser 實地開瀏覽器驗收 Prompt（搭配 python3 -m http.server 8080）") +
+          '</div>' +
+        '</div>' +
+      '</section>'
+    );
+  }
+
   function renderAdvancedNoUiChapter() {
     var chapter = getChapter("advanced-no-ui");
     var cardsHtml = DATA.advancedNoUiItems.map(function (item) {
@@ -696,6 +850,7 @@
         '<p class="doc-lead">' + escapeHtml(chapter.lead) + '</p>' +
       '</header>' +
       renderMultiAgentSelector() +
+      renderSwarmDemoShowcase() +
       '<div class="callout is-amber">' +
         '<strong>官方文件標示 vs 獨立版 Antigravity IDE 實測差異</strong>' +
         '依據 Antigravity 官方文件，<code>/swarm</code> 與 <code>/run-workflow</code> 正式列為 <strong>Antigravity App 與 Antigravity CLI</strong> 支援（App 具備側邊 Swarm 看板，CLI 具備 <code>/swarm board</code> 與 <code>Alt+S</code>）；但在<strong>獨立版 Antigravity IDE</strong> 實測已可直接執行 <code>/swarm</code>（與呼叫 <code>/run-workflow</code>）並流暢啟動。若你使用第三方 IDE 擴充套件（VS Code / JetBrains 等）而無法觸發，請在內建終端機執行 <code>agy</code>，或以支援 ACP 的編輯器連接 <code>agy acp</code>。' +
@@ -1024,13 +1179,13 @@
     if (pathPart === "sec-combo-lab" || pathPart === "sec-plus-vs-at" || pathPart === "sec-each-symbol") {
       return { chapterId: "symbols", targetId: pathPart, openAdvanced: openAdv };
     }
-    if (pathPart === "sec-decision-map" || pathPart === "sec-platform" || pathPart === "sec-refs") {
+    if (pathPart === "sec-dual-track" || pathPart === "sec-decision-map" || pathPart === "sec-platform" || pathPart === "sec-refs") {
       return { chapterId: "overview", targetId: pathPart, openAdvanced: openAdv };
     }
     if (pathPart === "sec-samples-pack" || pathPart === "sec-warmup" || pathPart === "sec-vitepress-templates" || pathPart === "sec-dayzero") {
       return { chapterId: "quickstart", targetId: pathPart, openAdvanced: openAdv };
     }
-    if (pathPart === "sec-multi-agent" || pathPart === "sec-advanced-list" || stripped === "multi-agent-matrix") {
+    if (pathPart === "sec-multi-agent" || pathPart === "sec-swarm-demo" || pathPart === "sec-advanced-list" || stripped === "multi-agent-matrix" || pathPart.indexOf("swarm-role-") === 0) {
       return { chapterId: "advanced-no-ui", targetId: stripped === "multi-agent-matrix" ? "item-multi-agent-matrix" : pathPart, openAdvanced: openAdv };
     }
     if ((DATA.multiAgentCards || []).some(function (c) { return c.id === pathPart; })) {
@@ -1192,6 +1347,51 @@
         } : null
       });
     });
+
+    if (DATA.dualTrackRoadmap && DATA.dualTrackRoadmap.tracks) {
+      extras.push({
+        id: "sec-dual-track",
+        chapterId: "overview",
+        category: "學習路線",
+        name: DATA.dualTrackRoadmap.heading,
+        alias: "CSV 報價單 /swarm 天際滑翔",
+        summary: DATA.dualTrackRoadmap.description,
+        when: DATA.dualTrackRoadmap.tracks.map(function (t) { return t.title + " " + t.description; }).join(" "),
+        note: "",
+        prompt: "",
+        advanced: null
+      });
+    }
+
+    if (DATA.swarmDemoShowcase) {
+      var demo = DATA.swarmDemoShowcase;
+      extras.push({
+        id: "sec-swarm-demo",
+        chapterId: "advanced-no-ui",
+        category: "Swarm 實戰 Demo",
+        name: "Sky Glider /swarm 多模組實戰 Demo（@coordinator）",
+        alias: "天際滑翔小遊戲 samples/swarm-sky-glider/",
+        summary: demo.intro,
+        when: demo.coordinatorNote + " " + demo.livePlayUrl + " " + demo.readmeUrl,
+        note: "",
+        prompt: "",
+        advanced: null
+      });
+      (demo.roles || []).forEach(function (role) {
+        extras.push({
+          id: "swarm-role-" + role.id,
+          chapterId: "advanced-no-ui",
+          category: "Swarm 角色任務卡",
+          name: role.handle + " — " + role.roleTitle + "（Sky Glider）",
+          alias: (role.owns || []).join(" "),
+          summary: "擁有 " + (role.owns || []).join("、") + "；" + role.doneCriteria,
+          when: role.avoids,
+          note: "",
+          prompt: "",
+          advanced: null
+        });
+      });
+    }
 
     return extras;
   }

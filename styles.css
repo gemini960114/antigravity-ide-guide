@@ -596,8 +596,14 @@ html.dark .btn-primary {
 .quickstart-step.is-highlighted,
 .symbol-lab.is-highlighted,
 .feature-entry.is-highlighted,
-.ma-card.is-highlighted {
+.ma-card.is-highlighted,
+.roadmap-card.is-highlighted,
+.swarm-role-card.is-highlighted {
   border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.swarm-prompt-card.is-highlighted {
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
@@ -1737,4 +1743,295 @@ html.dark .ma-card:hover {
   font-family: var(--font-sans);
   font-size: 12.5px;
   padding: 6px 10px;
+}
+
+/* Dual-Track Roadmap (#overview) */
+.roadmap-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin: 16px 0 28px;
+}
+
+@media (min-width: 640px) {
+  .roadmap-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.roadmap-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  scroll-margin-top: calc(var(--topbar-height) + 20px);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.roadmap-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+}
+
+html.dark .roadmap-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+}
+
+.roadmap-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.roadmap-subtitle {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.roadmap-title {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--ink-primary);
+}
+
+.roadmap-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+.roadmap-highlights {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+  flex: 1;
+}
+
+.roadmap-highlights li + li {
+  margin-top: 3px;
+}
+
+.roadmap-foot {
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.roadmap-jump-btn {
+  width: 100%;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  padding: 7px 12px;
+}
+
+/* Swarm Sky Glider Demo Showcase (#advanced-no-ui) */
+.swarm-demo-section {
+  margin: 26px 0 28px;
+}
+
+.swarm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0 10px;
+}
+
+.swarm-http-hint {
+  margin: 0 0 16px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+
+.swarm-arch-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 18px;
+}
+
+.swarm-coordinator-bar {
+  background: var(--accent-soft);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.swarm-coord-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.swarm-coord-handle {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.swarm-coord-label {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.swarm-coord-note {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink-primary);
+}
+
+.swarm-board-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.swarm-board-divider::before,
+.swarm-board-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.swarm-roles-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .swarm-roles-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.swarm-role-card {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  scroll-margin-top: calc(var(--topbar-height) + 20px);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.swarm-role-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.swarm-role-title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.swarm-role-handle {
+  font-family: var(--font-mono);
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.swarm-role-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.swarm-role-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.swarm-role-row strong {
+  color: var(--ink-primary);
+}
+
+.swarm-file-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.doc-article .swarm-file-pill {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  color: var(--ink-primary);
+}
+
+.swarm-prompts-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.swarm-prompt-card {
+  border-radius: 8px;
+  scroll-margin-top: calc(var(--topbar-height) + 20px);
+  transition: box-shadow 0.2s ease;
+}
+
+@media (max-width: 480px) {
+  .swarm-actions .btn-primary,
+  .swarm-actions .btn-secondary {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+  .swarm-arch-box {
+    padding: 12px;
+  }
+  .swarm-board-divider {
+    text-align: center;
+  }
+  .swarm-board-divider::before,
+  .swarm-board-divider::after {
+    display: none;
+  }
 }
