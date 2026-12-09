@@ -1,0 +1,1018 @@
+(function () {
+  "use strict";
+
+  var DATA = window.AGY_GUIDE_DATA;
+  if (!DATA) {
+    return;
+  }
+
+  function loadDepthMode() {
+    try {
+      var saved = localStorage.getItem("agy-ide-guide-depth");
+      if (saved === "advanced" || saved === "beginner") {
+        return saved;
+      }
+    } catch (e) {}
+    return "beginner";
+  }
+
+  var state = {
+    activeChapterId: "overview",
+    activeScenarioId: DATA.symbolScenarios[0].id,
+    depthMode: loadDepthMode(),
+    cheatsheetCategory: "全部",
+    cheatsheetQuery: "",
+    searchOpen: false,
+    searchResults: [],
+    searchSelectedIndex: 0
+  };
+
+  var docArticle = document.getElementById("doc-article");
+  var sidebarLinks = document.getElementById("sidebar-links");
+  var tocList = document.getElementById("toc-list");
+  var pagerNav = document.getElementById("pager-nav");
+  var sidebarEl = document.getElementById("sidebar-nav");
+  var sidebarBackdrop = document.getElementById("sidebar-backdrop");
+  var mobileMenuBtn = document.getElementById("mobile-menu-btn");
+  var themeToggleBtn = document.getElementById("theme-toggle-btn");
+  var openSearchBtn = document.getElementById("open-search-btn");
+  var searchModal = document.getElementById("search-modal");
+  var searchInput = document.getElementById("search-input");
+  var searchResultsEl = document.getElementById("search-results");
+  var closeSearchBtn = document.getElementById("close-search-btn");
+  var copyToast = document.getElementById("copy-toast");
+
+  var tocObserver = null;
+  var toastTimer = null;
+
+  function escapeHtml(text) {
+    return String(text)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function showToast(message) {
+    copyToast.textContent = message;
+    copyToast.hidden = false;
+    if (toastTimer) {
+      clearTimeout(toastTimer);
+    }
+    toastTimer = setTimeout(function () {
+      copyToast.hidden = true;
+    }, 1800);
+  }
+
+  function copyText(text, btn) {
+    function markCopied() {
+      if (btn) {
+        var original = btn.getAttribute("data-label") || "複製 Prompt";
+        btn.classList.add("is-copied");
+        btn.textContent = "已複製";
+        setTimeout(function () {
+          btn.classList.remove("is-copied");
+          btn.textContent = original;
+        }, 1600);
+      }
+      showToast("已複製 Prompt 到剪貼簿");
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(markCopied).catch(function () {
+        fallbackCopy(text, markCopied);
+      });
+    } else {
+      fallbackCopy(text, markCopied);
+    }
+  }
+
+  function fallbackCopy(text, onSuccess) {
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.top = "-9999px";
+    area.style.left = "-9999px";
+    document.body.appendChild(area);
+    area.select();
+    try {
+      document.execCommand("copy");
+      onSuccess();
+    } catch (e) {
+      showToast("複製失敗，請手動選取文字複製");
+    }
+    document.body.removeChild(area);
+  }
+
+  function getChapterCounts(id) {
+    if (id === "quickstart") return String(DATA.quickstartSteps.length + DATA.vitepressTemplates.length);
+    if (id === "symbols") return "3";
+    if (id === "slash-commands") return "12";
+    if (id === "builtin-skills") return "8";
+    if (id === "advanced-no-ui") return "2";
+    if (id === "editor-features") return "3";
+    if (id === "cheatsheet") return String(getAllPromptItems().length);
+    return "";
+  }
+
+  function getAllPromptItems() {
+    var list = [];
+    DATA.quickstartSteps.forEach(function (step) {
+      list.push({
+        id: step.id,
+        chapterId: "quickstart",
+        category: "5 分鐘上手",
+        title: step.title,
+        name: step.stepLabel + "：" + step.title,
+        alias: "熱身步驟",
+        badge: step.stepLabel,
+        badgeClass: "badge-support",
+        summary: step.summary,
+        when: step.expected,
+        prompt: step.prompt,
+        advanced: null
+      });
+    });
+    DATA.vitepressTemplates.forEach(function (tpl) {
+      list.push(Object.assign({ chapterId: "quickstart" }, tpl));
+    });
+    DATA.symbolPrimer.forEach(function (item) {
+      list.push(Object.assign({
+        chapterId: "symbols",
+        name: item.symbol + " 符號",
+        alias: item.title
+      }, item));
+    });
+    DATA.symbolScenarios.forEach(function (sc) {
+      list.push({
+        id: "scenario-" + sc.id,
+        chapterId: "symbols",
+        category: "三大符號",
+        title: sc.title,
+        name: sc.tabLabel,
+        alias: "+ / @ / / 綜合實戰",
+        badge: "綜合組合技",
+        badgeClass: "badge-support",
+        summary: sc.description,
+        when: "同時串聯多種來源與模式時",
+        prompt: sc.rawPrompt,
+        advanced: null
+      });
+    });
+    DATA.slashCommandGroups.forEach(function (grp) {
+      grp.items.forEach(function (item) {
+        list.push(Object.assign({ chapterId: "slash-commands" }, item));
+      });
+    });
+    DATA.skillGroups.forEach(function (grp) {
+      grp.items.forEach(function (item) {
+        list.push(Object.assign({ chapterId: "builtin-skills" }, item));
+      });
+    });
+    DATA.advancedNoUiItems.forEach(function (item) {
+      list.push(Object.assign({ chapterId: "advanced-no-ui" }, item));
+    });
+    DATA.editorFeatures.forEach(function (item) {
+      list.push(Object.assign({ chapterId: "editor-features" }, item));
+    });
+    return list;
+  }
+
+  function renderPromptBox(promptText, labelText) {
+    var label = labelText || "入門自然語言 Prompt";
+    return (
+      '<div class="prompt-box">' +
+        '<div class="prompt-box-bar">' +
+          '<span>' + escapeHtml(label) + '</span>' +
+          '<button type="button" class="copy-btn" data-label="複製 Prompt" data-copy="' + escapeHtml(promptText) + '">複製 Prompt</button>' +
+        '</div>' +
+        '<pre class="prompt-pre">' + escapeHtml(promptText) + '</pre>' +
+      '</div>'
+    );
+  }
+
+  function renderAdvancedDrawer(advanced) {
+    if (!advanced) return "";
+    var isOpenAttr = state.depthMode === "advanced" ? " open" : "";
+    return (
+      '<details class="advanced-drawer"' + isOpenAttr + '>' +
+        '<summary class="advanced-drawer-summary">展開進階實戰、踩坑提醒與對比</summary>' +
+        '<div class="advanced-drawer-body">' +
+          renderPromptBox(advanced.prompt, "工程／研究實戰 Prompt") +
+          '<p class="advanced-meta-block"><strong>常見踩坑與避雷：</strong>' + escapeHtml(advanced.pitfalls) + '</p>' +
+          '<p class="advanced-meta-block"><strong>相近功能怎麼選：</strong>' + escapeHtml(advanced.compare) + '</p>' +
+        '</div>' +
+      '</details>'
+    );
+  }
+
+  function renderFeatureCard(item, promptLabel) {
+    return (
+      '<article class="feature-entry" id="item-' + escapeHtml(item.id) + '">' +
+        '<div class="feature-head">' +
+          '<div class="feature-title-group">' +
+            '<span class="feature-code">' + escapeHtml(item.name) + '</span>' +
+            (item.alias ? '<span class="feature-alias">' + escapeHtml(item.alias) + '</span>' : '') +
+          '</div>' +
+          '<span class="badge ' + escapeHtml(item.badgeClass) + '">' + escapeHtml(item.badge) + '</span>' +
+        '</div>' +
+        '<p class="feature-summary">' + escapeHtml(item.summary) + '</p>' +
+        (item.when ? '<p class="feature-when"><strong>什麼時候用：</strong>' + escapeHtml(item.when) + '</p>' : '') +
+        renderPromptBox(item.prompt, promptLabel || "入門自然語言 Prompt") +
+        (item.note ? '<p class="feature-note"><strong>新手重點：</strong>' + escapeHtml(item.note) + '</p>' : '') +
+        renderAdvancedDrawer(item.advanced) +
+      '</article>'
+    );
+  }
+
+  function renderOverview() {
+    var decisionRowsHtml = DATA.decisionMap.map(function (row) {
+      return (
+        '<tr>' +
+          '<td>' + escapeHtml(row.goal) + '</td>' +
+          '<td>' +
+            '<button type="button" class="decision-row-btn" data-jump-chapter="' + escapeHtml(row.chapterId) + '" data-jump-item="' + escapeHtml(row.itemId) + '">' +
+              escapeHtml(row.recommendation) +
+            '</button>' +
+          '</td>' +
+          '<td>' + escapeHtml(row.why) + '</td>' +
+        '</tr>'
+      );
+    }).join("");
+
+    var platformRowsHtml = DATA.platformComparison.map(function (row) {
+      return (
+        '<tr>' +
+          '<td><strong>' + escapeHtml(row.surface) + '</strong></td>' +
+          '<td>' + escapeHtml(row.role) + '</td>' +
+          '<td>' + escapeHtml(row.highlights) + '</td>' +
+        '</tr>'
+      );
+    }).join("");
+
+    var refsHtml = DATA.references.map(function (ref) {
+      return '<li><a href="' + escapeHtml(ref.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(ref.title) + '</a></li>';
+    }).join("");
+
+    return (
+      '<section class="hero-panel">' +
+        '<h1>Google Antigravity IDE 實戰導覽與 Prompt 手冊</h1>' +
+        '<p>這份手冊把 <strong>新手好上手</strong> 和 <strong>工程實戰深度</strong> 做成雙層閱讀：每項功能先給你一句白話說明與立刻能跑的入門 Prompt；想深究實務避雷、高階寫法或功能比較，隨時點開「進階實戰」抽屜（或點右上角 <strong>進階全開</strong> 一次展開）。</p>' +
+        '<div class="hero-actions">' +
+          '<a href="#quickstart" class="btn-primary" data-nav="quickstart">先做 5 分鐘快速上手</a>' +
+          '<a href="#symbols" class="btn-secondary" data-nav="symbols">認識 + @ / 三大符號</a>' +
+          '<a href="#cheatsheet" class="btn-secondary" data-nav="cheatsheet">打開 Prompt 速查表</a>' +
+        '</div>' +
+      '</section>' +
+
+      '<h2 class="section-heading" id="sec-decision-map">情境選指令地圖：我想做什麼 → 用哪個？</h2>' +
+      '<p class="section-desc">不用先背指令名稱，先看右邊你想解決的情境，點擊藍色推薦按鈕就能直接跳到該功能卡片與範例 Prompt：</p>' +
+      '<div class="table-wrap">' +
+        '<table class="doc-table">' +
+          '<thead><tr><th>你的目標情境</th><th>推薦使用的功能（點擊直達）</th><th>為什麼選它</th></tr></thead>' +
+          '<tbody>' + decisionRowsHtml + '</tbody>' +
+        '</table>' +
+      '</div>' +
+
+      '<h2 class="section-heading" id="sec-platform">三種介面定位比較（App / CLI / IDE）</h2>' +
+      '<p class="section-desc">Antigravity 三個介面共用同一套本機 Agent Runtime 與設定目錄，但各自的強項與專屬介面功能不同：</p>' +
+      '<div class="table-wrap">' +
+        '<table class="doc-table">' +
+          '<thead><tr><th>平台介面</th><th>主要定位</th><th>代表性能力</th></tr></thead>' +
+          '<tbody>' + platformRowsHtml + '</tbody>' +
+        '</table>' +
+      '</div>' +
+
+      '<div class="callout">' +
+        '<strong>關於 /swarm 與 /run-workflow 的特別說明</strong>' +
+        '在 IDE 輸入框確實看得到也能觸發 <code>/swarm</code>，因為後端會照常派出多代理分工；但 IDE 沒有 App 的側邊 Swarm 看板與 CLI 的 <code>/swarm board</code>，詳細限制與控場方法請見「進階共跑指令」章節。' +
+      '</div>' +
+
+      '<h2 class="section-heading" id="sec-refs">參考影片與官方來源</h2>' +
+      '<ul>' + refsHtml + '</ul>'
+    );
+  }
+
+  function renderQuickstartChapter() {
+    var chapter = getChapter("quickstart");
+    var stepsHtml = DATA.quickstartSteps.map(function (step) {
+      return (
+        '<article class="quickstart-step" id="item-' + escapeHtml(step.id) + '">' +
+          '<div class="quickstart-step-head">' +
+            '<span class="step-pill">' + escapeHtml(step.stepLabel) + '</span>' +
+            '<h3 style="margin:0;font-size:17.5px;">' + escapeHtml(step.title) + '</h3>' +
+          '</div>' +
+          '<p class="feature-summary">' + escapeHtml(step.summary) + '</p>' +
+          renderPromptBox(step.prompt, "直接複製練習的入門 Prompt") +
+          '<div class="quickstart-expected"><strong>執行後會看到什麼：</strong>' + escapeHtml(step.expected) + '</div>' +
+          '<p class="feature-note"><strong>為什麼比乾打字更準：</strong>' + escapeHtml(step.whyBetter) + '</p>' +
+        '</article>'
+      );
+    }).join("");
+
+    var vpHtml = DATA.vitepressTemplates.map(function (tpl) {
+      return renderFeatureCard(tpl, "直接套用的萬用網頁導覽 Prompt");
+    }).join("");
+
+    return (
+      '<header class="doc-header">' +
+        '<h1 class="doc-title">' + escapeHtml(chapter.title) + '</h1>' +
+        '<p class="doc-lead">' + escapeHtml(chapter.lead) + '</p>' +
+      '</header>' +
+      '<h2 class="section-heading" id="sec-warmup">三分鐘零壓力熱身</h2>' +
+      '<p class="section-desc">第一次打開 Antigravity IDE 時，只要照順序做完這三步，就能掌握 80% 的日常順暢手感：</p>' +
+      stepsHtml +
+      '<h2 class="section-heading" id="sec-vitepress-templates">萬用範本：把任何文件變成「VitePress 風格三欄式網頁導覽」</h2>' +
+      '<p class="section-desc">本導覽網站（以及參考的 AI 研究工作坊）採用的版型，在跟 AI 溝通時有一個通用關鍵詞：<strong>「VitePress 風格的三欄式文件導覽網站」</strong>。下面提供兩種現成 Prompt 範本，換上你的檔案或主題就能立刻產出同款導覽網站：</p>' +
+      vpHtml
+    );
+  }
+
+  function renderSymbolLab() {
+    var active = DATA.symbolScenarios.find(function (s) {
+      return s.id === state.activeScenarioId;
+    }) || DATA.symbolScenarios[0];
+
+    var tabsHtml = DATA.symbolScenarios.map(function (s) {
+      var selected = s.id === active.id ? "true" : "false";
+      return (
+        '<button type="button" class="symbol-tab" role="tab" aria-selected="' + selected + '" data-scenario="' + escapeHtml(s.id) + '">' +
+          escapeHtml(s.tabLabel) +
+        '</button>'
+      );
+    }).join("");
+
+    var highlightedHtml = active.segments.map(function (seg) {
+      if (seg.type === "plus") {
+        return '<span class="token-chip token-plus">' + escapeHtml(seg.text) + '</span>';
+      }
+      if (seg.type === "at") {
+        return '<span class="token-chip token-at">' + escapeHtml(seg.text) + '</span>';
+      }
+      if (seg.type === "slash") {
+        return '<span class="token-chip token-slash">' + escapeHtml(seg.text) + '</span>';
+      }
+      return escapeHtml(seg.text);
+    }).join("").replace(/\n/g, "<br>");
+
+    var breakdownHtml = active.breakdown.map(function (line) {
+      return '<li>' + escapeHtml(line) + '</li>';
+    }).join("");
+
+    return (
+      '<div class="symbol-lab" id="sec-symbol-lab">' +
+        '<div class="symbol-lab-header">' +
+          '<span class="symbol-lab-title">三大符號組合實驗室（點擊切換情境）</span>' +
+          '<div class="symbol-tabs" role="tablist" aria-label="實戰情境切換">' + tabsHtml + '</div>' +
+        '</div>' +
+        '<div class="symbol-lab-body">' +
+          '<h3 style="margin:0 0 6px;font-size:17px;">' + escapeHtml(active.title) + '</h3>' +
+          '<p class="symbol-scenario-meta">' + escapeHtml(active.description) + '</p>' +
+          '<div class="symbol-legend">' +
+            '<span class="token-chip token-slash">/ 切換模式</span>' +
+            '<span class="token-chip token-plus">+ 加掛檔案與媒體</span>' +
+            '<span class="token-chip token-at">@ 句中點名舊對話與程式碼</span>' +
+          '</div>' +
+          '<div class="prompt-box">' +
+            '<div class="prompt-box-bar">' +
+              '<span>可複製完整自然語言 Prompt</span>' +
+              '<button type="button" class="copy-btn" data-label="複製 Prompt" data-copy="' + escapeHtml(active.rawPrompt) + '">複製 Prompt</button>' +
+            '</div>' +
+            '<div class="prompt-pre">' + highlightedHtml + '</div>' +
+          '</div>' +
+          '<ul class="symbol-breakdown">' + breakdownHtml + '</ul>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderSymbolsChapter() {
+    var chapter = getChapter("symbols");
+    var cardsHtml = DATA.symbolPrimer.map(function (item) {
+      return renderFeatureCard({
+        id: item.id,
+        name: item.title,
+        alias: "",
+        badge: item.badge,
+        badgeClass: item.badgeClass,
+        summary: item.summary,
+        when: item.when,
+        prompt: item.prompt,
+        note: item.note,
+        advanced: item.advanced
+      });
+    }).join("");
+
+    return (
+      '<header class="doc-header">' +
+        '<h1 class="doc-title">' + escapeHtml(chapter.title) + '</h1>' +
+        '<p class="doc-lead">' + escapeHtml(chapter.lead) + '</p>' +
+      '</header>' +
+      '<h2 class="section-heading" id="sec-each-symbol">個別符號用法與 Prompt 範例</h2>' +
+      cardsHtml +
+      '<h2 class="section-heading" id="sec-combo-lab">綜合實戰：一次打通 +、@、/</h2>' +
+      '<p class="section-desc">參考 YouTube 教學影片示範：與其來回解釋背景，不如在同一個輸入框內一次鎖定模式、原料與歷史脈絡。</p>' +
+      renderSymbolLab()
+    );
+  }
+
+  function renderSlashCommandsChapter() {
+    var chapter = getChapter("slash-commands");
+    var groupsHtml = DATA.slashCommandGroups.map(function (grp) {
+      var itemsHtml = grp.items.map(function (item) {
+        return renderFeatureCard(item);
+      }).join("");
+      return (
+        '<h2 class="section-heading" id="' + escapeHtml(grp.id) + '">' + escapeHtml(grp.title) + '</h2>' +
+        '<p class="section-desc">' + escapeHtml(grp.description) + '</p>' +
+        itemsHtml
+      );
+    }).join("");
+
+    return (
+      '<header class="doc-header">' +
+        '<h1 class="doc-title">' + escapeHtml(chapter.title) + '</h1>' +
+        '<p class="doc-lead">' + escapeHtml(chapter.lead) + '</p>' +
+      '</header>' +
+      groupsHtml
+    );
+  }
+
+  function renderSkillsChapter() {
+    var chapter = getChapter("builtin-skills");
+    var groupsHtml = DATA.skillGroups.map(function (grp) {
+      var itemsHtml = grp.items.map(function (item) {
+        return renderFeatureCard(item, "不必背指令的入門自然語言 Prompt");
+      }).join("");
+      return (
+        '<h2 class="section-heading" id="' + escapeHtml(grp.id) + '">' + escapeHtml(grp.title) + '</h2>' +
+        '<p class="section-desc">' + escapeHtml(grp.description) + '</p>' +
+        itemsHtml
+      );
+    }).join("");
+
+    return (
+      '<header class="doc-header">' +
+        '<h1 class="doc-title">' + escapeHtml(chapter.title) + '</h1>' +
+        '<p class="doc-lead">' + escapeHtml(chapter.lead) + '</p>' +
+      '</header>' +
+      '<div class="callout">' +
+        '<strong>Skills 是如何自動觸發的？</strong>' +
+        '每回合代理都會看到可用 Skills 的名稱與用途摘要。只要你的自然語言描述符合任務情境（例如「幫我匯出 Excel 並確認排版」），代理就會自動讀取對應的 <code>SKILL.md</code> 執行；也可直接點名該 Skill 名稱強制採用。' +
+      '</div>' +
+      groupsHtml
+    );
+  }
+
+  function renderAdvancedNoUiChapter() {
+    var chapter = getChapter("advanced-no-ui");
+    var cardsHtml = DATA.advancedNoUiItems.map(function (item) {
+      return renderFeatureCard(item);
+    }).join("");
+
+    return (
+      '<header class="doc-header">' +
+        '<h1 class="doc-title">' + escapeHtml(chapter.title) + '</h1>' +
+        '<p class="doc-lead">' + escapeHtml(chapter.lead) + '</p>' +
+      '</header>' +
+      '<div class="callout is-amber">' +
+        '<strong>為什麼在 IDE 裡看得到、也能跑，但官方只寫 App 與 CLI？</strong>' +
+        'IDE、App 與 CLI 共用同一套本機 Runtime 與內建 Skills，所以後端多代理協作一樣會執行。但因為 IDE 缺少即時看板（App 的 Swarm 側邊欄、CLI 的 <code>/swarm board</code>），一旦個別 Worker 卡住或額度耗盡，較難第一時間目視掌握。' +
+      '</div>' +
+      '<h2 class="section-heading" id="sec-advanced-list">可觸發項目與使用提醒</h2>' +
+      cardsHtml
+    );
+  }
+
+  function renderEditorFeaturesChapter() {
+    var chapter = getChapter("editor-features");
+    var cardsHtml = DATA.editorFeatures.map(function (item) {
+      return renderFeatureCard(item, "實戰配合的入門註解 / Prompt");
+    }).join("");
+
+    return (
+      '<header class="doc-header">' +
+        '<h1 class="doc-title">' + escapeHtml(chapter.title) + '</h1>' +
+        '<p class="doc-lead">' + escapeHtml(chapter.lead) + '</p>' +
+      '</header>' +
+      '<h2 class="section-heading" id="sec-ide-ops">三大編輯器專屬操作</h2>' +
+      cardsHtml
+    );
+  }
+
+  function renderCheatsheetItemsHtml() {
+    var items = getAllPromptItems();
+    var cat = state.cheatsheetCategory;
+    var q = state.cheatsheetQuery.trim().toLowerCase();
+
+    var filtered = items.filter(function (item) {
+      if (cat !== "全部" && item.category !== cat) {
+        return false;
+      }
+      if (!q) return true;
+      var advText = item.advanced
+        ? [item.advanced.prompt, item.advanced.pitfalls, item.advanced.compare].join(" ")
+        : "";
+      var haystack = [item.name, item.title || "", item.category, item.summary, item.prompt, advText].join(" ").toLowerCase();
+      return haystack.indexOf(q) !== -1;
+    });
+
+    if (filtered.length === 0) {
+      return '<div class="search-empty">找不到符合「' + escapeHtml(state.cheatsheetQuery) + '」的 Prompt 範例，請試試其他關鍵字或切換分類。</div>';
+    }
+
+    var isOpenAttr = state.depthMode === "advanced" ? " open" : "";
+
+    return filtered.map(function (item) {
+      var advDrawer = item.advanced
+        ? (
+          '<details class="advanced-drawer"' + isOpenAttr + '>' +
+            '<summary class="advanced-drawer-summary">查看工程／研究實戰 Prompt 與避雷</summary>' +
+            '<div class="advanced-drawer-body">' +
+              renderPromptBox(item.advanced.prompt, "工程／研究實戰 Prompt") +
+              '<p class="advanced-meta-block"><strong>踩坑提醒：</strong>' + escapeHtml(item.advanced.pitfalls) + '</p>' +
+            '</div>' +
+          '</details>'
+        )
+        : "";
+
+      return (
+        '<div class="cheatsheet-item">' +
+          '<div class="cheatsheet-item-head">' +
+            '<div class="cheatsheet-item-title">' +
+              '<code>' + escapeHtml(item.name) + '</code>' +
+              '<span class="cheatsheet-cat">' + escapeHtml(item.category) + '</span>' +
+            '</div>' +
+            '<a href="#' + escapeHtml(item.chapterId) + '" class="topbar-link" data-jump-chapter="' + escapeHtml(item.chapterId) + '" data-jump-item="' + escapeHtml(item.id) + '">看詳細說明</a>' +
+          '</div>' +
+          renderPromptBox(item.prompt, item.summary) +
+          advDrawer +
+        '</div>'
+      );
+    }).join("");
+  }
+
+  function renderCheatsheetChapter() {
+    var chapter = getChapter("cheatsheet");
+    var categories = [
+      "全部",
+      "5 分鐘上手",
+      "網頁導覽範本",
+      "三大符號",
+      "斜線指令",
+      "內建 Skills",
+      "進階無 UI 指令",
+      "IDE 編輯器操作"
+    ];
+    var chipsHtml = categories.map(function (cat) {
+      var pressed = state.cheatsheetCategory === cat ? "true" : "false";
+      return '<button type="button" class="filter-chip" aria-pressed="' + pressed + '" data-filter-cat="' + escapeHtml(cat) + '">' + escapeHtml(cat) + '</button>';
+    }).join("");
+
+    return (
+      '<header class="doc-header">' +
+        '<h1 class="doc-title">' + escapeHtml(chapter.title) + '</h1>' +
+        '<p class="doc-lead">' + escapeHtml(chapter.lead) + '</p>' +
+      '</header>' +
+      '<div class="filter-bar">' +
+        '<div class="filter-chips" role="group" aria-label="分類篩選">' + chipsHtml + '</div>' +
+        '<label for="cheatsheet-search" class="visually-hidden">輸入關鍵字過濾 Prompt</label>' +
+        '<input id="cheatsheet-search" type="search" class="filter-input" placeholder="輸入指令名稱、功能或中文關鍵字過濾（例如：Excel、VitePress、重構、截圖）..." value="' + escapeHtml(state.cheatsheetQuery) + '" />' +
+      '</div>' +
+      '<h2 class="section-heading" id="sec-cheatsheet-list">可直接複製的 Prompt 清單</h2>' +
+      '<div id="cheatsheet-list" class="cheatsheet-list">' + renderCheatsheetItemsHtml() + '</div>'
+    );
+  }
+
+  function getChapter(id) {
+    return DATA.chapters.find(function (c) { return c.id === id; }) || DATA.chapters[0];
+  }
+
+  function renderSidebar() {
+    var groups = [];
+    var groupMap = {};
+    DATA.chapters.forEach(function (ch) {
+      if (!groupMap[ch.group]) {
+        groupMap[ch.group] = [];
+        groups.push({ name: ch.group, items: groupMap[ch.group] });
+      }
+      groupMap[ch.group].push(ch);
+    });
+
+    sidebarLinks.innerHTML = groups.map(function (grp) {
+      var links = grp.items.map(function (ch) {
+        var activeClass = ch.id === state.activeChapterId ? " is-active" : "";
+        var count = getChapterCounts(ch.id);
+        return (
+          '<li>' +
+            '<a href="#' + escapeHtml(ch.id) + '" class="sidebar-link' + activeClass + '" data-nav="' + escapeHtml(ch.id) + '">' +
+              '<span>' + escapeHtml(ch.title) + '</span>' +
+              (count ? '<span class="sidebar-count">' + escapeHtml(count) + '</span>' : '') +
+            '</a>' +
+          '</li>'
+        );
+      }).join("");
+      return (
+        '<div class="sidebar-group">' +
+          '<div class="sidebar-group-title">' + escapeHtml(grp.name) + '</div>' +
+          '<ul class="sidebar-list">' + links + '</ul>' +
+        '</div>'
+      );
+    }).join("");
+  }
+
+  function renderPager() {
+    var idx = DATA.chapters.findIndex(function (c) { return c.id === state.activeChapterId; });
+    var prev = idx > 0 ? DATA.chapters[idx - 1] : null;
+    var next = idx >= 0 && idx < DATA.chapters.length - 1 ? DATA.chapters[idx + 1] : null;
+    var html = "";
+    if (prev) {
+      html += (
+        '<a href="#' + escapeHtml(prev.id) + '" class="pager-link" data-nav="' + escapeHtml(prev.id) + '">' +
+          '<span class="pager-dir">上一章</span>' +
+          '<span class="pager-name">' + escapeHtml(prev.title) + '</span>' +
+        '</a>'
+      );
+    }
+    if (next) {
+      html += (
+        '<a href="#' + escapeHtml(next.id) + '" class="pager-link is-next" data-nav="' + escapeHtml(next.id) + '">' +
+          '<span class="pager-dir">下一章</span>' +
+          '<span class="pager-name">' + escapeHtml(next.title) + '</span>' +
+        '</a>'
+      );
+    }
+    pagerNav.innerHTML = html;
+  }
+
+  function buildToc() {
+    if (tocObserver) {
+      tocObserver.disconnect();
+      tocObserver = null;
+    }
+    var headings = Array.prototype.slice.call(docArticle.querySelectorAll(".section-heading[id]"));
+    if (headings.length === 0) {
+      tocList.innerHTML = "";
+      return;
+    }
+    tocList.innerHTML = headings.map(function (h, index) {
+      return (
+        '<li>' +
+          '<a href="#' + escapeHtml(h.id) + '" class="toc-link' + (index === 0 ? ' is-active' : '') + '" data-toc="' + escapeHtml(h.id) + '">' +
+            escapeHtml(h.textContent) +
+          '</a>' +
+        '</li>'
+      );
+    }).join("");
+
+    if ("IntersectionObserver" in window) {
+      tocObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            setActiveToc(entry.target.id);
+          }
+        });
+      }, { rootMargin: "-80px 0px -65% 0px", threshold: 0 });
+      headings.forEach(function (h) { tocObserver.observe(h); });
+    }
+  }
+
+  function setActiveToc(id) {
+    var links = tocList.querySelectorAll(".toc-link");
+    links.forEach(function (link) {
+      if (link.getAttribute("data-toc") === id) {
+        link.classList.add("is-active");
+      } else {
+        link.classList.remove("is-active");
+      }
+    });
+  }
+
+  function updateTopbarLinks() {
+    var topLinks = document.querySelectorAll(".topbar-link[data-nav]");
+    topLinks.forEach(function (link) {
+      if (link.getAttribute("data-nav") === state.activeChapterId) {
+        link.classList.add("is-active");
+      } else {
+        link.classList.remove("is-active");
+      }
+    });
+  }
+
+  function syncDepthSwitchUI() {
+    var btns = document.querySelectorAll(".depth-btn[data-depth]");
+    btns.forEach(function (btn) {
+      var pressed = btn.getAttribute("data-depth") === state.depthMode ? "true" : "false";
+      btn.setAttribute("aria-pressed", pressed);
+    });
+    var drawers = docArticle.querySelectorAll(".advanced-drawer");
+    drawers.forEach(function (drawer) {
+      drawer.open = state.depthMode === "advanced";
+    });
+  }
+
+  function setDepthMode(mode) {
+    state.depthMode = mode === "advanced" ? "advanced" : "beginner";
+    try {
+      localStorage.setItem("agy-ide-guide-depth", state.depthMode);
+    } catch (e) {}
+    syncDepthSwitchUI();
+  }
+
+  function renderChapter(chapterId, scrollTargetId, openAdvancedTarget) {
+    var valid = DATA.chapters.some(function (c) { return c.id === chapterId; });
+    state.activeChapterId = valid ? chapterId : "overview";
+
+    if (state.activeChapterId === "overview") {
+      docArticle.innerHTML = renderOverview();
+    } else if (state.activeChapterId === "quickstart") {
+      docArticle.innerHTML = renderQuickstartChapter();
+    } else if (state.activeChapterId === "symbols") {
+      docArticle.innerHTML = renderSymbolsChapter();
+    } else if (state.activeChapterId === "slash-commands") {
+      docArticle.innerHTML = renderSlashCommandsChapter();
+    } else if (state.activeChapterId === "builtin-skills") {
+      docArticle.innerHTML = renderSkillsChapter();
+    } else if (state.activeChapterId === "advanced-no-ui") {
+      docArticle.innerHTML = renderAdvancedNoUiChapter();
+    } else if (state.activeChapterId === "editor-features") {
+      docArticle.innerHTML = renderEditorFeaturesChapter();
+    } else if (state.activeChapterId === "cheatsheet") {
+      docArticle.innerHTML = renderCheatsheetChapter();
+    }
+
+    renderSidebar();
+    renderPager();
+    buildToc();
+    updateTopbarLinks();
+    syncDepthSwitchUI();
+    closeMobileSidebar();
+
+    if (scrollTargetId) {
+      var target = document.getElementById("item-" + scrollTargetId) || document.getElementById(scrollTargetId);
+      if (target) {
+        if (openAdvancedTarget) {
+          var drawer = target.querySelector(".advanced-drawer");
+          if (drawer) drawer.open = true;
+        }
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        target.classList.add("is-highlighted");
+        setTimeout(function () {
+          target.classList.remove("is-highlighted");
+        }, 1800);
+        return;
+      }
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function closeMobileSidebar() {
+    sidebarEl.classList.remove("is-open");
+    sidebarBackdrop.hidden = true;
+    mobileMenuBtn.setAttribute("aria-expanded", "false");
+  }
+
+  function openMobileSidebar() {
+    sidebarEl.classList.add("is-open");
+    sidebarBackdrop.hidden = false;
+    mobileMenuBtn.setAttribute("aria-expanded", "true");
+  }
+
+  function toggleTheme() {
+    var isDark = document.documentElement.classList.toggle("dark");
+    try {
+      localStorage.setItem("agy-ide-guide-theme", isDark ? "dark" : "light");
+    } catch (e) {}
+  }
+
+  function openSearchModal() {
+    state.searchOpen = true;
+    searchModal.hidden = false;
+    searchInput.value = "";
+    updateSearchResults("");
+    setTimeout(function () {
+      searchInput.focus();
+    }, 10);
+  }
+
+  function closeSearchModal() {
+    state.searchOpen = false;
+    searchModal.hidden = true;
+  }
+
+  function updateSearchResults(query) {
+    var q = query.trim().toLowerCase();
+    var all = getAllPromptItems();
+    var matched = [];
+    if (!q) {
+      matched = all.slice(0, 12).map(function (item) {
+        return { item: item, matchedAdvanced: false };
+      });
+    } else {
+      all.forEach(function (item) {
+        var basicText = [item.name, item.title || "", item.alias || "", item.category, item.summary, item.prompt].join(" ").toLowerCase();
+        var advText = item.advanced
+          ? [item.advanced.prompt, item.advanced.pitfalls, item.advanced.compare].join(" ").toLowerCase()
+          : "";
+        var inBasic = basicText.indexOf(q) !== -1;
+        var inAdv = advText.indexOf(q) !== -1;
+        if (inBasic || inAdv) {
+          matched.push({ item: item, matchedAdvanced: !inBasic && inAdv });
+        }
+      });
+      matched = matched.slice(0, 18);
+    }
+
+    state.searchResults = matched;
+    state.searchSelectedIndex = 0;
+    renderSearchResultsList();
+  }
+
+  function renderSearchResultsList() {
+    if (state.searchResults.length === 0) {
+      searchResultsEl.innerHTML = '<div class="search-empty">沒有符合的指令、Skill 或 Prompt 範例。</div>';
+      return;
+    }
+    searchResultsEl.innerHTML = state.searchResults.map(function (entry, idx) {
+      var item = entry.item;
+      var selectedClass = idx === state.searchSelectedIndex ? " is-selected" : "";
+      var tag = entry.matchedAdvanced ? item.category + " · 進階實戰" : item.category;
+      return (
+        '<button type="button" role="option" aria-selected="' + (idx === state.searchSelectedIndex ? "true" : "false") + '" class="search-result-btn' + selectedClass + '" data-result-idx="' + idx + '">' +
+          '<div class="search-result-top">' +
+            '<span class="search-result-name">' + escapeHtml(item.name) + '</span>' +
+            '<span class="search-result-section">' + escapeHtml(tag) + '</span>' +
+          '</div>' +
+          '<div class="search-result-desc">' + escapeHtml(item.summary) + '</div>' +
+        '</button>'
+      );
+    }).join("");
+  }
+
+  function selectSearchResult(idx) {
+    var entry = state.searchResults[idx];
+    if (!entry) return;
+    var item = entry.item;
+    closeSearchModal();
+    if (item.id && item.id.indexOf("scenario-") === 0) {
+      state.activeScenarioId = item.id.replace("scenario-", "");
+      history.replaceState(null, "", "#symbols");
+      renderChapter("symbols", "sec-combo-lab", false);
+      return;
+    }
+    history.replaceState(null, "", "#" + item.chapterId);
+    renderChapter(item.chapterId, item.id, entry.matchedAdvanced);
+  }
+
+  // Global Event Delegation
+  document.addEventListener("click", function (ev) {
+    var depthBtn = ev.target.closest("[data-depth]");
+    if (depthBtn) {
+      setDepthMode(depthBtn.getAttribute("data-depth"));
+      return;
+    }
+
+    var navLink = ev.target.closest("[data-nav]");
+    if (navLink) {
+      ev.preventDefault();
+      var chId = navLink.getAttribute("data-nav");
+      history.replaceState(null, "", "#" + chId);
+      renderChapter(chId);
+      return;
+    }
+
+    var jumpLink = ev.target.closest("[data-jump-chapter]");
+    if (jumpLink) {
+      ev.preventDefault();
+      var targetCh = jumpLink.getAttribute("data-jump-chapter");
+      var targetItem = jumpLink.getAttribute("data-jump-item");
+      if (targetItem && targetItem.indexOf("scenario-") === 0) {
+        state.activeScenarioId = targetItem.replace("scenario-", "");
+        history.replaceState(null, "", "#symbols");
+        renderChapter("symbols", "sec-combo-lab", false);
+      } else {
+        history.replaceState(null, "", "#" + targetCh);
+        renderChapter(targetCh, targetItem, false);
+      }
+      return;
+    }
+
+    var tocLink = ev.target.closest("[data-toc]");
+    if (tocLink) {
+      ev.preventDefault();
+      var secId = tocLink.getAttribute("data-toc");
+      var secEl = document.getElementById(secId);
+      if (secEl) {
+        secEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        setActiveToc(secId);
+      }
+      return;
+    }
+
+    var copyBtn = ev.target.closest("[data-copy]");
+    if (copyBtn) {
+      copyText(copyBtn.getAttribute("data-copy"), copyBtn);
+      return;
+    }
+
+    var scenarioTab = ev.target.closest("[data-scenario]");
+    if (scenarioTab) {
+      state.activeScenarioId = scenarioTab.getAttribute("data-scenario");
+      renderChapter("symbols");
+      return;
+    }
+
+    var filterChip = ev.target.closest("[data-filter-cat]");
+    if (filterChip) {
+      state.cheatsheetCategory = filterChip.getAttribute("data-filter-cat");
+      renderChapter("cheatsheet");
+      return;
+    }
+
+    var resultBtn = ev.target.closest("[data-result-idx]");
+    if (resultBtn) {
+      var idx = parseInt(resultBtn.getAttribute("data-result-idx"), 10);
+      selectSearchResult(idx);
+      return;
+    }
+
+    if (ev.target === searchModal) {
+      closeSearchModal();
+    }
+  });
+
+  document.addEventListener("input", function (ev) {
+    if (ev.target && ev.target.id === "cheatsheet-search") {
+      state.cheatsheetQuery = ev.target.value;
+      var listEl = document.getElementById("cheatsheet-list");
+      if (listEl) {
+        listEl.innerHTML = renderCheatsheetItemsHtml();
+      }
+    } else if (ev.target === searchInput) {
+      updateSearchResults(searchInput.value);
+    }
+  });
+
+  document.addEventListener("keydown", function (ev) {
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k") {
+      ev.preventDefault();
+      if (state.searchOpen) {
+        closeSearchModal();
+      } else {
+        openSearchModal();
+      }
+      return;
+    }
+
+    if (!state.searchOpen) return;
+
+    if (ev.key === "Escape") {
+      ev.preventDefault();
+      closeSearchModal();
+    } else if (ev.key === "ArrowDown") {
+      ev.preventDefault();
+      if (state.searchResults.length > 0) {
+        state.searchSelectedIndex = (state.searchSelectedIndex + 1) % state.searchResults.length;
+        renderSearchResultsList();
+      }
+    } else if (ev.key === "ArrowUp") {
+      ev.preventDefault();
+      if (state.searchResults.length > 0) {
+        state.searchSelectedIndex = (state.searchSelectedIndex - 1 + state.searchResults.length) % state.searchResults.length;
+        renderSearchResultsList();
+      }
+    } else if (ev.key === "Enter") {
+      ev.preventDefault();
+      selectSearchResult(state.searchSelectedIndex);
+    }
+  });
+
+  mobileMenuBtn.addEventListener("click", function () {
+    if (sidebarEl.classList.contains("is-open")) {
+      closeMobileSidebar();
+    } else {
+      openMobileSidebar();
+    }
+  });
+  sidebarBackdrop.addEventListener("click", closeMobileSidebar);
+  themeToggleBtn.addEventListener("click", toggleTheme);
+  openSearchBtn.addEventListener("click", openSearchModal);
+  closeSearchBtn.addEventListener("click", closeSearchModal);
+
+  window.addEventListener("hashchange", function () {
+    var hash = (window.location.hash || "").replace(/^#/, "");
+    if (hash && DATA.chapters.some(function (c) { return c.id === hash; })) {
+      renderChapter(hash);
+    }
+  });
+
+  if (/Mac|iPhone|iPad|iPod/i.test(navigator.platform || "")) {
+    var kbd = document.getElementById("search-shortcut-hint");
+    if (kbd) kbd.textContent = "⌘ K";
+  }
+
+  var initialHash = (window.location.hash || "").replace(/^#/, "");
+  renderChapter(initialHash || "overview");
+})();

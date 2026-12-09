@@ -1,0 +1,35 @@
+# Google Antigravity IDE 實戰導覽與自然語言 Prompt 手冊
+
+線上互動網頁導覽：**[https://gemini960114.github.io/antigravity-ide-guide/](https://gemini960114.github.io/antigravity-ide-guide/)**
+
+這是一份專為 **Antigravity IDE**（以及 VS Code、Visual Studio、Eclipse、JetBrains 擴充套件）整理的繁體中文教學指南，採用 **「新手友善＋實戰進階」雙層設計**：
+
+- 預設提供白話一句話說明與直接可複製的入門 Prompt
+- 可展開 `<details>` 進階抽屜查看工程／研究實戰 Prompt、常見踩坑避雷與相近功能比較
+
+## 檔案說明
+
+- [index.html](./index.html)：仿照 VitePress 風格製作的純靜態互動式網頁導覽（搭配 `styles.css`、`data.js`、`app.js`，支援直接離線雙擊 `file://` 開啟與 GitHub Pages），包含：
+  - 頂部「**新手精簡 / 進階全開**」閱讀深淺切換（預設精簡，點擊一鍵展開全站進階抽屜）
+  - 首頁「**情境選指令地圖**」點擊直達對應功能卡片
+  - **5 分鐘快速上手**與「VitePress 風格三欄式網頁導覽」萬用 Prompt 範本
+  - **`+` / `@` / `/` 符號互動實驗室**
+  - **`Ctrl+K` / `Cmd+K` 全文搜尋**（涵蓋入門與進階避雷關鍵字）、**Prompt 速查表篩選**、**深淺色切換**與**一鍵複製**
+- [antigravity-ide-guide.md](./antigravity-ide-guide.md)：完整可編輯的繁體中文 Markdown 手冊，與網頁版內容同步。
+
+## 本機預覽方式
+
+1. **直接離線開啟**：用瀏覽器直接開啟 `index.html`（不需建置工具或網路）。
+2. **本機 HTTP 伺服器開啟**：
+
+```bash
+python3 -m http.server 8080
+```
+
+接著打開 `http://127.0.0.1:8080/`。
+
+## 參考來源
+
+- 教學影片：YouTube《[別再手動翻舊紀錄了！Google Antigravity ＋、@、/ 三大符號一次打通](https://youtu.be/zxs8r2C8QpI)》
+- 導覽版型參考：[AI 研究工作坊（AI Research Workshop）](https://gemini960114.github.io/ai-workshop-research/)
+- 官方文件：[Google Antigravity Docs](https://antigravity.google/docs/)

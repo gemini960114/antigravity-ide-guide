@@ -1,0 +1,840 @@
+window.AGY_GUIDE_DATA = {
+  chapters: [
+    {
+      group: "入門與心法",
+      id: "overview",
+      title: "總覽與情境選指令地圖",
+      lead: "專為 Antigravity IDE（及 VS Code、Visual Studio、Eclipse、JetBrains 擴充套件）設計的雙軌實戰手冊：入門先看白話說明與生活化範例，進階再展開工程實戰、踩坑提醒與決策比較。"
+    },
+    {
+      group: "入門與心法",
+      id: "quickstart",
+      title: "5 分鐘快速上手",
+      lead: "不用一次背完 20 多個功能！先做這 3 分鐘熱身練習，並收好「把任何文件一鍵變成 VitePress 風格網頁導覽」的萬用 Prompt 範本。"
+    },
+    {
+      group: "入門與心法",
+      id: "symbols",
+      title: "三大符號實戰：+ @ /",
+      lead: "擺脫「乾打字」的聊天模式——學會用 + 加掛檔案、@ 點名舊對話與程式碼、/ 切換工作模式，一次串聯多方來源。"
+    },
+    {
+      group: "IDE 核心能力",
+      id: "slash-commands",
+      title: "IDE 支援的斜線指令（12 項）",
+      lead: "官方正式支援 Antigravity IDE 與編輯器擴充套件的斜線指令。預設顯示白話用法與入門 Prompt，點開進階抽屜即可查看工程實戰與避雷指南。"
+    },
+    {
+      group: "IDE 核心能力",
+      id: "builtin-skills",
+      title: "IDE 可用的內建 Skills（8 項）",
+      lead: "不必死背指令——只要用自然語言描述需求，代理就會自動讀取對應 SKILL.md 執行任務。"
+    },
+    {
+      group: "進階與編輯器",
+      id: "advanced-no-ui",
+      title: "進階共跑指令（無專屬 UI）",
+      lead: "共用本機 Runtime 因此可在 IDE 觸發，但缺少 App / CLI 專屬監控面板的兩個進階多代理功能。"
+    },
+    {
+      group: "進階與編輯器",
+      id: "editor-features",
+      title: "IDE 編輯器獨有操作（3 項）",
+      lead: "只有在 IDE 編輯器裡寫程式時才有的行內體驗：Antigravity Tab、Ctrl+I / Cmd+I 與 Code Lenses 錯誤修復。"
+    },
+    {
+      group: "附錄",
+      id: "cheatsheet",
+      title: "Prompt 速查表",
+      lead: "彙整全手冊所有可直接複製貼上的入門與進階自然語言 Prompt，支援分類篩選與關鍵字即時過濾。"
+    }
+  ],
+
+  decisionMap: [
+    {
+      goal: "怕 AI 一上來就亂改檔案，想先看方案",
+      recommendation: "/plan",
+      why: "先唯讀檢查程式庫並列出修改清單，等你點頭才動手",
+      chapterId: "slash-commands",
+      itemId: "plan"
+    },
+    {
+      goal: "想法還很模糊，想讓 AI 一次一題問清楚規格",
+      recommendation: "/plan /grill-me",
+      why: "AI 先逐題訪談對齊細節（附建議選項），再產出完整計畫",
+      chapterId: "slash-commands",
+      itemId: "grill-me"
+    },
+    {
+      goal: "要同時核對多份檔案，或接續昨天討論繼續做",
+      recommendation: "+ / @ / / 三大符號",
+      why: "+ 鎖定最新檔案、@ 引用舊對話或程式碼、/ 指定工作模式",
+      chapterId: "symbols",
+      itemId: "sym-plus"
+    },
+    {
+      goal: "目標與驗收標準很明確，想讓 AI 一口氣做到完",
+      recommendation: "/goal",
+      why: "不中途反覆停下來問你，直到自行驗證全部條件通過為止",
+      chapterId: "slash-commands",
+      itemId: "goal"
+    },
+    {
+      goal: "改完前端頁面，想讓 AI 實地開瀏覽器截圖驗收",
+      recommendation: "/browser",
+      why: "派瀏覽器子代理真正點按鈕、測排版、抓 console error",
+      chapterId: "slash-commands",
+      itemId: "browser"
+    },
+    {
+      goal: "主線任務跑一半，想順手問一個參數或檔案位置",
+      recommendation: "/btw",
+      why: "開唯讀旁支小視窗回答，完全不打斷主線也不污染對話紀錄",
+      chapterId: "slash-commands",
+      itemId: "btw"
+    },
+    {
+      goal: "重複提醒過的專案規範，想讓 AI 以後永久記住",
+      recommendation: "/learn",
+      why: "把剛才教過的慣例整理成提案，核准後存為 Rule 或 Skill",
+      chapterId: "slash-commands",
+      itemId: "learn"
+    },
+    {
+      goal: "想把 CSV、筆記或報告直接做成正式 Excel / Word / 簡報",
+      recommendation: "document_deliverables",
+      why: "自動產出 Office 或 PDF 檔案，試算表會用公式並檢查排版截斷",
+      chapterId: "builtin-skills",
+      itemId: "skill-docs"
+    },
+    {
+      goal: "等長時任務跑完，想設定倒數或固定時間自動檢查回報",
+      recommendation: "/schedule",
+      why: "支援 \"in 10m\" 倒數或 cron 排程，時間到自動喚醒這段對話",
+      chapterId: "slash-commands",
+      itemId: "schedule"
+    },
+    {
+      goal: "只想快速重構眼前框選起來的這一個函式",
+      recommendation: "Inline Command (Ctrl+I / ⌘+I)",
+      why: "原地就地改寫選取區或游標位置，不必跑到側邊聊天室繞一圈",
+      chapterId: "editor-features",
+      itemId: "ide-inline"
+    },
+    {
+      goal: "想把任何筆記或手冊一鍵變成「VitePress 三欄式文件導覽網站」",
+      recommendation: "萬用網頁導覽 Prompt 範本",
+      why: "直接套用純靜態離線 VitePress 結構範本，雙擊就能打開預覽",
+      chapterId: "quickstart",
+      itemId: "vp-standard"
+    }
+  ],
+
+  quickstartSteps: [
+    {
+      id: "qs-step-1",
+      stepLabel: "第 1 分鐘",
+      title: "不讓 AI 瞎猜：用 + 夾帶真實檔案再發問",
+      summary: "打開聊天室別急著乾打字。先點輸入框旁的 + 夾帶手邊的 CSV、Markdown 或程式碼檔案，讓 AI 只看真實資料回答。",
+      prompt: "我透過 + 夾帶了「會議紀錄.md」。請幫我整理成 3 個重點待辦事項，如果文件裡沒寫到負責人或截止日，請直接標註「未註明」，不要自己猜測。",
+      expected: "AI 會只依據夾帶檔案條列重點，並明確標出缺漏欄位，不會自己腦補不存在的人名與日期。",
+      whyBetter: "新手最常遇到的錯覺是「AI 應該知道我在講哪份資料」；先用 + 把原料裝進來並要求「未寫明就標註」，準確率立刻翻倍。"
+    },
+    {
+      id: "qs-step-2",
+      stepLabel: "第 2 分鐘",
+      title: "動手前先看計畫：在句子最前面加上 /plan",
+      summary: "怕 AI 一上來就把你的檔案改得面目全非？在請求前面加上 /plan，讓它先當「唯讀顧問」給方案，等你同意才改檔。",
+      prompt: "/plan 我想把目前這個資料夾裡的說明文件整理得更好讀，請先檢查現有檔案結構，提出修改計畫與預計改動的檔案清單給我審閱，先不要動手修改。",
+      expected: "AI 只會閱讀檔案並回傳一份步驟計畫與預估影響範圍，工作區不會有任何檔案被更動。",
+      whyBetter: "養成「有猶豫就加 /plan」的習慣，就再也不怕 AI 好心做壞事，隨時能先喊停或微調方向。"
+    },
+    {
+      id: "qs-step-3",
+      stepLabel: "第 3 分鐘",
+      title: "就地微調程式碼或文字：框選後按 Ctrl+I / ⌘+I",
+      summary: "不需要什麼小修改都開一串長對話。直接在編輯器裡把那一段框選起來，按 Ctrl+I（macOS 為 ⌘+I）下達一句自然語言指令即可。",
+      prompt: "把這段文字或函式改寫得更精簡好讀，補上清楚的繁體中文註解，但不要改變原本的輸入與輸出。",
+      expected: "編輯器會直接在原位顯示紅綠 Diff 對比，你可以一鍵 Accept 或 Reject。",
+      whyBetter: "小範圍修改用行內指令最快、最乾淨，不會讓右側主對話充滿瑣碎的「改這一行、改那一行」。"
+    }
+  ],
+
+  vitepressTemplates: [
+    {
+      id: "vp-one-liner",
+      name: "一句話精華版（95 分版）",
+      alias: "適合趕時間直接套用，把 [你的檔案] 換成目標即可",
+      badge: "萬用範本",
+      badgeClass: "badge-support",
+      category: "網頁導覽範本",
+      summary: "光講「VitePress 風格的三欄式文件導覽網站」加上「純靜態離線」與三個必備互動元件，AI 就能穩穩產出高品質導覽站。",
+      when: "已經有一份整理好的筆記、README 或教材 Markdown，想一句話快速轉成漂亮網頁時。",
+      prompt: "請幫我把 @[你的檔案] 做成「VitePress 風格的三欄式文件導覽網站」，用純靜態 HTML/CSS/JS（免建置、雙擊即可離線開啟），並加上 Ctrl+K 搜尋、深淺色切換與範例一鍵複製。",
+      note: "若未來打算推進 GitHub Pages 長期維護，只要把「純靜態 HTML/CSS/JS（免建置、雙擊即可離線開啟）」換成「使用 VitePress 建置，方便部署到 GitHub Pages」即可。"
+    },
+    {
+      id: "vp-standard",
+      name: "通用標準完整版（推薦收藏）",
+      alias: "精準指定四區版型、離線相容性與附錄速查表",
+      badge: "萬用範本",
+      badgeClass: "badge-skill",
+      category: "網頁導覽範本",
+      summary: "完整列出頂部導覽、左欄目錄、中欄 Prompt 卡片與折疊進階層、右欄 On this page，以及最重要的離線 file:// 零 CORS 規範。",
+      when: "製作工作坊教材、團隊 Onboarding 手冊、研究筆記或任何長期查閱的教學文件站時。",
+      prompt: "請根據我提供的資料（@[你的檔案]），幫我製作一個「VitePress 風格的三欄式文件導覽網站」，主題為「[你的網站標題]」，目標讀者是「[例如：初學者／團隊成員]」。\n\n版面與互動需求：\n1. 頂部固定導覽列：顯示標題、站內即時搜尋（支援 Ctrl+K / Cmd+K）、深淺色模式切換（記住偏好），以及「新手精簡 / 進階全開」閱讀模式切換。\n2. 左側分群組章節側邊欄：清楚呈現各章節結構與目前頁面，手機版自動收合為抽屜選單。\n3. 中央閱讀主欄：首頁附簡介與情境速查表；內文採舒適行寬，搭配重點提示框、可折疊進階區塊（<details>）與附帶「一鍵複製」按鈕的範例區；文末提供「上一章 / 下一章」。\n4. 右側頁內目錄（On this page）：隨捲動高亮目前小節，窄螢幕自動隱藏。\n5. 獨立「附錄：速查表」頁面：彙整全站常用範例，支援分類篩選與關鍵字過濾。\n\n技術要求：\n- 使用純靜態 HTML + CSS + JS（不需 npm build，不用 fetch 讀本地 JSON），確保在瀏覽器直接以 file:// 離線雙擊就能完整運作。\n- 介面為繁體中文，支援桌面與 375px 手機排版，完成後請驗證沒有任何 console error 或破版。",
+      note: "裡面特別要求「不用 fetch 讀本地 JSON」，是為了避免使用者雙擊 index.html 時被瀏覽器的 file:// CORS 安全政策擋掉而畫面空白。"
+    }
+  ],
+
+  platformComparison: [
+    {
+      surface: "Antigravity IDE / 擴充套件",
+      role: "邊寫程式邊協作，專注專案程式碼開發與局部修改",
+      highlights: "Antigravity Tab 補全、Ctrl+I / Cmd+I 行內指令、Code Lenses、診斷自動修復，以及 12 個斜線指令與 8 個內建 Skills"
+    },
+    {
+      surface: "Antigravity App (2.0)",
+      role: "桌面多任務指揮中心，視覺化管理多個平行對話與工具面板",
+      highlights: "專屬 /automation、/generative_ui、/mcp-app-development，以及側邊 Swarm 監控看板與圖形化工作流"
+    },
+    {
+      surface: "Antigravity CLI (agy)",
+      role: "輕量終端機介面，適合遠端 SSH 與腳本自動化",
+      highlights: "專屬 /diff、/codesearch、/context、/resume、/model、/voice、/swarm board 與 agy 子指令"
+    }
+  ],
+
+  symbolPrimer: [
+    {
+      id: "sym-plus",
+      symbol: "+",
+      badge: "加掛原料",
+      badgeClass: "badge-support",
+      category: "三大符號",
+      title: "+ 加掛檔案與媒體（Add Context）",
+      summary: "在送出訊息前先夾帶手邊的 CSV、Excel、PDF、筆記或截圖，讓 AI 讀「眼前這份最新原檔」。",
+      when: "比對價目表、整理會議紀錄、看報表或把畫面錯誤截圖貼給 AI 診斷時。",
+      prompt: "我透過 + 夾帶了「2026_Q4_報價單.xlsx」和「客戶需求草稿.md」。請比對客戶要的品項跟報價單上的單價，列出有漏算或寫錯的地方；沒寫到的項目先標註「待確認」，不要自己猜。",
+      note: "先用 + 把真實檔案掛進來，比打三百字口頭描述還要準。",
+      advanced: {
+        prompt: "我透過 + 夾帶了「batch03_metrics.csv」與「baseline_config.yaml」。請只根據這兩份檔案的欄位精確計算各組誤差率，輸出對照表並指出與 baseline_config.yaml 門檻不符的異常列。",
+        pitfalls: "別只夾帶檔案卻不說明各檔角色（例如誰是標準答案、誰是待檢查資料）；若檔名版本很多，務必在句中指定以哪一份為準。",
+        compare: "+ 用於載入「非文字檔案（PDF / Excel / 圖片）」或額外媒體原料；純文字程式碼檔案若已在工作區內，句中直接用 @ 點名通常更快。"
+      }
+    },
+    {
+      id: "sym-at",
+      symbol: "@",
+      badge: "句中點名",
+      badgeClass: "badge-skill",
+      category: "三大符號",
+      title: "@ 句中點名檔案、資料夾、舊對話與 Rules",
+      summary: "直接在句子裡輸入 @ 挑選某個檔案、資料夾、過去的對話（@Conversation）或規範檔，不用手動翻紀錄複製貼上。",
+      when: "想接續昨天討論到一半的架構、只改某兩個指定檔案，或引用專案裡的規範檔時。",
+      prompt: "請接續我們在 @昨天討論的認證架構調整 裡的結論，幫我修改 @src/auth/session.py，補上過期自動檢查，改完先說明你改了哪裡。",
+      note: "把「昨天聊過什麼」用 @ 接進來，新對話也能立刻進入狀況。",
+      advanced: {
+        prompt: "延續 @昨天討論的認證架構調整 的共識，請同步更新 @src/auth/session.py 與 @tests/test_session.py，並遵守 @.agents/rules/testing.md 的規則跑完 pytest 驗證所有邊界條件。",
+        pitfalls: "用 @ 同時點名過多不相干的大目錄會塞滿上下文；只點名真正需要參考或修改的檔案與目錄最精準。",
+        compare: "@ 適合在句中「精準指定對象（檔案、資料夾、舊對話、Rules）」；若是工作區外或需要上傳圖片/PDF 原料，則搭配 + 一起用。"
+      }
+    },
+    {
+      id: "sym-slash",
+      symbol: "/",
+      badge: "切換模式",
+      badgeClass: "badge-caveat",
+      category: "三大符號",
+      title: "/ 呼叫工作流模式與內建指南",
+      summary: "在輸入框開頭輸入 /，決定 AI 這回合要扮演「先規劃顧問（/plan）」、「訪談者（/grill-me）」還是「自主執行員（/goal）」。",
+      when: "不想讓 AI 沒問過你就直接亂改程式，或想啟動特定內建工作流時。",
+      prompt: "/plan 我想幫這份網頁加上一個「回到頂部」的按鈕，請先告訴我會改到哪幾個檔案、怎麼設計樣式，我確認後你再動手。",
+      note: "把 / 指令放在第一句最前面當開關，後面正常打白話就好。",
+      advanced: {
+        prompt: "/plan /grill-me 我想把目前的單一 config.env 拆成 dev / staging / prod 三套環境設定，請先透過訪談確認密鑰管理與 fallback 規則，再輸出含回滾步驟的實作計畫。",
+        pitfalls: "部分斜線指令可疊加（如 /plan /grill-me），但互斥模式不要同時混用（例如同時叫它 /plan 又要求直接一口氣寫完不詢問）。",
+        compare: "/ 決定「怎麼做（流程與模式）」；+ 與 @ 則決定「拿什麼做（資料與目標範圍）」。三者搭配起來威力最大。"
+      }
+    }
+  ],
+
+  symbolScenarios: [
+    {
+      id: "quote-check",
+      tabLabel: "情境一：跨檔核對報價單",
+      title: "一次鎖定最新報價、客戶需求與公司規則",
+      description: "借鏡教學影片《＋、@、/ 三大符號一次打通》實戰場景：用 + 裝載最新 CSV 與 PDF，用 @ 點名公司折扣規則檔，再用 /plan 先產出風險檢查清單。",
+      segments: [
+        { type: "slash", text: "/plan" },
+        { type: "plain", text: " 我透過 " },
+        { type: "plus", text: "+ 夾帶了「最新廠商報價_12月.csv」與「客戶_ABC_客製需求.pdf」" },
+        { type: "plain", text: "，並請參考 " },
+        { type: "at", text: "@docs/pricing_rules.md" },
+        { type: "plain", text: " 的折扣計算標準。\n請先幫我比對這三份來源的品項名稱與最低訂購量，整理出一份風險與缺口檢查清單，確認沒問題後再幫我生成給客戶的報價摘要。" }
+      ],
+      rawPrompt: "/plan 我透過 + 夾帶了「最新廠商報價_12月.csv」與「客戶_ABC_客製需求.pdf」，並請參考 @docs/pricing_rules.md 的折扣計算標準。\n請先幫我比對這三份來源的品項名稱與最低訂購量，整理出一份風險與缺口檢查清單，確認沒問題後再幫我生成給客戶的報價摘要。",
+      breakdown: [
+        "+ 符號：鎖定 12 月最新 CSV 與客戶需求 PDF，避免 AI 參考舊版目錄。",
+        "@ 符號：句中直接掛上公司內部的 pricing_rules.md 折扣規則。",
+        "/plan：要求代理先輸出比對風險與檢查清單，確認無誤才生成最終報價摘要。"
+      ]
+    },
+    {
+      id: "resume-feature",
+      tabLabel: "情境二：接續昨天討論寫功能",
+      title: "免翻舊紀錄，直接把昨天討論接進新程式碼",
+      description: "不用把昨天的聊天紀錄整段貼過來，透過 @ 引用舊對話、@ 指定前端目錄，並搭配 /grill-me 先確認細節。",
+      segments: [
+        { type: "slash", text: "/grill-me" },
+        { type: "plain", text: " 延續 " },
+        { type: "at", text: "@昨天下午的會議字幕功能討論" },
+        { type: "plain", text: "，我想加上「關鍵字高亮提醒」功能。請參考 " },
+        { type: "at", text: "@src/web/" },
+        { type: "plain", text: " 裡目前的字幕渲染方式，在動工前先用問答幫我確認 UI 呈現與效能取捨。" }
+      ],
+      rawPrompt: "/grill-me 延續 @昨天下午的會議字幕功能討論，我想加上「關鍵字高亮提醒」功能。請參考 @src/web/ 裡目前的字幕渲染方式，在動工前先用問答幫我確認 UI 呈現與效能取捨。",
+      breakdown: [
+        "/grill-me：在改動前端程式前，先透過逐題問答對齊高亮顏色、關鍵字來源與效能上限。",
+        "@ 舊對話：直接繼承昨天討論過的命名與需求背景。",
+        "@ 程式碼目錄：限制代理專注在 src/web/ 的實際渲染實作。"
+      ]
+    },
+    {
+      id: "lab-report",
+      tabLabel: "情境三：實驗數據轉 Word 簡報",
+      title: "參考研究工作坊模式：數據核對後直接出正式文件",
+      description: "結合 + 夾帶實驗原始 PDF 與 CSV，搭配 @ 引用撰寫規範，讓代理核對完數字後自動呼叫文件產出能力。",
+      segments: [
+        { type: "slash", text: "/goal" },
+        { type: "plain", text: " 請讀取我透過 " },
+        { type: "plus", text: "+ 夾帶的「實驗數據_batch03.csv」與「論文方法參考.pdf」" },
+        { type: "plain", text: "，並遵守 " },
+        { type: "at", text: "@.agents/rules/report-style.md" },
+        { type: "plain", text: " 的格式規範，幫我整理實驗對照表並產出一份「實驗週報.docx」，產出後請自動檢查表格欄位沒有截斷。" }
+      ],
+      rawPrompt: "/goal 請讀取我透過 + 夾帶的「實驗數據_batch03.csv」與「論文方法參考.pdf」，並遵守 @.agents/rules/report-style.md 的格式規範，幫我整理實驗對照表並產出一份「實驗週報.docx」，產出後請自動檢查表格欄位沒有截斷。",
+      breakdown: [
+        "/goal：明確定義「產出 docx 且檢查表格未截斷」為完成條件，讓代理自主做到驗收結束。",
+        "+ 符號：傳入數據 CSV 與 PDF 文獻來源。",
+        "@ 符號：套用專案自訂的報告格式規則檔。"
+      ]
+    }
+  ],
+
+  slashCommandGroups: [
+    {
+      id: "cmd-plan",
+      title: "1. 規劃與需求對齊",
+      description: "動手改程式碼之前，先讓代理探索程式庫或透過問答釐清規格。",
+      items: [
+        {
+          id: "plan",
+          name: "/plan [task]",
+          alias: "全系列 IDE 皆支援",
+          badge: "官方支援",
+          badgeClass: "badge-support",
+          category: "斜線指令",
+          summary: "先只讀不改，幫你看完相關檔案後列出「打算怎麼做」的計畫書，等你點頭才開始改。",
+          when: "準備一次改動好幾個檔案、做較大功能，或想先確認 AI 沒理解錯需求時。",
+          prompt: "/plan 我想幫這份網頁加上深色模式切換並記住使用者選擇，請先檢查目前的 CSS 與 JS 寫法，提出修改計畫給我審閱，先不要改檔案。",
+          note: "只要覺得這件事「改錯會很麻煩」，開頭加上 /plan 就對了。",
+          advanced: {
+            prompt: "/plan 我想幫目前的登入流程加上「連續失敗五次暫時鎖定 10 分鐘」的保護機制。請先找出相關的驗證、IP 紀錄與前端錯誤提示程式，規劃要改哪些檔案、鎖定狀態存放在記憶體或資料庫的取捨，以及對應的單元測試設計，先給我審閱計畫。",
+            pitfalls: "不要在同一個 /plan Prompt 裡寫出矛盾指令（例如「先規劃計畫，並順便直接幫我把檔案改完」），讓規劃階段保持純唯讀最能確保品質。",
+            compare: "/plan 適合「你心裡已經有明確目標，只想看架構與修改範圍」；如果連需求細節都還沒想清楚，改用 /plan /grill-me 先被訪談。"
+          }
+        },
+        {
+          id: "grill-me",
+          name: "/grill-me [task]",
+          alias: "可組合 /plan /grill-me",
+          badge: "官方支援",
+          badgeClass: "badge-support",
+          category: "斜線指令",
+          summary: "AI 變成親切的專案顧問，一次只問你一題（附帶建議答案），把你的模糊想法問成清楚規格。",
+          when: "腦中有個點子，但版面、命名、例外處理怎麼做還沒拿定主意時。",
+          prompt: "/grill-me 我想把這份活動報名資料整理成一份網頁或表格讓同事好查詢，但我還沒想好呈現方式和欄位，請一次問我一個問題幫我釐清需求。",
+          note: "它每題都會附推薦選項，就算選不出來也能直接選建議項快速推進。",
+          advanced: {
+            prompt: "/plan /grill-me 我想把目前的匯出報告按鈕改為支援 PDF 和 Excel 兩種格式，但我還沒決定版面樣式、分頁拆分方式與檔案命名規則，請一次一題透過訪談幫我把設計決策問清楚，對齊後再產生完整實作計畫。",
+            pitfalls: "避免在目標還沒講清楚前就把問題丟進去，至少先講清楚「大方向與使用情境」，否則前幾題會花在問最基本的背景。",
+            compare: "單用 /grill-me 訪談完就會直接開始做；疊加成 /plan /grill-me 則會在訪談完再多一道「產出正式實作計畫書」的保險。"
+          }
+        }
+      ]
+    },
+    {
+      id: "cmd-exec",
+      title: "2. 高自主性與多代理執行",
+      description: "把目標明確但步驟繁複、或高難度除錯與大型開發任務交給代理自主完成。",
+      items: [
+        {
+          id: "goal",
+          name: "/goal <objective>",
+          alias: "長時自主執行",
+          badge: "官方支援",
+          badgeClass: "badge-support",
+          category: "斜線指令",
+          summary: "讓 AI 一口氣做到完成並自己驗收，中間不會每做一小步就停下來問你要不要繼續。",
+          when: "事情的「完成標準」非常明確（例如把表格改好、把全部測試修到綠燈），想放心交給它收尾。",
+          prompt: "/goal 請幫我檢查這份資料夾裡的 Markdown 連結，把所有失效或路徑寫錯的連結找出來並修好，最後列出一份修改前後對照清單確認全部連結都正常。",
+          note: "用 /goal 最關鍵的就是在句尾寫清楚「做到什麼程度才算完成」。",
+          advanced: {
+            prompt: "/goal 請幫我把 tests/ 目錄下所有目前失敗的單元測試找出來並逐一修復，每修完一個模組就重跑 pytest -q 驗證，同時執行 ruff check 確保沒有 lint 錯誤，直到全部測試綠燈且無新增警告為止。",
+            pitfalls: "如果沒有寫出「可驗證的結束條件」（例如執行哪條測試指令、檢查哪項指標），代理可能會過早宣布完成，或在細節上一直兜圈消耗額度。",
+            compare: "/goal 是單一主線代理長跑到底；如果任務屬於極難除錯的邏輯瓶頸用 /boost，若要拆給多個角色長期並行則用 /teamwork 或 /swarm。"
+          }
+        },
+        {
+          id: "boost",
+          name: "/boost <task>",
+          alias: "深度推理迴圈",
+          badge: "付費方案",
+          badgeClass: "badge-caveat",
+          category: "斜線指令",
+          summary: "啟動多代理深度思考模式，專門用來啃平常 AI 容易看走眼的複雜難題或偶發 Bug。",
+          when: "遇到那種「偶爾才發生一次」的怪問題、效能卡頓，或複雜的商業／演算法邏輯設計。",
+          prompt: "/boost 我這段程式在資料量小都正常，但匯入超過一千筆資料時偶爾會算錯總額或卡住，請幫我深入找出可能出錯的原因並提出修正。",
+          note: "因為會動用多角度深度推理，配額消耗較多，建議留給真正棘手的問題。",
+          advanced: {
+            prompt: "/boost 我們的 WebSocket 音訊串流在同時有兩位講者斷線重連時，偶爾會發生字幕順序錯亂或連線鎖死。請從連線生命週期、asyncio.Lock 取得順序與狀態清理路徑深入排查根本原因，提出最小改動修正並補上可重現的併發測試。",
+            pitfalls: "別拿 /boost 來做改字體顏色、補註解這種簡單事（殺雞用牛刀、既慢又耗額度）；同時務必附上重現條件或錯誤線索。",
+            compare: "/boost 專注在「單一難題的深度推理與驗證」；如果是工作量大、需要分頭寫程式與寫文件的工程，應該選 /teamwork 或 /swarm。"
+          }
+        },
+        {
+          id: "teamwork",
+          name: "/teamwork <task>",
+          alias: "多代理團隊",
+          badge: "付費方案",
+          badgeClass: "badge-caveat",
+          category: "斜線指令",
+          summary: "派出一支可跨任務協作的專業 AI 團隊，分頭處理大型開發、系統搬遷或深度研究。",
+          when: "要一口氣完成「改程式＋補測試＋更新說明文件」這種跨面向的大型專案任務。",
+          prompt: "/teamwork 請幫我把這份專案的使用手冊整理成結構清楚的文件網站，同時補上常見問題集與可執行的範例腳本，最後幫我檢查所有連結與排版都正常。",
+          note: "在 Prompt 裡條列好需要哪些交付成果，團隊分工會最順暢。",
+          advanced: {
+            prompt: "/teamwork 請幫我們把整套後端 API 從舊版同步請求改寫為非同步架構，同時更新對應的型別檢查、整合測試與部署文件中的環境變數說明，並確保既有 API 回傳格式完全相容，完成後輸出變更摘要與測試報告。",
+            pitfalls: "付費方案限定；且團隊啟動成本高，如果只是改一兩個檔案的小需求，用一般對話或 /plan 會更快更省。",
+            compare: "/teamwork 是官方完整支援 IDE/App/CLI 的長時團隊專案模式；/swarm 則為全方案可用但偏向單次多檔平行派工（且在 IDE 無專屬看板）。"
+          }
+        }
+      ]
+    },
+    {
+      id: "cmd-tools",
+      title: "3. 瀏覽器、排程與旁支提問",
+      description: "協助驗證前端畫面、設定定時檢查，或在不打斷主線的情況下快速問問題。",
+      items: [
+        {
+          id: "browser",
+          name: "/browser <task>",
+          alias: "瀏覽器子代理",
+          badge: "官方支援",
+          badgeClass: "badge-support",
+          category: "斜線指令",
+          summary: "讓 AI 真的打開 Chrome 瀏覽器幫你點按鈕、看網頁畫面、檢查有沒有破版並截圖回報。",
+          when: "剛做完一個網頁、表單或報表頁，想確認在電腦與手機上實際打開正不正常。",
+          prompt: "/browser 請幫我打開 http://127.0.0.1:8080/ ，點看看「深色模式切換」跟「搜尋框」，確認畫面都能正常切換、沒有破版或錯誤訊息。",
+          note: "不必自己當人肉測試員，寫好檢查清單交給 /browser 跑一輪最省事。",
+          advanced: {
+            prompt: "/browser 請打開 http://127.0.0.1:8080/ ，依序驗證：(1) 切換到手機寬度 375px 檢查是否有橫向卷軸；(2) 開啟 Ctrl+K 搜尋並輸入「/plan」確認能跳轉定位；(3) 檢查 Console 與 Network 有無錯誤，若有異常請截圖並指出發生步驟。",
+            pitfalls: "要讓瀏覽器連得上本機網頁，必須先把本機伺服器跑起來（或提供可開啟的本機檔案／公開網址）；此外瀏覽器子代理遇到登入驗證碼會停下請你手動處理。",
+            compare: "純靜態看 HTML/CSS 程式常常漏掉執行期 JS 報錯或真實排版重疊；/browser 能做真正的黑箱互動驗收。"
+          }
+        },
+        {
+          id: "schedule",
+          name: "/schedule <when> <task>",
+          alias: "計時器 / Cron 排程",
+          badge: "官方支援",
+          badgeClass: "badge-support",
+          category: "斜線指令",
+          summary: "設定一個倒數計時或固定時間鬧鐘，時間到了自動在這段對話裡喚醒 AI 幫你做事。",
+          when: "跑了一個需要 10 分鐘的下載或測試，想讓 AI 時間到自動去看結果並整理給你。",
+          prompt: "/schedule \"in 10m\" 請幫我確認剛才背景跑的測試腳本是不是已經結束了，如果完成了就摘要結果給我；還在跑就告訴我目前的進度。",
+          note: "支援像 \"in 10m\" 這種倒數寫法，也支援標準的 cron 定時語法。",
+          advanced: {
+            prompt: "/schedule \"in 15m\" 請檢查 logs/build_latest.log 是否已出現完成標記或最終退出狀態；若失敗請抓出最後 40 行關鍵錯誤並提出修復建議，若仍在執行請回報目前階段。",
+            pitfalls: "/schedule 綁定在「目前這段對話」內喚醒；如果關掉對話或離開工作階段，且沒設為獨立自動化，便不會繼續在背景執行。",
+            compare: "若需要每天固定背景巡檢且獨立於單一對話之外（例如每日摘要），App 版專屬的 /automation 更合適；臨時倒數或對話內定時則用 /schedule。"
+          }
+        },
+        {
+          id: "btw",
+          name: "/btw <query>",
+          alias: "旁支提問",
+          badge: "官方支援",
+          badgeClass: "badge-support",
+          category: "斜線指令",
+          summary: "在主任務進行到一半時「順手插話問個小問題」，不會打斷原本的工作，也不會亂入主對話紀錄。",
+          when: "AI 正在專心幫你重構檔案，你突然想查某個設定檔路徑或函式叫什麼名字。",
+          prompt: "/btw 順便問一下，我們專案裡負責設定字型的 CSS 檔案是放在哪一個資料夾？",
+          note: "唯讀不改檔、不佔主線思路，最適合臨時想到的小問題。",
+          advanced: {
+            prompt: "/btw 幫我快速確認 config.example.env 裡的 MAX_SESSIONS 預設上限是多少，以及對應的 Python 參數名稱寫在 server 哪一支檔案（僅查詢，勿修改任何檔案或中斷主任務）。",
+            pitfalls: "/btw 是唯讀分支，不要在 /btw 裡下達「幫我順便改寫某個檔案」的要求；需要改檔的任務請留給主線或等目前回合結束。",
+            compare: "不用另外新開一個視窗重頭解釋背景（因為 /btw 會繼承當前對話的唯讀視角），又比直接插話打斷主線安全得多。"
+          }
+        }
+      ]
+    },
+    {
+      id: "cmd-custom",
+      title: "4. 客製化與套件擴充",
+      description: "把團隊規則長期保存下來，或擴充 Antigravity 的規則、Skills、Hooks 與 Plugins。",
+      items: [
+        {
+          id: "learn",
+          name: "/learn [instruction]",
+          alias: "記憶習慣與規則",
+          badge: "官方支援",
+          badgeClass: "badge-support",
+          category: "斜線指令",
+          summary: "把你剛才糾正過 AI 的習慣或專案規矩，整理成一份長期備忘（Rule 或 Skill），以後開新對話都會自動記得。",
+          when: "受夠了每次開新對話都要重複交代「回覆請用繁體中文」、「不要動到哪個資料夾」的時候。",
+          prompt: "/learn 請把我剛才提醒你的「這份專案的教學文件都要同時維持 Markdown 版與網頁版內容一致」記下來，整理成一條專案規則讓我確認後存檔。",
+          note: "它會先給你審閱提案內容，確認沒寫錯才真正存成檔案。",
+          advanced: {
+            prompt: "/learn 請把「修改 src/web/ 前端後必須執行 python3 scripts/build_extension.py 同步到瀏覽器擴充目錄，絕不可直接手改 dist/extension/ 產物」濃縮成簡潔的專案 Rule（50 字內摘要觸發條件與強制步驟），給我確認後寫入 .agents/rules/。",
+            pitfalls: "所有載入的 Rules 與 Skills 都有各自 20,000 tokens 的共享總預算；寫得太囉唆或把整段聊天都存進去，容易擠掉其他重要規則（觸發預算裁剪）。",
+            compare: "單純一句「永遠記住某件事」用 /learn 存成 Rule 最快；若包含多步驟標準流程與附帶腳本，則應該存成 Skill。"
+          }
+        },
+        {
+          id: "agy-customizations",
+          name: "/agy-customizations [request]",
+          alias: "客製化參考指南",
+          badge: "官方支援",
+          badgeClass: "badge-support",
+          category: "斜線指令",
+          summary: "讓 AI 先翻閱 Antigravity 官方的客製化說明書，再幫你建立或檢查 Rules、Skills、Hooks 或 MCP 設定。",
+          when: "想設定「每次改完程式自動檢查格式（Hook）」，或寫了自己的 Skill 卻發現沒生效時。",
+          prompt: "/agy-customizations 我想幫這個專案設定一個規則或小工具，讓 AI 每次改完 Python 檔案後自動幫我檢查語法格式，請先告訴我該放哪裡、怎麼設定。",
+          note: "先載入官方規範再動手，才不會把路徑或設定檔欄位猜錯。",
+          advanced: {
+            prompt: "/agy-customizations 請先檢查目前專案與全域目錄的 Rules、Skills、hooks.json 與 mcp_config.json 載入優先序，我想在 hooks.json 新增一個 post-edit hook 自動執行 ruff check，請提供符合最新 1.1.0 規範的設定方案並於確認後建立。",
+            pitfalls: "不要憑舊版記憶把設定寫進已棄用的 .agents/workflows/；透過 /agy-customizations 會讀取最新探索路徑與優先權規則。",
+            compare: "想把剛聊到的心得存起來用 /learn；要從頭設計複雜的 Hook、MCP 或跨層級 Rule 架構則用 /agy-customizations。"
+          }
+        },
+        {
+          id: "plugin",
+          name: "/plugin",
+          alias: "別名 /plugins",
+          badge: "官方支援",
+          badgeClass: "badge-support",
+          category: "斜線指令",
+          summary: "查看、開關或尋找外部擴充插件（例如串接 Google Docs、Google Sheets、Figma 或 Cloudflare）。",
+          when: "想知道目前裝了哪些插件，或想問有沒有工具可以直接連上雲端文件與設計稿。",
+          prompt: "/plugin 請幫我看看現在已經裝了哪些插件，另外如果我想讓 AI 直接讀取 Google Sheets 試算表，有推薦的官方插件嗎？",
+          note: "基於安全設計，AI 只會推薦官方卡片讓你自己點加入，不會擅自幫你安裝。",
+          advanced: {
+            prompt: "/plugin 請列出目前本機已安裝且啟用中的 plugins，檢查是否有重複功能或衝突的 MCP 工具；若我想把專案內的 3 個自訂 Skills 與規則打包成團隊可分享的內部 plugin，請說明目錄結構與 manifest 寫法。",
+            pitfalls: "不要嘗試請 AI 用指令幫你繞過 Marketplace 卡片自己偷裝插件；官方規範由使用者自行從卡片啟用與登入授權。",
+            compare: "/plugin 偏向「整包功能的安裝與 Marketplace 查找」；單一專案內部規則或腳本通常放在 .agents/ 下即可。"
+          }
+        }
+      ]
+    },
+    {
+      id: "cmd-quota",
+      title: "5. 配額查詢（部分 IDE 擴充套件）",
+      description: "在沒有獨立狀態列面板的編輯器擴充套件中快速確認模型剩餘額度。",
+      items: [
+        {
+          id: "usage",
+          name: "/usage",
+          alias: "別名 /quota（JetBrains / Android Studio / Zed / Xcode）",
+          badge: "部分 IDE 支援",
+          badgeClass: "badge-ide",
+          category: "斜線指令",
+          summary: "快速看目前模型額度還剩多少（支援 JetBrains、Android Studio、Zed、Xcode；VS Code 與獨立版 IDE 可直接看介面）。",
+          when: "準備開始大工程前，先看一下模型額度會不會做到一半不夠用。",
+          prompt: "/usage 請幫我查一下目前的模型使用額度還剩多少，如果高階模型快滿了，建議我這回合先換哪個比較省？",
+          note: "在 Antigravity IDE 獨立版與 VS Code 裡通常直接看介面狀態列即可。",
+          advanced: {
+            prompt: "/usage 檢視目前帳號各等級模型的剩餘配額百分比與重置時間；若高階推理模型額度低於 20%，請評估目前任務複雜度是否可降階改用較輕量模型處理例行測試修復。",
+            pitfalls: "在 Antigravity IDE 與 VS Code 擴充套件中不一定提供這個斜線指令（因為介面已有專屬顯示）；遇到無反應時請直接看右下角或側邊欄額度面板。",
+            compare: "CLI 也有同名 /usage 與終端機子指令 agy usage，功能完全一致。"
+          }
+        }
+      ]
+    }
+  ],
+
+  skillGroups: [
+    {
+      id: "skill-dev",
+      title: "1. 開發、GitHub 與系統設定",
+      description: "處理 GitHub 權限操作、客製化系統規範、Plugin 打包與官方文件查詢。",
+      items: [
+        {
+          id: "skill-github",
+          name: "permissioned-github",
+          alias: "Git / gh 操作規範",
+          badge: "內建 Skill",
+          badgeClass: "badge-skill",
+          category: "內建 Skills",
+          summary: "安全地用 Git 和 GitHub（例如檢查修改差異、準備 Pull Request 草稿），遇到沒權限的地方會老實請你授權。",
+          when: "準備把改好的程式碼推上 GitHub 或請 AI 幫你寫 PR 說明時，不需特別喊名稱就會自動啟用。",
+          prompt: "請幫我看看我這個分支跟主線 main 差了哪些修改，並幫我擬一份清楚的 Pull Request 標題和說明草稿給我確認。",
+          note: "在送出 PR 前多加一句「草稿先給我看」，就能先檢查內容再正式發布。",
+          advanced: {
+            prompt: "請先確認 git status 與 git log main..HEAD 的實際提交差異，確認沒有敏感檔案或測試遺漏後，使用 gh pr create 幫我建立到 origin 的 Draft PR（標題與說明先讓我審閱，且絕對不可 force-push 或推送到上游 repo）。",
+            pitfalls: "在沙盒環境執行 gh 遇到認證或網路限制時，Skill 會規範代理誠實回報並申請權限，不會（也不應）嘗試繞過權限檢查。",
+            compare: "一般看本機檔案差異不需要它；只要涉及與 GitHub 遠端互動（PR、Issue、gh CLI）就會觸發此規範。"
+          }
+        },
+        {
+          id: "skill-custom",
+          name: "agy-customizations",
+          alias: "Rules / Skills / Hooks 架構指南",
+          badge: "內建 Skill",
+          badgeClass: "badge-skill",
+          category: "內建 Skills",
+          summary: "當你想幫自己或團隊訂製「專屬 AI 技能（Skill）」或專案規則時，提供最標準的寫法與結構。",
+          when: "每次都要做同一套固定流程（像寫週報、審查文件），想教 AI 學會這套標準作業程序時。",
+          prompt: "我想幫團隊做一個「自動整理會議週報」的專屬 Skill，請先教我檔案要建在哪裡、內容結構怎麼寫，並幫我建一個範本。",
+          note: "用白話描述你想教會 AI 的流程，它就會幫你套進標準 Skill 結構。",
+          advanced: {
+            prompt: "我想在 .agents/skills/weekly-report/ 建立一個可攜式的 Skill。請依循 Agent Skills 開放標準（name <= 64 字元、description <= 1024 字元並加上 negative triggers、主體控制在 500 行內並把長範本拆到 references/）幫我建構完整目錄。",
+            pitfalls: "SKILL.md 主文過長（超過 24,000 bytes 或 800 行）會被截斷，且 description 寫得太肥會佔用 20,000-token 的總客製化預算，導致其他 Skill 被優先剔除。",
+            compare: "跟斜線指令 /agy-customizations 是同一套知識來源；當你在自然語言裡討論建立 Skill/Rule 時會自動載入。"
+          }
+        },
+        {
+          id: "skill-plugin",
+          name: "plugin",
+          alias: "Plugin 封裝與管理",
+          badge: "內建 Skill",
+          badgeClass: "badge-skill",
+          category: "內建 Skills",
+          summary: "把你做好的一堆 Skills、Rules 和小工具打包成「一鍵開關」的套件，方便分享給同事或管理開關。",
+          when: "自己累積了兩三個好用的專案 Skill，想整包帶去別的專案或分享給團隊時。",
+          prompt: "我在 .agents/ 底下寫了兩個實用的工作 Skill，想把它們打包成一個可隨時開關的 Antigravity Plugin 分享給同事，請幫我建立完整結構。",
+          note: "打包成 Plugin 的最大好處是可逆性高：一鍵停用就能全部關掉，不留殘骸。",
+          advanced: {
+            prompt: "請檢查我專案下的 .agents/skills/ 與 .agents/rules/，幫我封裝成符合最新規範的 Plugin 目錄結構（包含 plugin.json、命名空間前綴檢查、README 與負面觸發確認），並說明如何在本機測試啟用與停用。",
+            pitfalls: "Plugin 內的名稱與指令會帶入命名空間；建立前要確認沒有與既有全域或內建 Skill 衝突，且不要把本機密碼寫進套件內。",
+            compare: "單一專案自己用直接放 .agents/ 即可；需要跨專案複用、版本管理或整組開關時再打包成 Plugin。"
+          }
+        },
+        {
+          id: "skill-guide",
+          name: "antigravity-guide",
+          alias: "官方百科導覽",
+          badge: "內建 Skill",
+          badgeClass: "badge-skill",
+          category: "內建 Skills",
+          summary: "內建的 Antigravity 官方使用百科，任何關於介面功能、設定檔在哪或怎麼操作都可以問它。",
+          when: "忘記某個快捷鍵、不清楚設定寫在專案還是個人目錄比較優先，或想看最新功能變化時。",
+          prompt: "請幫我查一下 Antigravity 官方說明裡，IDE 版、App 版跟 CLI 版分別支援哪些不同的功能，設定檔各自放在哪裡？",
+          note: "不用出去 Google 找過時部落格，直接在對話問就能查離線與官方即時文件。",
+          advanced: {
+            prompt: "請查閱 Antigravity 官方文件（包含 ~/.gemini/antigravity/ 與官方 sitemap .md 文件），說明專案層級 .agents/rules 與個人全域 ~/.gemini/config/rules 的載入優先順序、覆蓋規則以及最近 changelog 中的 IDE 相關更新。",
+            pitfalls: "App 與 CLI 更新很快，遇到極新的設定鍵值時記得提醒代理連網讀取官方對應 .md 文件（例如 docs/cli/reference.md 或 docs/changelog.md），不要只靠舊印象回答。",
+            compare: "在 App 與 CLI 也可直接輸入 /antigravity-guide；在 IDE 中則透過自然語言提問 Antigravity 使用方式自動觸發此 Skill。"
+          }
+        }
+      ]
+    },
+    {
+      id: "skill-migrate",
+      title: "2. 設定遷移與文件產出",
+      description: "從其他 AI 工具無痛搬家，或直接製作與檢查 Office / PDF 交付文件。",
+      items: [
+        {
+          id: "skill-migrate-agent",
+          name: "migrate-agent-settings",
+          alias: "跨工具設定匯入",
+          badge: "內建 Skill",
+          badgeClass: "badge-skill",
+          category: "內建 Skills",
+          summary: "把你在 Cursor、Claude Code、Codex 或 Gemini CLI 用習慣的規則、指令與工具設定，一次搬來 Antigravity。",
+          when: "以前在別的 AI 編輯器調教過一整套順手的工作流，不想從零重寫的時候。",
+          prompt: "我之前在 Cursor 和 Claude Code 有整理一套寫程式規範跟常用設定，想整個搬過來 Antigravity 用，請幫我掃描並匯入打包成一個可開關的 Plugin。",
+          note: "匯入後會變成單一獨立 Plugin，萬一不習慣隨時一鍵關閉即可。",
+          advanced: {
+            prompt: "請掃描我電腦上的 Claude Code（~/.claude/、CLAUDE.md）與 Cursor（.cursor/rules）設定，把裡面的 MCP 伺服器、自訂指令與規範檔匯入成一個名為 my-migrated-setup 的 Antigravity Plugin（位於 ~/.gemini/config/plugins/my-migrated-setup/），匯入前先列清單讓我確認有哪些項目可對應轉寫。",
+            pitfalls: "這支 Skill 專門做「從其他代理工具遷移過來」；如果是要從零建立新 Plugin 或是從 Marketplace 裝現成插件，應該改用 plugin skill。",
+            compare: "搬家外部工具設定用 migrate-agent-settings；把 Antigravity 自己舊版的 .agents/workflows/*.md 升級成 Skill 則用 migrate-workflows。"
+          }
+        },
+        {
+          id: "skill-migrate-wf",
+          name: "migrate-workflows",
+          alias: "舊版 Workflow 遷移",
+          badge: "內建 Skill",
+          badgeClass: "badge-skill",
+          category: "內建 Skills",
+          summary: "幫忙檢查資料夾裡還有沒有舊版的 workflow 設定檔，自動幫你升級成新版標準 Skill 並把舊檔收好。",
+          when: "打開以前建的專案時，發現裡面還留著舊版 .agents/workflows/ 資料夾。",
+          prompt: "請幫我檢查這個專案裡有沒有舊版的 workflows 設定檔，有的話幫我轉換成新版 Skills，並把舊檔好好封存起來。",
+          note: "舊檔不會直接被暴力刪掉，而是安全封存並附上前後對照清單。",
+          advanced: {
+            prompt: "請掃描全域目錄與目前專案下的 .agents/workflows/*.md（含 _agents/workflows/*.md），將每支舊 workflow 遷移為獨立的 SKILL.md，把原檔移至封存目錄，並列出遷移前後的檔名與觸發條件對照表。",
+            pitfalls: "執行前確認該目錄沒有正在進行的 Git 未提交變更，避免和原本的檔案異動混在一起。",
+            compare: "只針對 Antigravity 舊版 workflows/*.md 升級；若是動態 Python 多代理腳本（run_workflow）則是完全不同的 /run-workflow 指令。"
+          }
+        },
+        {
+          id: "skill-docs",
+          name: "document_deliverables",
+          alias: "Office 與 PDF 產出",
+          badge: "內建 Skill",
+          badgeClass: "badge-skill",
+          category: "內建 Skills",
+          summary: "幫你直接做出 Word（.docx）、Excel（.xlsx）、簡報（.pptx）或 PDF，而且會自己檢查排版有沒有切到字。",
+          when: "要把會議筆記、實驗數據 CSV 或專案報告變成可以直接寄給主管／客戶的正式 Office 檔時。",
+          prompt: "我用 + 夾帶了一張「本月開銷明細.csv」，請幫我做成一份乾淨好讀的「本月報表.xlsx」，要有分類加總表格（請用 Excel 公式計算），產出後幫我檢查排版正不正常。",
+          note: "它會盡量用真正的試算表公式算加總，而不是寫死一個數字進去。",
+          advanced: {
+            prompt: "請根據我透過 + 夾帶的「專案測試紀錄.csv」與現有範本，直接在原範本上填入數據生成「專案驗收摘要.xlsx」，所有統計欄位必須使用 Excel 公式（SUM / AVERAGE / COUNTIF）而非寫死數值；同時轉出一份「驗收摘要.pdf」並以工具視覺檢查每一頁渲染畫面確認無文字重疊或表格截斷。",
+            pitfalls: "單純的 Markdown、JSON、CSV 或互動式 HTML 網頁不需要這支 Skill；另外若已有公司公版 .xlsx/.docx/.pptx 範本，務必一併用 + 附上請它「就地編輯範本」而非重畫。",
+            compare: "想做出正式列印或寄給客戶的 Office / PDF 用 document_deliverables；想在瀏覽器互動操作、搜尋與複製則做成純靜態 HTML（如本導覽站）。"
+          }
+        }
+      ]
+    },
+    {
+      id: "skill-conv",
+      title: "3. 本機對話管理",
+      description: "透過本機 HTTP+JSON 介面整理、歸檔或檢索歷史對話。",
+      items: [
+        {
+          id: "skill-conversations",
+          name: "conversations",
+          alias: "本機對話程式化管理",
+          badge: "內建 Skill",
+          badgeClass: "badge-skill",
+          category: "內建 Skills",
+          summary: "幫你查看、整理、重新命名、釘選、封存或刪除本機累積的 Antigravity 對話紀錄。",
+          when: "對話越開越多找不到以前那串，想把練習用的舊對話批次整理封存起來時。",
+          prompt: "請幫我列出最近 10 個 Antigravity 對話的標題，並把標題寫著「測試」的舊對話找出來列清單給我看，等我確認後再幫我封存。",
+          note: "在請 AI 封存或刪除任何對話前，一定要先要求「列清單讓我確認」。",
+          advanced: {
+            prompt: "請透過本機對話管理 API 列出最近 20 筆對話的 ID、標題、工作區路徑與最後狀態，依照所屬專案分組整理給我看；針對超過兩週且標題含 test 或 scratch 的對話先標記為「建議封存候選」，經我明確核准後再批次呼叫封存。",
+            pitfalls: "刪除對話是不可逆動作，絕對不要沒確認就讓腳本直接批次 delete；平時優先用 archive（封存）或 tag 分類更安全。",
+            compare: "若要在對話中「引用」舊對話內容，句中直接用 @ 即可；若要「管理／整理／封存」一整批對話清單，才會用到 conversations skill。"
+          }
+        }
+      ]
+    }
+  ],
+
+  advancedNoUiItems: [
+    {
+      id: "swarm",
+      name: "/swarm <task>",
+      alias: "IDE 可觸發，無專屬監控看板",
+      badge: "IDE 無專屬 UI",
+      badgeClass: "badge-caveat",
+      category: "進階無 UI 指令",
+      summary: "派出一組各自獨立工作的 AI 小幫手（例如一位寫程式、一位寫測試、一位當審查員），在共享訊息板上分頭並進。",
+      when: "一件大事剛好可以乾淨拆成 2～4 個互不干擾的檔案或區塊同時開工時。",
+      prompt: "/swarm 我想同時幫這三個互相獨立的網頁區塊（頁首導覽、搜尋視窗、速查表過濾）加上檢查並補上說明文字，請各派一位小幫手負責一塊，再派一位檢查員統一驗收，完成後再一起回報給我。",
+      note: "IDE 裡雖然跑得動，但看不到即時訊息板；如果要盯進度，直接問 Coordinator 就好。",
+      advanced: {
+        prompt: "/swarm 請幫我同時重構 src/api/ 下三個互不衝突的模組（users.py、orders.py、billing.py）：各派一位 worker 負責修改與補測試（明確切分檔案所有權），再派一位 @verifier 在修改後跑完整 pytest 套件驗證相容性，過程中每個階段彙整進度回報給我。",
+        pitfalls: "IDE 沒有 App 的側邊 Swarm 面板與 CLI 的 /swarm board，若某位 worker 卡住或撞到額度限制，在 IDE 中較難第一時間察覺；且多代理平行跑非常消耗模型配額，兩個 worker 若改同一支檔案會衝突。",
+        compare: "想看完整即時看板與單一 worker 對話，建議到 Antigravity App 或在 IDE 終端機啟動 agy CLI 跑 /swarm（配 /swarm board）。"
+      }
+    },
+    {
+      id: "run-workflow",
+      name: "/run-workflow",
+      alias: "Python 多代理編排腳本",
+      badge: "IDE 無專屬 UI",
+      badgeClass: "badge-caveat",
+      category: "進階無 UI 指令",
+      summary: "讓 AI 寫一支 Python 小腳本，用程式精準控制幾十個子任務「平行處理 → 分階段過濾 → 最後彙總」。",
+      when: "要對整個專案幾十個檔案做「一模一樣的檢查」（例如逐檔檢查有沒有漏掉翻譯或失效連結）時。",
+      prompt: "/run-workflow 請幫我寫一個工作流腳本，平行檢查目前資料夾裡每一個文件檔案的標題、連結與錯字，最後彙總成一張檢查報告給我看。",
+      note: "一般 1～3 個任務用普通 subagent 就好；超過五六個高度重複的平行檢查再用它。",
+      advanced: {
+        prompt: "/run-workflow 請先讀取 run-workflow skill 規範，撰寫一支 Python workflow 腳本平行掃描 src/ 底下的所有模組，分別檢查未關閉的檔案句柄與潛在 race condition，並在第二階段交叉驗證後彙總成依嚴重度排序的報告。",
+        pitfalls: "與 /swarm 一樣，在 IDE 觸發後只能看到腳本執行狀態與最終回傳，沒有 App / CLI 專屬的階段視覺化檢視；另外簡單單一委託不應濫用 workflow。",
+        compare: "工作步驟有固定程式碼管線、需要大量 fan-out 與資料彙整時用 /run-workflow；需要各角色在訊息板上靈活對話討論與互審時用 /swarm。"
+      }
+    }
+  ],
+
+  editorFeatures: [
+    {
+      id: "ide-tab",
+      name: "Antigravity Tab",
+      alias: "Autocomplete / Supercomplete / Tab to Jump / Tab to Import",
+      badge: "IDE 專屬",
+      badgeClass: "badge-ide",
+      category: "IDE 編輯器操作",
+      summary: "打程式時在游標處主動浮現灰字建議，按一下 Tab 就幫你補完下一行、補上 import，甚至跳到下一個要改的地方。",
+      when: "平時自己寫程式或寫設定檔，只要先寫一行白話註解告訴它你想寫什麼功能，停頓半秒就能接下去。",
+      prompt: "# 寫一個小函式：把使用者的英文名字去掉前後空白，並把每個單字第一個字改成大寫",
+      note: "常用按鍵：Tab 整段接受、Esc 取消、Ctrl+→（macOS 為 ⌘+→）只接受下一個字。",
+      advanced: {
+        prompt: "# 撰寫一個函式：解析 ISO-8601 時間字串，若無時區資訊則預設為 Asia/Taipei，並處理空字串與格式錯誤時回傳 None（附型別標註）",
+        pitfalls: "別在複雜多檔邏輯裡苦等 Tab 補全——Tab 強在局部接續與固定樣板（含跨行刪除的 Supercomplete）；跨檔設計請交給側邊聊天室。",
+        compare: "完全不打斷寫碼節奏的「被動式」輔助；想主動下文字指令改寫特定區塊時，改按 Ctrl+I / Cmd+I。"
+      }
+    },
+    {
+      id: "ide-inline",
+      name: "Inline Command（Ctrl+I / ⌘+I）",
+      alias: "游標處行內編輯與生成",
+      badge: "IDE 專屬",
+      badgeClass: "badge-ide",
+      category: "IDE 編輯器操作",
+      summary: "在編輯器框選一段程式按 Ctrl+I（macOS 為 ⌘+I），用一句自然語言就能原地改寫、解釋或補註解；沒框選就是在游標處生新碼。",
+      when: "只針對眼前這一個函式或這幾行排版做快速調整，不想在右側聊天室拉出一長串紀錄時。",
+      prompt: "幫這段程式碼加上清楚好懂的繁體中文註解，並把變數名稱改得更有意義。",
+      note: "修改完會在原本的位置出現紅綠對比，確認沒問題按下接受即可。",
+      advanced: {
+        prompt: "把這段多層巢狀 if/else 改寫成提前 return（early return）的結構，補齊 Python type hints 與 Google-style docstring，並保持完全相同的邊界回傳值。",
+        pitfalls: "Ctrl+I 專注在「單一檔案的選取區」，不要用它要求修改其他檔案或執行終端測試；跨檔任務請回到右側 Agent 面板。",
+        compare: "Tab 是 AI 猜你要寫什麼；Ctrl+I 是你明確下達局部改寫指令；右側欄則是多步驟協作與跑指令。"
+      }
+    },
+    {
+      id: "ide-lenses",
+      name: "Code Lenses & Diagnostic Auto-Fix",
+      alias: "函式快捷動作與錯誤一鍵修復",
+      badge: "IDE 專屬",
+      badgeClass: "badge-ide",
+      category: "IDE 編輯器操作",
+      summary: "在函式上方直接點選 Refactor / Write Tests / Explain Code，或看到紅線報錯時點燈泡一鍵請 AI 診斷並修好。",
+      when: "寫完一支函式想馬上補測試、看不懂某個類別在幹嘛，或編輯器底下出現紅色波浪底線報錯時。",
+      prompt: "請幫我修好這處紅色錯誤，但請從原本的資料格式修正，不要只用註解或 ignore 遮掉警告。",
+      note: "紅線報錯時把「不要敷衍繞過」講清楚，AI 就會從源頭修乾淨。",
+      advanced: {
+        prompt: "請診斷 Problems 面板中的這處型別不相容錯誤，從上游資料結構或介面定義補齊正確型別，禁止使用 Any、as any 或 # type: ignore 繞過，修完後重新確認診斷面板歸零。",
+        pitfalls: "有些自動修復會圖方便加上 any 或忽略註解把紅線藏起來；點選自動修復後若不滿意，可在接續對話明確禁止偷懶寫法。",
+        compare: "Code Lenses 把常見動作（重構／補測試／解釋）變成一鍵按鈕；Diagnostic Auto-Fix 則是把編譯器／Linter 錯誤訊息自動打包餵給代理。"
+      }
+    }
+  ],
+
+  references: [
+    {
+      title: "YouTube 教學影片：《別再手動翻舊紀錄了！Google Antigravity ＋、@、/ 三大符號一次打通》",
+      url: "https://youtu.be/zxs8r2C8QpI"
+    },
+    {
+      title: "網頁導覽版型參考：AI 研究工作坊（AI Research Workshop）",
+      url: "https://gemini960114.github.io/ai-workshop-research/"
+    },
+    {
+      title: "Google Antigravity 官方文件",
+      url: "https://antigravity.google/docs/"
+    },
+    {
+      title: "Slash Commands 官方總覽",
+      url: "https://antigravity.google/docs/slash-commands"
+    },
+    {
+      title: "Agent Skills 開放標準與限制說明",
+      url: "https://antigravity.google/docs/skills"
+    }
+  ]
+};
