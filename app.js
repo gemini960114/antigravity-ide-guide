@@ -278,6 +278,25 @@
         advanced: null
       });
     }
+    if (DATA.comboPlaybook && DATA.comboPlaybook.stages) {
+      DATA.comboPlaybook.stages.forEach(function (st) {
+        list.push({
+          id: st.id,
+          chapterId: "advanced-no-ui",
+          category: "多代理進階指令",
+          title: st.title,
+          name: st.stepLabel + "：" + st.title.split("：")[0],
+          alias: "三階段黃金組合技",
+          badge: st.stepLabel,
+          badgeClass: "badge-support",
+          summary: st.summary,
+          when: st.when,
+          note: st.note,
+          prompt: st.prompt,
+          advanced: null
+        });
+      });
+    }
     DATA.editorFeatures.forEach(function (item) {
       list.push(Object.assign({ chapterId: "editor-features" }, item));
     });
@@ -838,6 +857,35 @@
     );
   }
 
+  function renderComboPlaybook() {
+    var cp = DATA.comboPlaybook;
+    if (!cp) return "";
+    var stagesHtml = (cp.stages || []).map(function (st) {
+      return (
+        '<article class="quickstart-step" id="item-' + escapeHtml(st.id) + '">' +
+          '<div class="quickstart-step-head">' +
+            '<span class="step-pill">' + escapeHtml(st.stepLabel) + '</span>' +
+            '<h3 style="margin:0;font-size:17px;">' + escapeHtml(st.title) + '</h3>' +
+          '</div>' +
+          '<p class="feature-summary">' + escapeHtml(st.summary) + '</p>' +
+          renderPromptBox(st.prompt, "直接複製執行的接力 Prompt") +
+          '<p class="feature-when" style="margin:10px 0 4px;"><strong>什麼時候用：</strong>' + escapeHtml(st.when) + '</p>' +
+          '<p class="feature-note" style="margin:0;"><strong>重點提醒：</strong>' + escapeHtml(st.note) + '</p>' +
+        '</article>'
+      );
+    }).join("");
+
+    return (
+      '<h2 class="section-heading" id="sec-combo-playbook">' + escapeHtml(cp.title) + '</h2>' +
+      '<p class="section-desc">' + escapeHtml(cp.intro) + '</p>' +
+      '<div class="callout is-amber">' +
+        '<strong>' + escapeHtml(cp.warningTitle) + '</strong>' +
+        escapeHtml(cp.warningBody) +
+      '</div>' +
+      stagesHtml
+    );
+  }
+
   function renderAdvancedNoUiChapter() {
     var chapter = getChapter("advanced-no-ui");
     var cardsHtml = DATA.advancedNoUiItems.map(function (item) {
@@ -851,6 +899,7 @@
       '</header>' +
       renderMultiAgentSelector() +
       renderSwarmDemoShowcase() +
+      renderComboPlaybook() +
       '<div class="callout is-amber">' +
         '<strong>官方文件標示 vs 獨立版 Antigravity IDE 實測差異</strong>' +
         '依據 Antigravity 官方文件，<code>/swarm</code> 與 <code>/run-workflow</code> 正式列為 <strong>Antigravity App 與 Antigravity CLI</strong> 支援（App 具備側邊 Swarm 看板，CLI 具備 <code>/swarm board</code> 與 <code>Alt+S</code>）；但在<strong>獨立版 Antigravity IDE</strong> 實測已可直接執行 <code>/swarm</code>（與呼叫 <code>/run-workflow</code>）並流暢啟動。若你使用第三方 IDE 擴充套件（VS Code / JetBrains 等）而無法觸發，請在內建終端機執行 <code>agy</code>，或以支援 ACP 的編輯器連接 <code>agy acp</code>。' +
@@ -1185,8 +1234,11 @@
     if (pathPart === "sec-samples-pack" || pathPart === "sec-warmup" || pathPart === "sec-vitepress-templates" || pathPart === "sec-dayzero") {
       return { chapterId: "quickstart", targetId: pathPart, openAdvanced: openAdv };
     }
-    if (pathPart === "sec-multi-agent" || pathPart === "sec-swarm-demo" || pathPart === "sec-advanced-list" || stripped === "multi-agent-matrix" || pathPart.indexOf("swarm-role-") === 0) {
-      return { chapterId: "advanced-no-ui", targetId: stripped === "multi-agent-matrix" ? "item-multi-agent-matrix" : pathPart, openAdvanced: openAdv };
+    if (pathPart === "sec-multi-agent" || pathPart === "sec-swarm-demo" || pathPart === "sec-combo-playbook" || pathPart === "sec-advanced-list" || stripped === "multi-agent-matrix" || pathPart.indexOf("swarm-role-") === 0 || stripped.indexOf("combo-stage-") === 0) {
+      var advTarget = stripped === "multi-agent-matrix"
+        ? "item-multi-agent-matrix"
+        : (stripped.indexOf("combo-stage-") === 0 ? "item-" + stripped : pathPart);
+      return { chapterId: "advanced-no-ui", targetId: advTarget, openAdvanced: openAdv };
     }
     if ((DATA.multiAgentCards || []).some(function (c) { return c.id === pathPart; })) {
       return { chapterId: "advanced-no-ui", targetId: pathPart, openAdvanced: openAdv };
@@ -1390,6 +1442,22 @@
           prompt: "",
           advanced: null
         });
+      });
+    }
+
+    if (DATA.comboPlaybook) {
+      var cp = DATA.comboPlaybook;
+      extras.push({
+        id: "sec-combo-playbook",
+        chapterId: "advanced-no-ui",
+        category: "黃金組合技",
+        name: cp.title,
+        alias: "組合技 接力 混用 /boost /swarm /plan /grill-me",
+        summary: cp.intro,
+        when: cp.warningTitle + "：" + cp.warningBody,
+        note: "",
+        prompt: "",
+        advanced: null
       });
     }
 
