@@ -31,6 +31,7 @@ python3 -m http.server 8080
 
 ## 參考來源
 
-- 教學影片：YouTube《[別再手動翻舊紀錄了！Google Antigravity ＋、@、/ 三大符號一次打通](https://youtu.be/zxs8r2C8QpI)》
+- 教學影片（`+`、`@`、`/` 符號實戰）：YouTube《[別再手動翻舊紀錄了！Google Antigravity ＋、@、/ 三大符號一次打通](https://youtu.be/zxs8r2C8QpI)》
+- 教學影片（額度雙開與全功能／多代理實戰）：YouTube《[Gemini App 跟 Antigravity 額度分開算？雙開協作＋全功能教學](https://www.youtube.com/watch?v=c2TS9O43mx4)》
 - 導覽版型參考：[AI 研究工作坊（AI Research Workshop）](https://gemini960114.github.io/ai-workshop-research/)
 - 官方文件：[Google Antigravity Docs](https://antigravity.google/docs/)

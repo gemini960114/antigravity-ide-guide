@@ -342,8 +342,8 @@
       '<p class="table-scroll-hint">提示：手機版表格可左右滑動檢視完整欄位</p>' +
 
       '<div class="callout">' +
-        '<strong>關於 /swarm 與 /run-workflow 的說明</strong>' +
-        '官方文件將 <code>/swarm</code> 與 <code>/run-workflow</code> 列為 <strong>Antigravity App 與 Antigravity CLI 專屬</strong>（IDE 需在內建終端機執行 <code>agy</code>，或透過 <code>agy acp</code> 連接才支援）；詳細說明與 IDE 內的替代方案請見「App / CLI 進階指令」章節。' +
+        '<strong>關於 /swarm 與 /run-workflow 的介面說明</strong>' +
+        '依據官方文件，<code>/swarm</code> 與 <code>/run-workflow</code> 正式列為 <strong>Antigravity App 與 Antigravity CLI</strong> 支援；但在<strong>獨立版 Antigravity IDE</strong> 實測已可直接執行 <code>/swarm</code>（與 <code>/run-workflow</code>）並流暢協作。若使用第三方 IDE 擴充套件，則可於內建終端機執行 <code>agy</code> 或連接 <code>agy acp</code>；詳細用法與多代理 5 選 1 指南請見「<a href="#advanced-no-ui" data-nav="advanced-no-ui">多代理選擇指南與進階指令</a>」。' +
       '</div>' +
 
       '<h2 class="section-heading" id="sec-refs">參考影片與官方來源</h2>' +
@@ -610,6 +610,80 @@
     );
   }
 
+  function renderDotScale(scale) {
+    var pips = "";
+    for (var i = 1; i <= scale.max; i++) {
+      pips += '<span class="dot-pip' + (i <= scale.value ? ' is-filled' : '') + '" aria-hidden="true"></span>';
+    }
+    return (
+      '<div class="ma-scale-row">' +
+        '<span class="ma-scale-label">' + escapeHtml(scale.label) + '</span>' +
+        '<span class="dot-scale" role="img" aria-label="' + escapeHtml(scale.label + ' ' + scale.value + '/' + scale.max + '：' + scale.text) + '">' +
+          pips +
+        '</span>' +
+        '<span class="ma-scale-text">' + escapeHtml(scale.text) + '</span>' +
+      '</div>'
+    );
+  }
+
+  function renderMultiAgentSelector() {
+    var cardsHtml = (DATA.multiAgentCards || []).map(function (card) {
+      var scalesHtml = (card.scales || []).map(renderDotScale).join("");
+      return (
+        '<article class="ma-card" id="' + escapeHtml(card.id) + '">' +
+          '<div class="ma-card-top">' +
+            '<div class="ma-trigger">' + escapeHtml(card.trigger) + '</div>' +
+            '<div class="ma-title-row">' +
+              '<span class="ma-name">' + escapeHtml(card.name) + '</span>' +
+              '<span class="badge ' + escapeHtml(card.badgeClass) + '">' + escapeHtml(card.badge) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<p class="ma-best-for">' + escapeHtml(card.bestFor) + '</p>' +
+          '<div class="ma-scales">' + scalesHtml + '</div>' +
+          '<div class="ma-card-foot">' +
+            '<button type="button" class="decision-row-btn ma-jump-btn" data-jump-chapter="' + escapeHtml(card.jumpChapter) + '" data-jump-item="' + escapeHtml(card.jumpItem) + '">' +
+              escapeHtml(card.jumpLabel) + ' →' +
+            '</button>' +
+          '</div>' +
+        '</article>'
+      );
+    }).join("");
+
+    var matrixRowsHtml = (DATA.multiAgentMatrix || []).map(function (row) {
+      return (
+        '<tr>' +
+          '<td><code>' + escapeHtml(row.mode) + '</code></td>' +
+          '<td>' + escapeHtml(row.bestFor) + '</td>' +
+          '<td>' + escapeHtml(row.coordination) + '</td>' +
+          '<td>' + escapeHtml(row.verification) + '</td>' +
+          '<td>' + escapeHtml(row.horizon) + '</td>' +
+          '<td>' + escapeHtml(row.planTier) + '</td>' +
+          '<td>' + escapeHtml(row.surfaces) + '</td>' +
+        '</tr>'
+      );
+    }).join("");
+
+    var isOpenAttr = state.depthMode === "advanced" ? " open" : "";
+
+    return (
+      '<h2 class="section-heading" id="sec-multi-agent">多代理這幾個，怎麼選？（5 選 1 指南）</h2>' +
+      '<p class="section-desc">先看你的需求形狀，一秒選出最省時間與額度的協作模式；相關實作與額度雙開示範可參考 YouTube 影片《<a href="https://www.youtube.com/watch?v=c2TS9O43mx4" target="_blank" rel="noopener noreferrer">Gemini App 跟 Antigravity 額度分開算？雙開協作＋全功能教學</a>》。</p>' +
+      '<div class="multi-agent-grid">' + cardsHtml + '</div>' +
+      '<details class="advanced-drawer" id="item-multi-agent-matrix"' + isOpenAttr + '>' +
+        '<summary class="advanced-drawer-summary">展開五種多代理模式詳細規格對比（協作方式、驗證機制、時間尺度、適用方案）</summary>' +
+        '<div class="advanced-drawer-body">' +
+          '<div class="table-wrap" style="margin:0;">' +
+            '<table class="doc-table">' +
+              '<thead><tr><th>模式</th><th>最適合情境</th><th>協作方式（Coordination）</th><th>驗證機制（Verification）</th><th>時間尺度（Horizon）</th><th>適用方案（Plan tier）</th><th>支援介面／IDE 備註</th></tr></thead>' +
+              '<tbody>' + matrixRowsHtml + '</tbody>' +
+            '</table>' +
+          '</div>' +
+          '<p class="table-scroll-hint" style="margin:6px 0 0;">提示：手機版表格可左右滑動檢視完整欄位</p>' +
+        '</div>' +
+      '</details>'
+    );
+  }
+
   function renderAdvancedNoUiChapter() {
     var chapter = getChapter("advanced-no-ui");
     var cardsHtml = DATA.advancedNoUiItems.map(function (item) {
@@ -621,11 +695,12 @@
         '<h1 class="doc-title">' + escapeHtml(chapter.title) + '</h1>' +
         '<p class="doc-lead">' + escapeHtml(chapter.lead) + '</p>' +
       '</header>' +
+      renderMultiAgentSelector() +
       '<div class="callout is-amber">' +
-        '<strong>為什麼不在 IDE 官方正式支援清單內？</strong>' +
-        '依據 Antigravity 官方文件，<code>/swarm</code> 與 <code>/run-workflow</code> 的正式支援介面為 <strong>Antigravity App 與 Antigravity CLI</strong>（App 具備側邊 Swarm 看板，CLI 具備 <code>/swarm board</code> 與 <code>Alt+S</code>）。若你在 IDE 裡想使用這兩個功能，請直接在 IDE 內建終端機執行 <code>agy</code>，或以支援 ACP 的編輯器連接 <code>agy acp</code>。' +
+        '<strong>官方文件標示 vs 獨立版 Antigravity IDE 實測差異</strong>' +
+        '依據 Antigravity 官方文件，<code>/swarm</code> 與 <code>/run-workflow</code> 正式列為 <strong>Antigravity App 與 Antigravity CLI</strong> 支援（App 具備側邊 Swarm 看板，CLI 具備 <code>/swarm board</code> 與 <code>Alt+S</code>）；但在<strong>獨立版 Antigravity IDE</strong> 實測已可直接執行 <code>/swarm</code>（與呼叫 <code>/run-workflow</code>）並流暢啟動。若你使用第三方 IDE 擴充套件（VS Code / JetBrains 等）而無法觸發，請在內建終端機執行 <code>agy</code>，或以支援 ACP 的編輯器連接 <code>agy acp</code>。' +
       '</div>' +
-      '<h2 class="section-heading" id="sec-advanced-list">App / CLI 進階指令與實務提醒</h2>' +
+      '<h2 class="section-heading" id="sec-advanced-list">/swarm 與 /run-workflow 實戰指令</h2>' +
       cardsHtml
     );
   }
@@ -722,7 +797,7 @@
       "三大符號",
       "斜線指令",
       "內建 Skills",
-      "App / CLI 進階指令",
+      "多代理進階指令",
       "IDE 編輯器操作"
     ];
     var chipsHtml = categories.map(function (cat) {
@@ -954,6 +1029,9 @@
     }
     if (pathPart === "sec-samples-pack" || pathPart === "sec-warmup" || pathPart === "sec-vitepress-templates" || pathPart === "sec-dayzero") {
       return { chapterId: "quickstart", targetId: pathPart, openAdvanced: false };
+    }
+    if (pathPart === "sec-multi-agent" || pathPart === "sec-advanced-list") {
+      return { chapterId: "advanced-no-ui", targetId: pathPart, openAdvanced: false };
     }
 
     return { chapterId: "overview", targetId: null, openAdvanced: false };

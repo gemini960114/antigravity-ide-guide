@@ -6,7 +6,8 @@
 - **折疊進階層（`<details>`）**：點開即可看到工程／研究實戰 Prompt、常見踩坑避雷，以及相近功能的取捨比較。
 
 > **參考資料**
-> - 影片靈感：[別再手動翻舊紀錄了！Google Antigravity ＋、@、/ 三大符號一次打通](https://youtu.be/zxs8r2C8QpI)
+> - 影片靈感（`+` / `@` / `/` 符號）：[別再手動翻舊紀錄了！Google Antigravity ＋、@、/ 三大符號一次打通](https://youtu.be/zxs8r2C8QpI)
+> - 影片教學（全功能與多代理協作）：[Gemini App 跟 Antigravity 額度分開算？雙開協作＋全功能教學](https://www.youtube.com/watch?v=c2TS9O43mx4)
 > - 導覽結構參考：[AI 研究工作坊（AI Research Workshop）](https://gemini960114.github.io/ai-workshop-research/)
 > - 官方文件：[Google Antigravity Docs](https://antigravity.google/docs/)
 
@@ -31,6 +32,7 @@
 | 等長時任務跑完，想設定倒數或固定時間自動檢查回報 | `/schedule` | 支援 `"in 10m"` 倒數或 cron 排程，時間到自動喚醒這段對話 |
 | 只想快速重構眼前框選起來的這一個函式 | `Ctrl+I` / `Cmd+I` | 原地就地改寫選取區或游標位置，不必跑到側邊聊天室繞一圈 |
 | 想把任何筆記或手冊一鍵變成「VitePress 三欄式文件導覽網站」 | 萬用網頁導覽 Prompt 範本（第 2.4 節／附錄 B） | 直接套用純靜態離線 VitePress 結構範本，雙擊就能打開預覽 |
+| 不知道該派子代理、`/boost`、`/swarm`、`/teamwork` 還是 `/run-workflow` | 多代理 5 選 1 指南（第 6.1 節） | 依任務範圍、時間尺度與是否固定腳本流程，快速選出最省額度的協作模式 |
 
 ### 1.2 三種介面定位比較（App / CLI / IDE）
 
@@ -38,9 +40,9 @@ Antigravity 三個介面共用同一套本機個人設定根目錄（`~/.gemini/
 
 | 平台 | 定位與強項 | 專屬或最完整的功能 |
 | :--- | :--- | :--- |
-| **Antigravity IDE / 擴充套件** | 邊寫程式邊協作，專注專案開發與局部編輯（涵蓋 VS Code、Visual Studio、Eclipse、JetBrains、Android Studio、Zed、Xcode） | Antigravity Tab 補全、`Ctrl+I` / `Cmd+I` 行內指令、Code Lenses、錯誤一鍵修復，以及 11 + 1 個斜線指令與 8 個內建 Skills |
-| **Antigravity App (2.0)** | 桌面多任務指揮中心，管理多個並行對話與工具面板 | `/automation` 背景自動化分頁、`/generative_ui` 互動 HTML 卡片、`/mcp-app-development`，以及 `/swarm` 側邊監控看板與 `/run-workflow` |
-| **Antigravity CLI (`agy`)** | 輕量終端機介面與腳本自動化 | `/diff`、`/codesearch`、`/context`、`/resume`、`/model`、`/voice`、`/swarm board`、`/run-workflow` 與 `agy` 子指令 |
+| **Antigravity IDE / 擴充套件** | 邊寫程式邊協作，專注專案開發與局部編輯（涵蓋獨立版 Antigravity IDE 與 VS Code、Visual Studio、Eclipse、JetBrains、Android Studio、Zed、Xcode 擴充套件） | Antigravity Tab 補全、`Ctrl+I` / `Cmd+I` 行內指令、Code Lenses、錯誤一鍵修復，以及 11 + 1 個官方列記斜線指令與 8 個內建 Skills；獨立版 Antigravity IDE 實測也可流暢跑 `/swarm` 與 `/run-workflow`（第三方擴充套件則於終端機執行 `agy` 或連接 `agy acp`） |
+| **Antigravity App (2.0)** | 桌面多任務指揮中心，管理多個並行對話與工具面板 | `/automation` 背景自動化分頁、`/generative_ui` 互動 HTML 卡片、`/mcp-app-development`，以及官方正式列記的 `/swarm` 側邊監控看板與 `/run-workflow` |
+| **Antigravity CLI (`agy`)** | 輕量終端機介面與腳本自動化 | `/diff`、`/codesearch`、`/context`、`/resume`、`/model`、`/voice`、`/swarm board`（`Alt+S`）、`/run-workflow` 與 `agy` 子指令 |
 
 ---
 
@@ -289,7 +291,7 @@ def calc(a, b, t):
   [示意範本，請替換為你自己的測試目錄] /goal 請幫我把 tests/ 目錄下所有目前失敗的單元測試找出來並逐一修復，每修完一個模組就重跑 pytest -q 驗證，同時執行 ruff check 確保沒有 lint 錯誤，直到全部測試綠燈且無新增警告為止。
   ```
 - **常見踩坑與避雷**：如果沒有寫出「可驗證的結束條件」（例如執行哪條測試指令、檢查哪項指標），代理可能會過早宣布完成，或在細節上一直兜圈消耗額度。
-- **相近功能怎麼選**：`/goal` 是單一主線代理長跑到底；如果任務屬於極難除錯的邏輯瓶頸用 `/boost`，若要拆給多個角色長期並行則用 `/teamwork`（或於 App / CLI 用 `/swarm`）。
+- **相近功能怎麼選**：`/goal` 是單一主線代理長跑到底；如果任務屬於極難除錯的邏輯瓶頸用 `/boost`，拆給多個具名角色平行分工用 `/swarm`，跨日大型專案則用 `/teamwork`（完整 5 選 1 指南見第 6.1 節）。
 
 </details>
 
@@ -332,7 +334,7 @@ def calc(a, b, t):
   [示意範本，請替換為你的遷移目標] /teamwork 請幫我們把整套後端 API 從舊版同步請求改寫為非同步架構，同時更新對應的型別檢查、整合測試與部署文件中的環境變數說明，並確保既有 API 回傳格式完全相容，完成後輸出變更摘要與測試報告。
   ```
 - **常見踩坑與避雷**：付費方案限定；啟動後會先走過第一階段範圍訪談並在 `~/teamwork_projects/{PROJECT_NAME}` 建立專屬專案，啟動成本較高，改一兩個檔案的小需求用一般對話或 `/plan` 更快更省。
-- **相近功能怎麼選**：`/teamwork` 是官方完整支援 IDE / App / CLI 的長時專案團隊模式；`/swarm` 則為 App / CLI 專屬的單次訊息板平行派工。
+- **相近功能怎麼選**：`/teamwork` 適合多里程碑、跨日大工程（內含範圍訪談與審核閘門）；若任務切得開且想單次平行完成並互審，改用 `/swarm`（完整 5 選 1 對比請見第 6.1 節）。
 
 </details>
 
@@ -687,49 +689,81 @@ Skill 不必刻意背指令——只要用自然語言描述你想做的事，�
 
 ---
 
-## 6. App / CLI 進階指令（IDE 需透過終端機或 ACP）
+## 6. 多代理選擇指南與進階指令（`/swarm`、`/run-workflow`）
 
-> 依據 Antigravity 官方文件，`/swarm` 與 `/run-workflow` 的正式支援介面為 **Antigravity App 與 Antigravity CLI**（App 具備側邊 Swarm 看板，CLI 具備 `/swarm board` 與 `Alt+S`）。若你在 IDE 裡想使用這兩個功能，請直接在 IDE 內建終端機執行 `agy`，或以支援 ACP 的編輯器連接 `agy acp`。
+> **官方文件標示 vs 獨立版 Antigravity IDE 實測**：
+> - **官方文件標示**：Google Antigravity 官方文件目前將 `/swarm` 與 `/run-workflow` 正式列為 **Antigravity App 與 Antigravity CLI** 支援（App 具備側邊 Swarm 看板，CLI 具備 `/swarm board` 與 `Alt+S` 快捷鍵）。
+> - **獨立版 Antigravity IDE 實測**：實際使用獨立版 **Antigravity IDE** 時，聊天輸入框已可直接執行 `/swarm`（與 `/run-workflow`）並流暢啟動多代理協作，不一定要切回 App 或 CLI。
+> - **第三方 IDE 擴充套件（VS Code / Visual Studio / JetBrains 等）備案**：若你在第三方編輯器擴充套件中找不到這兩個指令或缺少專用看板，請在 IDE 內建終端機執行 `agy`，或以支援 ACP 的編輯器連接 `agy acp`。
+> - **影音實戰教學**：想看這組多代理模式與全功能／額度雙開實測，推薦參考 YouTube 影片《[Gemini App 跟 Antigravity 額度分開算？雙開協作＋全功能教學](https://www.youtube.com/watch?v=c2TS9O43mx4)》。
 
-#### `/swarm <task>`
-- **白話功用**：派出一組各自獨立工作的 AI 小幫手（例如一位寫程式、一位寫測試、一位當審查員），在共享訊息板上分頭並進。
-- **什麼時候用**：在 Antigravity App 或 CLI（可在 IDE 內建終端機執行 `agy`）處理可乾淨拆成 2～4 個互不干擾檔案的平行任務時。
-- **入門自然語言 Prompt**：
-  ```text
-  /swarm [請於 Antigravity App 或 IDE 終端機啟動 agy 後執行] 我想同時幫這三個互相獨立的網頁區塊（頁首導覽、搜尋視窗、速查表過濾）加上檢查並補上說明文字，請各派一位小幫手負責一塊，再派一位檢查員統一驗收，完成後再一起回報給我。
-  ```
-- **新手重點**：官方列為 App 與 CLI 專屬指令（目前為 Preview 階段，配額消耗高）；在 IDE 建議於終端機執行 `agy` 搭配 `/swarm board`（`Alt+S`）即時監控。
+### 6.1 多代理這幾個，怎麼選？（5 選 1 速查與指標對比）
+
+面對複雜任務時，先看你的需求長什麼樣子，一秒選出最省時間與額度的模式：
+
+| 你的工作形狀 | 推薦模式 | 時間尺度（1～5） | 協作／編排規模（1～5） | 一句話原因 |
+| :--- | :--- | :--- | :--- | :--- |
+| **一件小事丟到背景做** | **子代理（Subagents）**（全方案） | `●○○○○` 秒～分鐘 | `●○○○○` 背景單線 | 程式碼搜尋、瀏覽器檢查或單一測試交給背景處理，不塞滿主對話上下文 |
+| **問題很難但範圍不大** | **`/boost`**（付費方案） | `●●○○○` 秒～小時 | `●●●●●` 多輪挑戰驗證 | 難解 Bug、併發 Race condition 或演算法瓶頸，集中火力反覆驗證 |
+| **工作量大但切得開** | **`/swarm`**（全方案 · Preview） | `●●●○○` 分鐘～小時 | `●●●●○` 訊息板互審 | 拆成多個互不干擾檔案／模組平行施工，由 `@verifier` 統一驗收 |
+| **幾小時到幾天的大工程** | **`/teamwork`**（付費方案） | `●●●●●` 小時～數天 | `●●●●●` 里程碑審核 | 先訪談鎖定規格、進獨立專案區，靠多道審核閘門穩步推進 |
+| **同一件事對很多檔案各做一次** | **`/run-workflow`**（全方案） | `●●●○○` 依批次數量 | `●●●●●` Python 扇出 | 用 Python 腳本精準控制 `parallel()`／`pipeline()` 與結構化 JSON 彙整 |
 
 <details>
-<summary>展開進階實戰、踩坑提醒與對比</summary>
+<summary>展開五種多代理模式詳細規格對比（協作方式、驗證機制、時間尺度、適用方案）</summary>
 
-- **工程／研究實戰 Prompt**：
-  ```text
-  [示意範本，於 Antigravity App 或 agy CLI 執行] /swarm 請幫我同時重構 src/api/ 下三個互不衝突的模組（users.py、orders.py、billing.py）：各派一位 worker 負責修改與補測試（明確切分檔案所有權），再派一位 @verifier 在修改後跑完整 pytest 套件驗證相容性，過程中每個階段彙整進度回報給我。
-  ```
-- **常見踩坑與避雷**：IDE 與擴充套件不在官方支援清單且缺少 Swarm 看板與 `/swarm board`；若僅單純開終端機跑 `agy` 或透過 `agy acp` 連接才具備完整體驗；此外兩位 worker 不可編輯同一支檔案。
-- **相近功能怎麼選**：在 IDE 介面裡想做多代理分工，請優先使用官方支援 IDE 的 `/teamwork`（付費方案）；若要使用全方案免費開放的 `/swarm`，建議在終端機跑 `agy` 或使用 Antigravity App。
+| 比較維度 | 子代理（Subagents） | `/boost` | `/swarm` | `/teamwork` | `/run-workflow` |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **最適合情境** | 單一聚焦的旁支任務（查程式、`/browser` 驗收、跑單一測試） | 難解 Bug、Race condition、演算法與棘手局部重構 | 可乾淨拆成獨立檔案、套件或審查軌道的平行任務 | 多里程碑專案、全倉架構遷移、系統模擬與深度研究 | 大量同質檔案平行處理、固定步驟階段管線與重複自動化 |
+| **協作方式（Coordination）** | 在背景獨立上下文執行，完成後回報給主代理（自動派發或 `@subagent`） | 編排器驅動「實作 → 挑戰找碴 → 修復 → 再驗證」多輪管線 | 協調者拆派具名 Worker（如 `@parser`）於共享訊息板同步協作 | 先做範圍訪談，由 `Sentinel` 與 `Project Orchestrator` 依里程碑分工（於 `~/teamwork_projects/`） | 主代理撰寫 Python 腳本（`parallel()` / `pipeline()`），各子代理回傳 JSON Schema 結果 |
+| **驗證機制（Verification）** | 由主代理檢查子代理回覆內容 | 獨立改進代理試圖攻破先前方案並跑真實測試，再由編排器抽檢 | 專屬 `@verifier` Worker 審查 Diff 並跑完整測試後簽核 | 每個里程碑皆設獨立 `Critic`、`Challenger`、`Auditor`、`Success Auditor` 閘門 | 由腳本控制固定「審查者 → 修復者」迴圈與第二階段交叉驗證彙總 |
+| **時間尺度（Horizon）** | 秒～分鐘 | 秒～小時 | 分鐘～小時 | 小時～數天 | 分鐘～數小時（依批次數量而定） |
+| **適用方案（Plan tier）** | 全方案 | 付費方案 | 全方案（Preview，配額消耗較快） | 付費方案 | 全方案 |
+| **支援介面與 IDE 備註** | App、CLI、IDE 擴充套件、獨立版 IDE | App、CLI、IDE 擴充套件、獨立版 IDE | 官方列 App / CLI；獨立版 Antigravity IDE 實測可順暢執行；第三方擴充套件走 `agy` / `agy acp` | App、CLI、IDE 擴充套件、獨立版 IDE | 官方列 App / CLI；獨立版 IDE 可直接呼叫（第三方擴充套件走 `agy` / `agy acp`） |
 
 </details>
 
-#### `/run-workflow`
-- **白話功用**：讓 AI 寫一支 Python 小腳本，用程式精準控制幾十個子任務「平行處理 → 分階段過濾 → 最後彙總」。
-- **什麼時候用**：在 Antigravity App 或 CLI 中，要對數十個檔案做「一模一樣的平行檢查」並彙總報告時。
+### 6.2 `/swarm` 與 `/run-workflow` 實戰指令
+
+#### `/swarm <task>`（App / CLI 官方支援 · 獨立版 IDE 實測可用）
+- **白話功用**：派出一組各自獨立工作的 AI 小幫手（例如一位寫程式、一位寫測試、一位當審查員），在共享訊息板上分頭並進。
+- **什麼時候用**：在 Antigravity App、CLI 或獨立版 Antigravity IDE 中，處理可乾淨拆成 2～4 個互不干擾檔案的平行任務時（第三方擴充套件請在終端機跑 `agy`）。
 - **入門自然語言 Prompt**：
   ```text
-  /run-workflow [請於 Antigravity App 或 agy CLI 執行] 請幫我寫一個工作流腳本，平行檢查目前資料夾裡每一個文件檔案的標題、連結與錯字，最後彙總成一張檢查報告給我看。
+  /swarm 我想同時幫這三個互相獨立的網頁區塊（頁首導覽、搜尋視窗、速查表過濾）加上檢查並補上說明文字，請各派一位小幫手負責一塊，再派一位檢查員統一驗收，完成後再一起回報給我。
   ```
-- **新手重點**：官方僅列支援 App 與 CLI；一般 1～3 個簡單委託不需用到它，超過五六個高度重複的平行檢查才划算。
+- **新手重點**：全方案免費可用（Preview 階段，配額消耗較快）。官方文件列為 App 與 CLI 支援（具側邊 Swarm 看板與 CLI `/swarm board`、`Alt+S`），實測獨立版 Antigravity IDE 也能順暢啟動；使用第三方編輯器擴充套件時，建議於終端機執行 `agy`。
 
 <details>
 <summary>展開進階實戰、踩坑提醒與對比</summary>
 
 - **工程／研究實戰 Prompt**：
   ```text
-  [示意範本，於 Antigravity App 或 agy CLI 執行] /run-workflow 請先讀取 run-workflow skill 規範，撰寫一支 Python workflow 腳本平行掃描 src/ 底下的所有模組，分別檢查未關閉的檔案句柄與潛在 race condition，並在第二階段交叉驗證後彙總成依嚴重度排序的報告。
+  [示意範本，請替換為你的模組清單] /swarm 請幫我同時重構 src/api/ 下三個互不衝突的模組（users.py、orders.py、billing.py）：各派一位 worker 負責修改與補測試（明確切分檔案所有權），再派一位 @verifier 在修改後跑完整 pytest 套件驗證相容性，過程中每個階段彙整進度回報給我。
   ```
-- **常見踩坑與避雷**：IDE 不在官方支援介面之列（除非透過 `agy acp`）；另注意不要拿它取代單一 subagent 就能解決的簡單任務。
-- **相近功能怎麼選**：工作步驟有固定程式碼管線、需要大量 fan-out 與資料彙整時用 `/run-workflow`；需要各角色在訊息板上靈活對話討論與互審時用 `/swarm`。
+- **常見踩坑與避雷**：1) 兩位 worker 不可編輯同一支檔案（除非啟用隔離工作複本）；2) 第三方 IDE 擴充套件（VS Code / JetBrains 等）不在官方清單內且缺少專用 Swarm 看板，改用終端機 `agy` 或 `agy acp` 才會有完整看板體驗。
+- **相近功能怎麼選**：單次可平行拆檔任務用全方案可用的 `/swarm`；需要跨日、先鎖定規格與專屬工作區的多里程碑工程用 `/teamwork`（付費方案）；固定步驟大量扇出腳本則用 `/run-workflow`。
+
+</details>
+
+#### `/run-workflow`（App / CLI 官方支援 · 獨立版 IDE 可直接呼叫）
+- **白話功用**：讓 AI 寫一支 Python 小腳本，用程式精準控制幾十個子任務「平行處理 → 分階段過濾 → 最後彙總」。
+- **什麼時候用**：要對數十個檔案做「一模一樣的平行檢查」，或執行固定步驟的 `parallel()` / `pipeline()` 並回傳結構化結果時。
+- **入門自然語言 Prompt**：
+  ```text
+  /run-workflow 請幫我寫一個工作流腳本，平行檢查目前資料夾裡每一個文件檔案的標題、連結與錯字，最後彙總成一張檢查報告給我看。
+  ```
+- **新手重點**：全方案可用且可將好用的 Python 工作流腳本存檔重用。官方列為 App 與 CLI 支援，獨立版 Antigravity IDE 亦可直接呼叫；一般 1～3 個簡單委託不需用到它，超過五六個高度重複的平行檢查才划算。
+
+<details>
+<summary>展開進階實戰、踩坑提醒與對比</summary>
+
+- **工程／研究實戰 Prompt**：
+  ```text
+  [示意範本，請替換為你的掃描目錄] /run-workflow 請先讀取 run-workflow skill 規範，撰寫一支 Python workflow 腳本平行掃描 src/ 底下的所有模組，分別檢查未關閉的檔案句柄與潛在 race condition，並在第二階段交叉驗證後彙總成依嚴重度排序的報告。
+  ```
+- **常見踩坑與避雷**：第三方 IDE 擴充套件不在官方支援介面之列（可改於終端機執行 `agy` 或透過 `agy acp`）；若需要各代理在過程中動態討論互審，請改用 `/swarm` 而非寫死在腳本裡；另別拿它取代單一 subagent 就能解決的簡單任務。
+- **相近功能怎麼選**：工作步驟有固定程式碼管線、需要大量 fan-out 與 JSON 結構化彙整時用 `/run-workflow`；需要各角色在訊息板上靈活對話討論與互審時用 `/swarm`。
 
 </details>
 
@@ -852,8 +886,8 @@ Skill 不必刻意背指令——只要用自然語言描述你想做的事，�
 | **內建 Skill** | `migrate-workflows` | `請幫我檢查目前專案與全域設定裡有沒有舊版的 workflows 設定檔，有的話幫我轉換成新版 Skills，並把原檔備份成 .md.bak。` |
 | **內建 Skill** | `document_deliverables`（先用 `+ → Files` 選 `samples/monthly_expenses.csv`） | `請根據我附上的這份 monthly_expenses.csv，幫我做成一份乾淨好讀的「本月報表.xlsx」，要有「明細」與「各類別加總統計」兩個分頁（統計欄請用 Excel SUMIF 公式計算），產出後幫我檢查排版正不正常。` |
 | **內建 Skill** | `conversations` | `請幫我列出最近 10 個 Antigravity 對話的標題，並把標題寫著「測試」的舊對話找出來列清單給我看，等我確認後再幫我封存。` |
-| **App / CLI 進階** | `/swarm`（於 App 或 `agy` CLI 執行） | `/swarm [請於 Antigravity App 或 IDE 終端機啟動 agy 後執行] 我想同時幫這三個互相獨立的網頁區塊（頁首導覽、搜尋視窗、速查表過濾）加上檢查並補上說明文字，請各派一位小幫手負責一塊，再派一位檢查員統一驗收，完成後再一起回報給我。` |
-| **App / CLI 進階** | `/run-workflow`（於 App 或 `agy` CLI 執行） | `/run-workflow [請於 Antigravity App 或 agy CLI 執行] 請幫我寫一個工作流腳本，平行檢查目前資料夾裡每一個文件檔案的標題、連結與錯字，最後彙總成一張檢查報告給我看。` |
+| **多代理進階** | `/swarm`（官方列 App / CLI · 獨立版 IDE 實測可用） | `/swarm 我想同時幫這三個互相獨立的網頁區塊（頁首導覽、搜尋視窗、速查表過濾）加上檢查並補上說明文字，請各派一位小幫手負責一塊，再派一位檢查員統一驗收，完成後再一起回報給我。` |
+| **多代理進階** | `/run-workflow`（官方列 App / CLI · 獨立版 IDE 可實測） | `/run-workflow 請幫我寫一個工作流腳本，平行檢查目前資料夾裡每一個文件檔案的標題、連結與錯字，最後彙總成一張檢查報告給我看。` |
 | **IDE 操作** | `Antigravity Tab`（打在 `.py` 編輯器裡，勿貼聊天室） | `# 寫一個小函式：把使用者的英文名字去掉前後空白，並把每個單字第一個字改成大寫` |
 | **IDE 操作** | `Ctrl+I` / `Cmd+I`（框選函式後按 `Ctrl+I`） | `幫這段程式碼加上清楚好懂的繁體中文註解，並把變數名稱改得更有意義。` |
 | **IDE 操作** | Diagnostic Auto-Fix | `請幫我修好這處紅色錯誤，但請從原本的資料格式或型別標註修正，不要只用註解或 ignore 遮掉警告。` |
@@ -893,8 +927,11 @@ Skill 不必刻意背指令——只要用自然語言描述你想做的事，�
 
 ## 9. 延伸閱讀與參考資源
 
-- **YouTube 實戰影片**：[別再手動翻舊紀錄了！Google Antigravity ＋、@、/ 三大符號一次打通](https://youtu.be/zxs8r2C8QpI)
+- **YouTube 實戰影片（三大符號）**：[別再手動翻舊紀錄了！Google Antigravity ＋、@、/ 三大符號一次打通](https://youtu.be/zxs8r2C8QpI)
+- **YouTube 實戰影片（額度雙開與全功能教學）**：[Gemini App 跟 Antigravity 額度分開算？雙開協作＋全功能教學](https://www.youtube.com/watch?v=c2TS9O43mx4)
 - **導覽網頁靈感**：[AI 研究工作坊（AI Research Workshop）](https://gemini960114.github.io/ai-workshop-research/)
 - **Google Antigravity 官方文件**：[https://antigravity.google/docs/](https://antigravity.google/docs/)
 - **Slash Commands 總覽**：[https://antigravity.google/docs/slash-commands](https://antigravity.google/docs/slash-commands)
+- **Swarm 多代理協作**：[https://antigravity.google/docs/swarm](https://antigravity.google/docs/swarm)
+- **Dynamic Workflows 動態工作流**：[https://antigravity.google/docs/dynamic-workflows](https://antigravity.google/docs/dynamic-workflows)
 - **Agent Skills 規範**：[https://antigravity.google/docs/skills](https://antigravity.google/docs/skills)

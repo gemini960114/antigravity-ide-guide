@@ -33,8 +33,8 @@ window.AGY_GUIDE_DATA = {
     {
       group: "進階與編輯器",
       id: "advanced-no-ui",
-      title: "App / CLI 進階指令（IDE 需透過終端機或 ACP）",
-      lead: "官方定義為 Antigravity App 與 Antigravity CLI 專屬的多代理指令；若你在 IDE 中使用，請於內建終端機啟動 agy（或透過 agy acp 連接）執行。"
+      title: "多代理選擇指南與進階指令（/swarm、/run-workflow）",
+      lead: "一次看懂子代理、/boost、/swarm、/teamwork 與 /run-workflow 怎麼選；並補充官方文件標示（App / CLI）與獨立版 Antigravity IDE 實測差異。"
     },
     {
       group: "進階與編輯器",
@@ -127,6 +127,13 @@ window.AGY_GUIDE_DATA = {
       why: "直接套用純靜態離線 VitePress 結構範本，雙擊就能打開預覽",
       chapterId: "quickstart",
       itemId: "vp-standard"
+    },
+    {
+      goal: "不知道該派子代理、/boost、/swarm、/teamwork 還是 /run-workflow",
+      recommendation: "多代理 5 選 1 指南",
+      why: "依任務範圍、時間尺度與是否固定腳本流程，一張圖卡直接選出最省額度的協作模式",
+      chapterId: "advanced-no-ui",
+      itemId: "sec-multi-agent"
     }
   ],
 
@@ -355,18 +362,18 @@ window.AGY_GUIDE_DATA = {
   platformComparison: [
     {
       surface: "Antigravity IDE / 擴充套件",
-      role: "邊寫程式邊協作，專注專案程式碼開發與局部修改（涵蓋 VS Code、Visual Studio、Eclipse、JetBrains、Android Studio、Zed、Xcode）",
-      highlights: "Antigravity Tab 補全、Ctrl+I / Cmd+I 行內指令、Code Lenses、錯誤一鍵修復，以及 11 + 1 個斜線指令與 8 個內建 Skills"
+      role: "邊寫程式邊協作，專注專案程式碼開發與局部修改（涵蓋獨立版 Antigravity IDE 與 VS Code、Visual Studio、Eclipse、JetBrains、Android Studio、Zed、Xcode 擴充套件）",
+      highlights: "Antigravity Tab 補全、Ctrl+I / Cmd+I 行內指令、Code Lenses、錯誤一鍵修復，以及 11 + 1 個官方列記斜線指令與 8 個內建 Skills；獨立版 Antigravity IDE 實測也可流暢跑 /swarm 與 /run-workflow（第三方擴充套件走 agy / agy acp）"
     },
     {
       surface: "Antigravity App (2.0)",
       role: "桌面多任務指揮中心，視覺化管理多個平行對話與工具面板",
-      highlights: "專屬 /automation、/generative_ui、/mcp-app-development，以及 /swarm 側邊監控看板與 /run-workflow"
+      highlights: "專屬 /automation、/generative_ui、/mcp-app-development，以及官方正式列記的 /swarm 側邊監控看板與 /run-workflow"
     },
     {
       surface: "Antigravity CLI (agy)",
       role: "輕量終端機介面，適合遠端 SSH 與腳本自動化",
-      highlights: "專屬 /diff、/codesearch、/context、/resume、/model、/voice、/swarm board、/run-workflow 與 agy 子指令"
+      highlights: "專屬 /diff、/codesearch、/context、/resume、/model、/voice、/swarm board（Alt+S）、/run-workflow 與 agy 子指令"
     }
   ],
 
@@ -587,7 +594,7 @@ window.AGY_GUIDE_DATA = {
           advanced: {
             prompt: "[示意範本，請替換為你自己的測試目錄] /goal 請幫我把 tests/ 目錄下所有目前失敗的單元測試找出來並逐一修復，每修完一個模組就重跑 pytest -q 驗證，同時執行 ruff check 確保沒有 lint 錯誤，直到全部測試綠燈且無新增警告為止。",
             pitfalls: "如果沒有寫出「可驗證的結束條件」（例如執行哪條測試指令、檢查哪項指標），代理可能會過早宣布完成，或在細節上一直兜圈消耗額度。",
-            compare: "/goal 是單一主線代理長跑到底；如果任務屬於極難除錯的邏輯瓶頸用 /boost，若要拆給多個角色長期並行則用 /teamwork（或於 App / CLI 用 /swarm）。"
+            compare: "/goal 是單一主線代理長跑到底；如果任務屬於極難除錯的邏輯瓶頸用 /boost，拆給多個具名角色平行分工用 /swarm，跨日大型專案則用 /teamwork（完整 5 選 1 對比見第 6 章）。"
           }
         },
         {
@@ -625,7 +632,7 @@ window.AGY_GUIDE_DATA = {
           advanced: {
             prompt: "[示意範本，請替換為你的遷移目標] /teamwork 請幫我們把整套後端 API 從舊版同步請求改寫為非同步架構，同時更新對應的型別檢查、整合測試與部署文件中的環境變數說明，並確保既有 API 回傳格式完全相容，完成後輸出變更摘要與測試報告。",
             pitfalls: "付費方案限定；啟動後會先走過第一階段範圍訪談並在 ~/teamwork_projects/{PROJECT_NAME} 建立專屬專案，啟動成本較高，改一兩個檔案的小需求用一般對話或 /plan 更快更省。",
-            compare: "/teamwork 是官方完整支援 IDE / App / CLI 的長時專案團隊模式；/swarm 則為 App / CLI 專屬的單次訊息板平行派工。"
+            compare: "/teamwork 適合多里程碑、跨日大工程（內含範圍訪談與審核閘門）；若任務切得開且想單次平行完成並互審，改用 /swarm（完整 5 選 1 對比請見第 6 章）。"
           }
         }
       ]
@@ -948,39 +955,165 @@ window.AGY_GUIDE_DATA = {
     }
   ],
 
+  multiAgentCards: [
+    {
+      id: "ma-subagent",
+      trigger: "一件小事丟到背景做",
+      name: "子代理（Subagents）",
+      badge: "全方案",
+      badgeClass: "badge-support",
+      bestFor: "程式碼搜尋、單一測試或瀏覽器檢查等小型獨立旁支任務，不塞滿主對話上下文。",
+      scales: [
+        { label: "時間尺度", value: 1, max: 5, text: "秒～分鐘" },
+        { label: "協作規模", value: 1, max: 5, text: "背景單線" }
+      ],
+      jumpChapter: "slash-commands",
+      jumpItem: "browser",
+      jumpLabel: "看瀏覽器子代理 (/browser)"
+    },
+    {
+      id: "ma-boost",
+      trigger: "問題很難但範圍不大",
+      name: "/boost",
+      badge: "付費方案",
+      badgeClass: "badge-caveat",
+      bestFor: "難解 Bug、併發 Race condition、演算法瓶頸與需要深度驗證的棘手重構。",
+      scales: [
+        { label: "時間尺度", value: 2, max: 5, text: "秒～小時" },
+        { label: "推理深度", value: 5, max: 5, text: "多輪挑戰驗證" }
+      ],
+      jumpChapter: "slash-commands",
+      jumpItem: "boost",
+      jumpLabel: "看 /boost 詳細用法"
+    },
+    {
+      id: "ma-swarm",
+      trigger: "工作量大但切得開",
+      name: "/swarm",
+      badge: "全方案 · Preview",
+      badgeClass: "badge-support",
+      bestFor: "可乾淨拆成多個互不干擾檔案、模組或審查軌道的平行任務，各角色於訊息板互審。",
+      scales: [
+        { label: "時間尺度", value: 3, max: 5, text: "分鐘～小時" },
+        { label: "平行分工", value: 4, max: 5, text: "訊息板互審" }
+      ],
+      jumpChapter: "advanced-no-ui",
+      jumpItem: "swarm",
+      jumpLabel: "看 /swarm 詳細用法"
+    },
+    {
+      id: "ma-teamwork",
+      trigger: "幾小時到幾天的大工程",
+      name: "/teamwork",
+      badge: "付費方案",
+      badgeClass: "badge-caveat",
+      bestFor: "跨多模組大改版、架構遷移、系統模擬或長時深度研究，先鎖定規格再過審核閘門。",
+      scales: [
+        { label: "時間尺度", value: 5, max: 5, text: "小時～數天" },
+        { label: "工程規模", value: 5, max: 5, text: "里程碑審核" }
+      ],
+      jumpChapter: "slash-commands",
+      jumpItem: "teamwork",
+      jumpLabel: "看 /teamwork 詳細用法"
+    },
+    {
+      id: "ma-workflow",
+      trigger: "同一件事對很多檔案各做一次",
+      name: "/run-workflow",
+      badge: "全方案",
+      badgeClass: "badge-support",
+      bestFor: "用 Python 腳本編排大量檔案平行掃描、分階段管線與結構化 JSON 彙整。",
+      scales: [
+        { label: "時間尺度", value: 3, max: 5, text: "依批次數量" },
+        { label: "編排規模", value: 5, max: 5, text: "Python 扇出" }
+      ],
+      jumpChapter: "advanced-no-ui",
+      jumpItem: "run-workflow",
+      jumpLabel: "看 /run-workflow 詳細用法"
+    }
+  ],
+
+  multiAgentMatrix: [
+    {
+      mode: "子代理（Subagents）",
+      bestFor: "單一聚焦的旁支任務（查程式、/browser 驗收、跑單一測試）",
+      coordination: "在背景獨立上下文執行，完成後回報給主代理（自動派發或 @subagent）",
+      verification: "由主代理檢查子代理回覆內容",
+      horizon: "秒～分鐘",
+      planTier: "全方案",
+      surfaces: "App、CLI、IDE 擴充套件、獨立版 Antigravity IDE"
+    },
+    {
+      mode: "/boost",
+      bestFor: "難解 Bug、Race condition、演算法與棘手局部重構",
+      coordination: "編排器驅動「實作 → 挑戰找碴 → 修復 → 再驗證」多輪管線",
+      verification: "獨立改進代理試圖攻破先前方案並跑真實測試，再由編排器抽檢",
+      horizon: "秒～小時",
+      planTier: "付費方案",
+      surfaces: "App、CLI、IDE 擴充套件、獨立版 Antigravity IDE"
+    },
+    {
+      mode: "/swarm",
+      bestFor: "可乾淨拆成獨立檔案、套件或審查軌道的平行任務",
+      coordination: "協調者拆派具名 Worker（如 @parser）於共享訊息板同步協作",
+      verification: "專屬 @verifier Worker 審查 Diff 並跑完整測試後簽核",
+      horizon: "分鐘～小時",
+      planTier: "全方案（Preview，配額消耗較快）",
+      surfaces: "官方列 App / CLI；獨立版 Antigravity IDE 實測可順暢啟動；第三方擴充套件走 agy / agy acp"
+    },
+    {
+      mode: "/teamwork",
+      bestFor: "多里程碑專案、全倉架構遷移、系統模擬與深度研究",
+      coordination: "先做範圍訪談，由 Sentinel 與 Project Orchestrator 依里程碑分工（於 ~/teamwork_projects/）",
+      verification: "每個里程碑皆設獨立 Critic、Challenger、Auditor、Success Auditor 閘門",
+      horizon: "小時～數天",
+      planTier: "付費方案",
+      surfaces: "App、CLI、IDE 擴充套件、獨立版 Antigravity IDE"
+    },
+    {
+      mode: "/run-workflow",
+      bestFor: "大量同質檔案平行處理、固定步驟階段管線與重複自動化",
+      coordination: "主代理撰寫 Python 腳本（parallel() / pipeline()），各子代理回傳 JSON Schema 結果",
+      verification: "由腳本控制固定「審查者 → 修復者」迴圈與第二階段交叉驗證彙總",
+      horizon: "分鐘～數小時（依批次數量）",
+      planTier: "全方案",
+      surfaces: "官方列 App / CLI；獨立版 Antigravity IDE 可直接呼叫（第三方擴充套件走 agy / agy acp）"
+    }
+  ],
+
   advancedNoUiItems: [
     {
       id: "swarm",
       name: "/swarm <task>",
-      alias: "App / CLI 專屬（Preview，IDE 需開 agy 終端機）",
-      badge: "App / CLI 專屬",
-      badgeClass: "badge-caveat",
-      category: "App / CLI 進階指令",
+      alias: "官方列 App / CLI · 獨立版 IDE 實測流暢可用（Preview）",
+      badge: "全方案 · Preview",
+      badgeClass: "badge-support",
+      category: "多代理進階指令",
       summary: "派出一組各自獨立工作的 AI 小幫手（例如一位寫程式、一位寫測試、一位當審查員），在共享訊息板上分頭並進。",
-      when: "在 Antigravity App 或 CLI（可在 IDE 內建終端機執行 agy）處理可乾淨拆成 2～4 個互不干擾檔案的平行任務時。",
-      prompt: "/swarm [請於 Antigravity App 或 IDE 終端機啟動 agy 後執行] 我想同時幫這三個互相獨立的網頁區塊（頁首導覽、搜尋視窗、速查表過濾）加上檢查並補上說明文字，請各派一位小幫手負責一塊，再派一位檢查員統一驗收，完成後再一起回報給我。",
-      note: "官方列為 App 與 CLI 專屬指令（目前為 Preview 階段，配額消耗高）；在 IDE 建議於終端機執行 agy 搭配 /swarm board（Alt+S）即時監控。",
+      when: "在 Antigravity App、CLI 或獨立版 Antigravity IDE 中，處理可乾淨拆成 2～4 個互不干擾檔案的平行任務時（第三方擴充套件請在終端機跑 agy）。",
+      prompt: "/swarm 我想同時幫這三個互相獨立的網頁區塊（頁首導覽、搜尋視窗、速查表過濾）加上檢查並補上說明文字，請各派一位小幫手負責一塊，再派一位檢查員統一驗收，完成後再一起回報給我。",
+      note: "全方案免費可用（Preview 階段，配額消耗較快）。官方文件列為 App 與 CLI 支援（具側邊 Swarm 看板與 CLI /swarm board、Alt+S），實測獨立版 Antigravity IDE 也能順暢啟動；使用第三方編輯器擴充套件時，建議於終端機執行 agy。",
       advanced: {
-        prompt: "[示意範本，於 Antigravity App 或 agy CLI 執行] /swarm 請幫我同時重構 src/api/ 下三個互不衝突的模組（users.py、orders.py、billing.py）：各派一位 worker 負責修改與補測試（明確切分檔案所有權），再派一位 @verifier 在修改後跑完整 pytest 套件驗證相容性，過程中每個階段彙整進度回報給我。",
-        pitfalls: "IDE 與擴充套件不在官方支援清單且缺少 Swarm 看板與 /swarm board；若僅單純開終端機跑 agy 或透過 agy acp 連接才具備完整體驗；此外兩位 worker 不可編輯同一支檔案。",
-        compare: "在 IDE 介面裡想做多代理分工，請優先使用官方支援 IDE 的 /teamwork（付費方案）；若要使用全方案免費開放的 /swarm，建議在終端機跑 agy 或使用 Antigravity App。"
+        prompt: "[示意範本，請替換為你的模組清單] /swarm 請幫我同時重構 src/api/ 下三個互不衝突的模組（users.py、orders.py、billing.py）：各派一位 worker 負責修改與補測試（明確切分檔案所有權），再派一位 @verifier 在修改後跑完整 pytest 套件驗證相容性，過程中每個階段彙整進度回報給我。",
+        pitfalls: "1) 兩位 worker 不可編輯同一支檔案（除非啟用隔離工作複本）；2) 第三方 IDE 擴充套件（VS Code / JetBrains 等）不在官方清單且缺少專用 Swarm 看板，改用終端機 agy 或 agy acp 才會有完整看板體驗。",
+        compare: "單次可平行拆檔任務用全方案可用的 /swarm；需要跨日、先鎖定規格與專屬工作區的多里程碑工程用 /teamwork（付費方案）；固定步驟大量扇出腳本則用 /run-workflow。"
       }
     },
     {
       id: "run-workflow",
       name: "/run-workflow",
-      alias: "App / CLI 專屬（Python 多代理編排）",
-      badge: "App / CLI 專屬",
-      badgeClass: "badge-caveat",
-      category: "App / CLI 進階指令",
+      alias: "官方列 App / CLI · Python 多代理編排（獨立版 IDE 可直接呼叫）",
+      badge: "全方案",
+      badgeClass: "badge-support",
+      category: "多代理進階指令",
       summary: "讓 AI 寫一支 Python 小腳本，用程式精準控制幾十個子任務「平行處理 → 分階段過濾 → 最後彙總」。",
-      when: "在 Antigravity App 或 CLI 中，要對數十個檔案做「一模一樣的平行檢查」並彙總報告時。",
-      prompt: "/run-workflow [請於 Antigravity App 或 agy CLI 執行] 請幫我寫一個工作流腳本，平行檢查目前資料夾裡每一個文件檔案的標題、連結與錯字，最後彙總成一張檢查報告給我看。",
-      note: "官方僅列支援 App 與 CLI；一般 1～3 個簡單委託不需用到它，超過五六個高度重複的平行檢查才划算。",
+      when: "要對數十個檔案做「一模一樣的平行檢查」，或執行固定步驟的 parallel() / pipeline() 並回傳結構化結果時。",
+      prompt: "/run-workflow 請幫我寫一個工作流腳本，平行檢查目前資料夾裡每一個文件檔案的標題、連結與錯字，最後彙總成一張檢查報告給我看。",
+      note: "全方案可用且可將好用的 Python 工作流腳本存檔重用。官方列為 App 與 CLI 支援，獨立版 Antigravity IDE 亦可直接呼叫（第三方擴充套件請走 agy 或 agy acp）；超過五六個高度重複的平行檢查才划算。",
       advanced: {
-        prompt: "[示意範本，於 Antigravity App 或 agy CLI 執行] /run-workflow 請先讀取 run-workflow skill 規範，撰寫一支 Python workflow 腳本平行掃描 src/ 底下的所有模組，分別檢查未關閉的檔案句柄與潛在 race condition，並在第二階段交叉驗證後彙總成依嚴重度排序的報告。",
-        pitfalls: "IDE 不在官方支援介面之列（除非透過 agy acp）；另注意不要拿它取代單一 subagent 就能解決的簡單任務。",
-        compare: "工作步驟有固定程式碼管線、需要大量 fan-out 與資料彙整時用 /run-workflow；需要各角色在訊息板上靈活對話討論與互審時用 /swarm。"
+        prompt: "[示意範本，請替換為你的掃描目錄] /run-workflow 請先讀取 run-workflow skill 規範，撰寫一支 Python workflow 腳本平行掃描 src/ 底下的所有模組，分別檢查未關閉的檔案句柄與潛在 race condition，並在第二階段交叉驗證後彙總成依嚴重度排序的報告。",
+        pitfalls: "第三方 IDE 擴充套件不在官方支援介面之列（可改於終端機執行 agy 或透過 agy acp）；若需要各代理在過程中動態討論互審，請改用 /swarm 而非寫死在腳本裡；另別拿它取代單一 subagent 就能解決的簡單任務。",
+        compare: "工作步驟有固定程式碼管線、需要大量 fan-out 與 JSON 結構化彙整時用 /run-workflow；需要各角色在訊息板上靈活對話討論與互審時用 /swarm。"
       }
     }
   ],
@@ -1057,6 +1190,10 @@ window.AGY_GUIDE_DATA = {
       url: "https://youtu.be/zxs8r2C8QpI"
     },
     {
+      title: "YouTube 實戰教學：《Gemini App 跟 Antigravity 額度分開算？雙開協作＋全功能教學》（含 /swarm、/boost、/run-workflow）",
+      url: "https://www.youtube.com/watch?v=c2TS9O43mx4"
+    },
+    {
       title: "網頁導覽版型參考：AI 研究工作坊（AI Research Workshop）",
       url: "https://gemini960114.github.io/ai-workshop-research/"
     },
@@ -1067,6 +1204,14 @@ window.AGY_GUIDE_DATA = {
     {
       title: "Slash Commands 官方總覽",
       url: "https://antigravity.google/docs/slash-commands"
+    },
+    {
+      title: "Swarm 多代理協作（/swarm）官方文件",
+      url: "https://antigravity.google/docs/swarm"
+    },
+    {
+      title: "Dynamic Workflows 動態工作流（/run-workflow）官方文件",
+      url: "https://antigravity.google/docs/dynamic-workflows"
     },
     {
       title: "Agent Skills 開放標準與限制說明",
