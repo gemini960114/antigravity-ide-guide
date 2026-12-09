@@ -6,10 +6,28 @@
 - **折疊進階層（`<details>`）**：點開即可看到工程／研究實戰 Prompt、常見踩坑避雷，以及相近功能的取捨比較。
 
 > **參考資料**
+> - 新手安裝與環境設定參考：[AI 研究工作坊 — 01 Antigravity 安裝與設定](https://gemini960114.github.io/ai-workshop-research/zh-TW/guide/01_antigravity.html)
+> - 官方設定說明：[Google Antigravity Settings](https://antigravity.google/docs/settings)
+> - 官方權限與沙盒說明：[Google Antigravity Permissions](https://antigravity.google/docs/permissions)
 > - 影片靈感（`+` / `@` / `/` 符號）：[別再手動翻舊紀錄了！Google Antigravity ＋、@、/ 三大符號一次打通](https://youtu.be/zxs8r2C8QpI)
 > - 影片教學（全功能與多代理協作）：[Gemini App 跟 Antigravity 額度分開算？雙開協作＋全功能教學](https://www.youtube.com/watch?v=c2TS9O43mx4)
 > - 導覽結構參考：[AI 研究工作坊（AI Research Workshop）](https://gemini960114.github.io/ai-workshop-research/)
 > - 官方文件：[Google Antigravity Docs](https://antigravity.google/docs/)
+
+---
+
+## 目錄
+
+1. [總覽與情境選指令地圖](#1-總覽與情境選指令地圖)
+2. [安裝與初始設定 Antigravity IDE（上手必看）](#2-安裝與初始設定-antigravity-ide上手必看)
+3. [5 分鐘快速上手（附真實練習檔，三分鐘零壓力熱身）](#3-5-分鐘快速上手附真實練習檔三分鐘零壓力熱身)
+4. [三大超級符號實戰：`+`、`@`、`/`](#4-三大超級符號實戰)
+5. [官方正式支援的 IDE 斜線指令（11 + 1 項）](#5-官方正式支援的-ide-斜線指令11--1-項)
+6. [IDE 可用的內建 Skills（8 項）](#6-ide-可用的內建-skills8-項)
+7. [多代理選擇指南與進階指令（`/swarm`、`/run-workflow`）](#7-多代理選擇指南與進階指令swarmrun-workflow)
+8. [IDE 編輯器獨有操作（3 項）](#8-ide-編輯器獨有操作3-項)
+9. [附錄（A：Prompt 速查表／B：VitePress 三欄式導覽範本）](#9-附錄)
+10. [延伸閱讀與參考資源](#10-延伸閱讀與參考資源)
 
 ---
 
@@ -21,6 +39,7 @@
 
 | 你的目標情境 | 推薦使用的功能 | 為什麼選它 |
 | :--- | :--- | :--- |
+| 剛下載或第一次打開 Antigravity，想先把版本、版面與安全權限調好 | 安裝與初始設定（[第 2 章](#2-安裝與初始設定-antigravity-ide上手必看)） | 先分清 Standalone IDE / App / CLI、用個人 Gmail 登入、切好四區版面並確認 `Request Review` 權限預設 |
 | 怕 AI 一上來就亂改檔案，想先看方案 | `/plan` | 先唯讀檢查程式庫並列出修改清單，等你點頭才動手 |
 | 想法還很模糊，想讓 AI 一次一題問清楚規格 | `/plan /grill-me` | AI 先逐題訪談對齊細節（附建議選項），再產出完整計畫 |
 | 要同時核對多份檔案，或接續昨天討論繼續做 | `+` / `@` / `/` 三大符號 | `+` 鎖定最新檔案、`@` 引用舊對話或程式碼、`/` 指定工作模式 |
@@ -31,9 +50,9 @@
 | 想把 CSV、筆記或報告直接做成正式 Excel / Word / 簡報 | `document_deliverables` | 自動產出 Office 或 PDF 檔案，試算表會用公式並檢查排版截斷 |
 | 等長時任務跑完，想設定倒數或固定時間自動檢查回報 | `/schedule` | 支援 `"in 10m"` 倒數或 cron 排程，時間到自動喚醒這段對話 |
 | 只想快速重構眼前框選起來的這一個函式 | `Ctrl+I` / `Cmd+I` | 原地就地改寫選取區或游標位置，不必跑到側邊聊天室繞一圈 |
-| 想把任何筆記或手冊一鍵變成「VitePress 三欄式文件導覽網站」 | 萬用網頁導覽 Prompt 範本（第 2.4 節／附錄 B） | 直接套用純靜態離線 VitePress 結構範本，雙擊就能打開預覽 |
-| 不知道該派子代理、`/boost`、`/swarm`、`/teamwork` 還是 `/run-workflow` | 多代理 5 選 1 指南（第 6.1 節） | 依任務範圍、時間尺度與是否固定腳本流程，快速選出最省額度的協作模式 |
-| 想用完整多模組小遊戲實戰演練 `/swarm` 分工與驗收 | 壓軸 Demo：Sky Glider（第 6.3 節） | 直接體驗 `@coordinator`＋4 位具名角色不踩檔協作與 `node --test` 驗收 |
+| 想把任何筆記或手冊一鍵變成「VitePress 三欄式文件導覽網站」 | 萬用網頁導覽 Prompt 範本（第 3.4 節／附錄 B） | 直接套用純靜態離線 VitePress 結構範本，雙擊就能打開預覽 |
+| 不知道該派子代理、`/boost`、`/swarm`、`/teamwork` 還是 `/run-workflow` | 多代理 5 選 1 指南（第 7.1 節） | 依任務範圍、時間尺度與是否固定腳本流程，快速選出最省額度的協作模式 |
+| 想用完整多模組小遊戲實戰演練 `/swarm` 分工與驗收 | 壓軸 Demo：Sky Glider（第 7.3 節） | 直接體驗 `@coordinator`＋4 位具名角色不踩檔協作與 `node --test` 驗收 |
 
 ### 1.2 雙軌範例路線建議（前半段 CSV 報價入門 → 後半段 `/swarm` 多模組小遊戲）
 
@@ -41,8 +60,8 @@
 
 | 路線階段 | 對應範例包 | 適合對象與練習重點 | 前往章節／連結 |
 | :--- | :--- | :--- | :--- |
-| **前半段入門（Track A）** | CSV／Markdown 報價單、週會與開銷 6 檔實作包 | 全員必練：先用 `+ → Files`、`@samples/...` 與 `/plan`、`/goal`、`document_deliverables` 跑通跨檔核對與自動產出報表 | [第 2.2 節](#22-實作練習檔案包samples) / [samples/README.md](./samples/README.md) |
-| **後半段進階壓軸（Track B）** | `samples/swarm-sky-glider/` 天際滑翔多模組 `/swarm` 專案 | 進階實戰：零套件依賴純靜態 ES Modules 遊戲，示範 `@coordinator` 拆出 `@world`、`@physics`、`@gameplay`、`@verifier` 四角色不踩檔開發與 `node --test` 驗收 | [第 6.3 節](#63-壓軸實戰-demo用-swarm-拆-4-個角色打造天際滑翔小遊戲sky-glider) / [線上試玩](https://gemini960114.github.io/antigravity-ide-guide/samples/swarm-sky-glider/) |
+| **前半段入門（Track A）** | CSV／Markdown 報價單、週會與開銷 6 檔實作包 | 全員必練：先用 `+ → Files`、`@samples/...` 與 `/plan`、`/goal`、`document_deliverables` 跑通跨檔核對與自動產出報表 | [第 3.2 節](#32-實作練習檔案包samples) / [samples/README.md](./samples/README.md) |
+| **後半段進階壓軸（Track B）** | `samples/swarm-sky-glider/` 天際滑翔多模組 `/swarm` 專案 | 進階實戰：零套件依賴純靜態 ES Modules 遊戲，示範 `@coordinator` 拆出 `@world`、`@physics`、`@gameplay`、`@verifier` 四角色不踩檔開發與 `node --test` 驗收 | [第 7.3 節](#73-壓軸實戰-demo用-swarm-拆-4-個角色打造天際滑翔小遊戲sky-glider) / [線上試玩](https://gemini960114.github.io/antigravity-ide-guide/samples/swarm-sky-glider/) |
 
 ### 1.3 三種介面定位比較（App / CLI / IDE）
 
@@ -56,15 +75,119 @@ Antigravity 三個介面共用同一套本機個人設定根目錄（`~/.gemini/
 
 ---
 
-## 2. 5 分鐘快速上手（附真實練習檔，三分鐘零壓力熱身）
+## 2. 安裝與初始設定 Antigravity IDE（上手必看）
 
-### 2.1 開始前的 4 個新手保底觀念
+> **畫面呈現說明（官方截圖對照）**
+> 本手冊為離線 Markdown／純靜態網頁導覽，無法直接擷取你電腦上的桌面畫面，因此以**清楚的 ASCII 版面架構圖與對照表**帶你定位每個按鈕與面板。若需要對照官方最新介面截圖，請直接開啟官方文件：[Antigravity Settings](https://antigravity.google/docs/settings) 與 [Antigravity Permissions](https://antigravity.google/docs/permissions)（安裝流程另可搭配參考 [AI 研究工作坊：01 Antigravity 安裝與設定](https://gemini960114.github.io/ai-workshop-research/zh-TW/guide/01_antigravity.html)）。
+
+### 2.1 下載安裝與首次登入（避開選錯版本與權限受限）
+
+1. **下載獨立版「Antigravity IDE (Standalone)」— 別抓成上方的 App 或 CLI**：
+   - 前往 [https://antigravity.google](https://antigravity.google) 下載頁面時，畫面上方常優先列出 **Antigravity App**（多任務桌面指揮中心）或 **Antigravity CLI (`agy`)**。
+   - 本手冊實戰的主角是獨立編輯器 **Antigravity IDE (Standalone)**，請確認下載品項為 **Antigravity IDE**（若你已經習慣 VS Code / JetBrains / Xcode 等，也可在該頁面選擇對應擴充套件，但獨立版 IDE 內建最完整的 Tab 與行內體驗）。
+2. **依電腦處理器架構選對安裝檔**：
+   - **Windows**：先到「設定 → 系統 → 系統資訊（About）」確認「系統類型」是 **`x64`**（大多數 Intel / AMD 筆電桌機）還是 **`ARM64`**（如 Snapdragon X 系列筆電），再下載對應版本。
+   - **Mac（macOS）**：點左上角「蘋果圖示 `` → 關於這台 Mac」，確認晶片是 **Apple Silicon（M1 / M2 / M3 / M4 系列）** 還是 **Intel**，兩者安裝檔不可混裝。
+3. **用「個人 Gmail 帳號」登入（無需另外申請 API Key）**：
+   - 首次啟動後直接以 **個人 Gmail（`@gmail.com`）** 登入即可開始使用，**不需要自己申請或填寫 API Key**。
+   - **避雷提醒**：盡量不要使用學校（`.edu`）或公司企業 Google Workspace 帳號登入，許多組織管理員會預設關閉 AI 助理或限制部分功能權限，導致登入後無法正常對話。
+4. **先在桌面建一個「全新空資料夾」，再用 `File → Open Folder` 開啟**：
+   - 請先在桌面（或工作目錄）建立一個全新的空白資料夾，例如 **`my-first-ai-project`**。
+   - 打開 IDE 後選 **`File → Open Folder`** 開啟這個新資料夾，**不要直接打開整個家目錄或 `Downloads/`**——讓 AI 只在這個乾淨沙盒資料夾內讀寫，既安全又不會掃描到不相干的個人檔案。
+5. **進階選配：雙模型交叉審查（IDE 擴充套件小技巧）**：
+   - 獨立版 IDE 支援安裝其他 AI 編程擴充套件（例如 **`Claude Code`** 或 **`Codex`**）。實戰中你可以先用 Antigravity 規劃與實作，再請另一個模型擴充套件幫忙做跨模型 Code Review，雙重把關品質。
+
+### 2.2 四區工作版面與面板擺放技巧（ASCII 示意圖）
+
+第一次打開 Antigravity IDE 時，建議把畫面整理成「左檔案、中程式、右對話、最右功能列」的**四區配置**，視覺動線最順手：
+
+```text
++--------------------+----------------------------------+-------------------------------+--------+
+|  1. 左側邊欄       |  2. 中央編輯區                   |  3. 右側 AI 對話與 Agent 面板 | 4. 最右|
+|  檔案總管          |  編輯器（Editor）                |                               | Agent  |
+|  (Files Explorer)  |                                  |  [模型選擇]  [Thinking:       | 圖示列 |
+|                    |  - 開啟與修改目前工作區檔案       |              Low / Med / High] |        |
+|  my-first-ai-      |  - 紅綠 Diff 審閱（Accept/Reject）|  ---------------------------  |  聊天  |
+|  project/          |  - Ctrl+I / Cmd+I 行內改寫       |  對話紀錄與規劃步驟           |  設定  |
+|  ├─ README.md      |  - Antigravity Tab 灰字補全       |  [ + ] [ @ ] [ / ] 輸入框     |  外掛  |
+|  └─ ...            |                                  |  (底部可放 Terminal 終端機)    |        |
++--------------------+----------------------------------+-------------------------------+--------+
+```
+
+- **為什麼建議把 AI 面板與終端機放右側？**
+  如果把 AI 聊天室跟檔案總管擠在左邊，看檔案結構時常常要切來切去。透過 **`View → Appearance → Secondary Side Bar`**（或直接把面板圖示拖曳到右側輔助欄），就能把 **AI 對話面板** 與 **Terminal 終端機** 固定在右側，中央留出最大空間專心看文件與程式碼差異。
+
+### 2.3 設定與權限指南（IDE + App 共用 vs App 專屬）
+
+很多新手會照著網路教學找「Interface Layout」或「Prevent Sleep」，結果在獨立版 Antigravity IDE 翻遍選單都找不到。**原因是 Antigravity 將設定分成「IDE 與 App 共用」和「App 專屬」兩類**：
+
+#### A. IDE + App 共用設定（獨立版 IDE 找得到）
+
+1. **權限預設模式（`Permission Preset`）**：決定 AI 動手前要不要先問你，是新手最該先確認的安全開關：
+   - **`Request Review`（預設，最推薦新手）**：每當 AI 要修改／寫入檔案、執行終端機指令或抓取外部網址前，都會停下來請你點選確認。
+   - **`Auto`（平衡模式）**：安全的讀取與低風險操作自動通過，只有高風險變更才跳出詢問，適合已經熟悉工作流的日常開發。
+   - **`Turbo`（高自主模式）**：大幅減少確認提示、讓代理一路自動跑完，**僅建議在隔離測試環境或沙盒資料夾內使用**。
+2. **細粒度規則（`Allow / Ask / Deny` Rules）**：
+   - 可針對五類工具分別指定 **`Allow`（直接允許）**、**`Ask`（每次詢問）** 或 **`Deny`（一律禁止）**：
+     - `read_file`（讀取本機檔案）
+     - `write_file`（寫入或修改檔案）
+     - `command(...)`（執行終端機指令，可細分到特定指令前綴）
+     - `read_url`（讀取外部網頁連結）
+     - `mcp(...)`（呼叫外部 MCP 工具）
+3. **模型與思考深度（Model & Thinking Level）＋雙模型角色分工**：
+   - 輸入框旁可切換模型與 **Thinking Level（`Low` / `Med` / `High`）**：簡單改字用 `Low` 更快更省；複雜除錯與架構規劃切換到 `High`。
+   - **Orchestrator / Executor 雙模型分工（Pro / Ultra 方案）**：可設定由高推理模型擔任 **Orchestrator（規劃總管）**、由高效率模型擔任 **Executor（執行工人）**，兼顧品質與速度。
+4. **終端機沙盒（`Terminal Sandbox`）與非工作區檔案邊界**：
+   - 開啟沙盒後，AI 執行終端指令與檔案存取會受限於目前開啟的 **Workspace（工作區資料夾）** 內；只要想存取工作區以外的系統路徑或網路資源，就會強制跳出確認，防止誤刪系統檔案。
+5. **訊息排隊（`Queued Messages`）**：
+   - 當 AI 正在跑長任務或讀檔時，你可以直接繼續打下一句並送出，系統會自動把訊息放進佇列（Queue）依序處理，不會粗暴打斷正在執行的步驟。
+
+#### B. App 專屬設定（獨立版 IDE 沒有，不要白找！）
+
+以下兩個設定屬於 **Antigravity App** 的桌面指揮中心介面專屬選項，在 **Antigravity IDE (Standalone)** 裡不會出現：
+
+| 設定項目 | 適用平台 | 說明與注意事項 |
+| :--- | :--- | :--- |
+| **`Permission Preset`（`Request Review` / `Auto` / `Turbo`）** | IDE + App 共用 | 建議新手維持預設 `Request Review`，確認理解每次變更再放寬 |
+| **`Allow / Ask / Deny` 細粒度規則** | IDE + App 共用 | 可針對 `read_file`、`write_file`、`command(...)`、`read_url`、`mcp(...)` 獨立控管 |
+| **Model & Thinking Level（`Low`/`Med`/`High`）與 `Orchestrator / Executor`** | IDE + App 共用 | 依任務難度調整思考深度；Pro/Ultra 方案支援規劃與執行雙模型分工 |
+| **`Terminal Sandbox` 與工作區邊界** | IDE + App 共用 | 限制代理活動於目前 `Open Folder` 資料夾內，跨出工作區需人工放行 |
+| **`Queued Messages`（訊息排隊）** | IDE + App 共用 | AI 執行期間送出的補充指示會自動排隊，不中斷當前動作 |
+| **`Interface Layout`（`Knowledge Work` vs `Software Engineering`）** | **僅限 Antigravity App** | **IDE 沒有此切換開關**（IDE 本身固定為程式與文件編輯器四區版面） |
+| **`Prevent Sleep`（防休眠）** | **僅限 Antigravity App** | **IDE 沒有此選項**；若用 IDE 跑長任務，請由作業系統電源設定避免電腦睡眠 |
+
+### 2.4 首次操作與 2 個可直接複製的環境檢查 Prompt
+
+#### 第一次讓 AI 動手前，看懂兩個關鍵操作習慣
+1. **看懂 `Accept` 與 `Run` 確認按鈕**：
+   - 當 AI 修改檔案時，編輯器會顯示紅綠差異並出現 **`Accept`**（接受修改）與 `Reject`（退回）；當 AI 準備執行終端機指令時，對話框會出現 **`Run`** 按鈕。養成**先看一眼改了什麼、指令要做什麼，再點 `Accept` / `Run`** 的習慣。
+2. **macOS 終端機輸入密碼「完全不會顯示任何符號」是正常的**：
+   - 如果你在安裝套件或執行 `sudo` 指令時，終端機出現 `Password:` 提示，**你打字時畫面上不會出現任何點點（`•••`）、星號（`***`）或游標移動**——這是 macOS 終端機刻意隱藏密碼長度的安全機制，不是當機或鍵盤沒反應！請直接盲打完你的 Mac 登入密碼後按下 `Enter`（`Return`）即可。
+
+#### 新手開工必備：2 個可直接複製的環境檢查 Prompt
+
+剛建好 `my-first-ai-project` 並打開 IDE 後，直接把這兩句貼進右側對話框，請 AI 幫你健檢本機工具並安全完成初始設定：
+
+- **Prompt 1：檢查本機開發環境工具（只讀檢查，先不動手）**
+  ```text
+  請幫我檢查這台電腦目前已經安裝的基礎開發與 AI 工作流工具（例如 Python、Node.js、git、uv 等），列出各自的版本號與安裝路徑；如果發現缺少或版本過舊，請先整理成清楚的檢查報告給我看，並詢問我是否要安裝，先不要直接改動系統設定。
+  ```
+- **Prompt 2：在這個新資料夾幫我安裝並設定基礎工具（步步說明、遇到不確定先問）**
+  ```text
+  請在目前開啟的這個新工作區資料夾裡，幫我安裝並設定完成基礎練習所需的環境與工具。請只安裝真正必要的元件、在執行前用白話說明每一步指令的用途；只要遇到需要系統管理員權限、覆寫現有設定或不確定的選擇，都請先停下來問我確認再執行。
+  ```
+
+---
+
+## 3. 5 分鐘快速上手（附真實練習檔，三分鐘零壓力熱身）
+
+### 3.1 開始前的 4 個新手保底觀念
 1. **用 `File → Open Folder` 開啟整個資料夾（而非只丟進 `Downloads`）**：若想同時練習 `@samples/...` 句中點名，請下載本倉庫並在 IDE 開啟整個資料夾；若只單獨下載檔案到 `Downloads/`，請使用輸入框的 **`+` → `Files`**（`@` 僅搜尋目前開啟的工作區）。
 2. **學會審閱修改（Accept / Reject）與終端機授權確認**：代理改檔時編輯器會顯示紅綠差異並提供 Accept / Reject；要執行終端指令或工具時會請你點選確認，且可隨時回溯 Checkpoint。
 3. **切換新任務時另開新對話＋用 `@Conversation` 接續**：一個對話聊太長容易塞滿上下文，換新任務就開新對話，再用 `@conversation:` 把昨天的結論接進來。
-4. **兩條學習分流建議**：非程式／辦公使用者可專注「第 1–3 章 + `document_deliverables` + `/browser` + `/learn`」；開發者可全開進階抽屜搭配第 4、5、7 章實戰。
+4. **兩條學習分流建議**：非程式／辦公使用者可專注「第 1–4 章 + `document_deliverables` + `/browser` + `/learn`」；開發者可全開進階抽屜搭配第 5、6、8 章實戰。
 
-### 2.2 實作練習檔案包（[`samples/`](./samples/README.md)）
+### 3.2 實作練習檔案包（[`samples/`](./samples/README.md)）
 不用自己造假資料！我們已準備好 6 個真實 CSV 與 Markdown 練習檔（含刻意埋入的陷阱與參考解答）：
 
 | 練習檔 | 格式 | 對應單元 | 內容說明 |
@@ -76,7 +199,7 @@ Antigravity 三個介面共用同一套本機個人設定根目錄（`~/.gemini/
 | [monthly_expenses.csv](./samples/monthly_expenses.csv) | CSV | `document_deliverables` / 情境三 | 10 筆團隊月度開銷明細，練習產出含 Excel 公式的 `.xlsx` 或營運摘要 |
 | [report_style_rules.md](./samples/report_style_rules.md) | Markdown | 情境三（週會與開銷轉報表） | 營運週報格式規範（`NT$` 貨幣格式、必要章節與缺漏標記規則） |
 
-### 2.3 三分鐘零壓力熱身
+### 3.3 三分鐘零壓力熱身
 
 #### 第 1 分鐘：不讓 AI 瞎猜——用 `+` 夾帶真實檔案再發問
 打開聊天室別急著乾打字，先把真實檔案掛進輸入框再貼上指令：
@@ -114,16 +237,16 @@ def calc(a, b, t):
 - **執行後會看到什麼**：編輯器會在原位顯示紅綠 Diff 對比，確認無誤按 Accept（或 `Alt+Enter`）即可。
 - **為什麼比乾打字更準**：小範圍修改用行內指令最快、最乾淨，不會讓右側主對話充滿瑣碎的修改紀錄。
 
-### 2.4 萬用範本預覽：把任何文件做成「VitePress 風格三欄式網頁導覽」
+### 3.4 萬用範本預覽：把任何文件做成「VitePress 風格三欄式網頁導覽」
 本導覽網站與參考的 AI 研究工作坊採用的版型，只要跟 AI 點出 **「VitePress 風格的三欄式文件導覽網站」** 就能快速做出同款介面（完整兩套範本與切換開關請直接見 [附錄 B](#附錄-bvitepress-風格的三欄式文件導覽網站通用-prompt-範本)）。
 
 ---
 
-## 3. 三大超級符號實戰：`+`、`@`、`/`
+## 4. 三大超級符號實戰：`+`、`@`、`/`
 
 在 Antigravity 輸入框善用 **`+`**、**`@`**、**`/`** 三個符號，可以一次把原料、脈絡與行為模式精準鎖定。
 
-### 3.1 `+`（加掛原料：檔案與媒體）
+### 4.1 `+`（加掛原料：檔案與媒體）
 - **白話功用**：點擊輸入框的 **`+` → `Files`**，把圖片、截圖、PDF、CSV 或本機檔案掛進這回合，讓 AI 看見最新原始資料。
 - **什麼時候用**：比對價目表、整理會議紀錄、看報表或把畫面錯誤截圖貼給 AI 診斷時（即使檔案不在目前專案資料夾也能選）。
 - **① 先做這個操作**：點 **`+` → `Files`**，選擇 [`samples/2026_Q4_price_list.csv`](./samples/2026_Q4_price_list.csv) 與 [`samples/client_request_draft.md`](./samples/client_request_draft.md)。
@@ -146,7 +269,7 @@ def calc(a, b, t):
 
 </details>
 
-### 3.2 `@`（句中點名：檔案、資料夾、終端機、舊對話與 Rules）
+### 4.2 `@`（句中點名：檔案、資料夾、終端機、舊對話與 Rules）
 - **白話功用**：直接在句子裡輸入 `@` 挑選目前工作區的檔案、資料夾、`@terminal`、`@conversation` 或 `@rules:`（另可在編輯器或回應反白按 `Ctrl+L` / `⌘+L` 引用選取片段）。
 - **什麼時候用**：想指定只參考或修改某兩個檔案、貼入終端機錯誤、或接續過去對話討論過的結論時。
 - **① 先做這個操作**：用 `File → Open Folder` 開啟本練習資料夾後，在輸入框打字並用 `@` 選單挑選這兩支實戰檔案：
@@ -168,7 +291,7 @@ def calc(a, b, t):
 
 </details>
 
-### 3.3 `/`（切換模式：呼叫工作流與內建指南）
+### 4.3 `/`（切換模式：呼叫工作流與內建指南）
 - **白話功用**：在輸入框開頭輸入 `/`，決定 AI 這回合要扮演「先規劃顧問（`/plan`）」、「訪談者（`/grill-me`）」還是「自主執行員（`/goal`）」。
 - **什麼時候用**：不想讓 AI 沒問過你就直接亂改程式，或想啟動特定內建工作流時。
 - **入門自然語言 Prompt**：
@@ -189,7 +312,7 @@ def calc(a, b, t):
 
 </details>
 
-### 3.4 弄懂「`+`（Add Context）」選單與 `@file` 的實際差異
+### 4.4 弄懂「`+`（Add Context）」選單與 `@file` 的實際差異
 
 點選輸入框的 **`+`（Add Context）** 會出現 6 個項目，只有部分會把資料送給模型看，**不會**擅自改動原檔或推上 GitHub：
 
@@ -209,7 +332,7 @@ def calc(a, b, t):
 | **AI 實際收到什麼** | 圖片與文件附件內容隨該回合訊息傳給模型處理；不改動本機原檔也不會推上 GitHub | **檔案／行號範圍只傳完整路徑與行號（不硬塞全文）**；`@conversation:` 傳標題與 ID；`@rules:` 傳全文；`@terminal` 傳工作目錄、指令與最多 8 KB 輸出 |
 | **什麼時候該用** | 要 AI 看畫面截圖、非專案內部的 PDF／Excel，或不想記路徑只想點選檔案時 | 打字不離鍵盤、要明確指定修改哪個程式檔、貼入 `@terminal` 錯誤，或延續昨天討論時 |
 
-### 3.5 三大符號綜合實戰（一次打通真實情境）
+### 4.5 三大符號綜合實戰（一次打通真實情境）
 
 #### 情境一：模擬影片實戰——一次鎖定最新價目表、客戶需求與折扣規則（`+` ＋ `@` ＋ `/`）
 - **① 先做這個操作**：點輸入框 **`+` → `Files`** 選擇 [`samples/2026_Q4_price_list.csv`](./samples/2026_Q4_price_list.csv) 與 [`samples/client_request_draft.md`](./samples/client_request_draft.md)。
@@ -233,9 +356,9 @@ def calc(a, b, t):
 
 ---
 
-## 4. 官方正式支援的 IDE 斜線指令（11 + 1 項）
+## 5. 官方正式支援的 IDE 斜線指令（11 + 1 項）
 
-### 4.1 規劃與需求對齊
+### 5.1 規劃與需求對齊
 
 #### `/plan [task]`
 - **白話功用**：先只讀不改，幫你看完相關檔案後列出「打算怎麼做」的計畫書，等你點頭才開始改（全系列 IDE 皆支援）。
@@ -282,7 +405,7 @@ def calc(a, b, t):
 
 ---
 
-### 4.2 高自主性與多代理執行
+### 5.2 高自主性與多代理執行
 
 #### `/goal <objective>`
 - **白話功用**：讓 AI 一口氣做到完成並自己驗收，中間不會每做一小步就停下來問你要不要繼續。
@@ -301,7 +424,7 @@ def calc(a, b, t):
   [示意範本，請替換為你自己的測試目錄] /goal 請幫我把 tests/ 目錄下所有目前失敗的單元測試找出來並逐一修復，每修完一個模組就重跑 pytest -q 驗證，同時執行 ruff check 確保沒有 lint 錯誤，直到全部測試綠燈且無新增警告為止。
   ```
 - **常見踩坑與避雷**：如果沒有寫出「可驗證的結束條件」（例如執行哪條測試指令、檢查哪項指標），代理可能會過早宣布完成，或在細節上一直兜圈消耗額度。
-- **相近功能怎麼選**：`/goal` 是單一主線代理長跑到底；如果任務屬於極難除錯的邏輯瓶頸用 `/boost`，拆給多個具名角色平行分工用 `/swarm`，跨日大型專案則用 `/teamwork`（完整 5 選 1 指南見第 6.1 節）。
+- **相近功能怎麼選**：`/goal` 是單一主線代理長跑到底；如果任務屬於極難除錯的邏輯瓶頸用 `/boost`，拆給多個具名角色平行分工用 `/swarm`，跨日大型專案則用 `/teamwork`（完整 5 選 1 指南見第 7.1 節）。
 
 </details>
 
@@ -323,7 +446,7 @@ def calc(a, b, t):
   [示意範本，請替換為你的併發問題] /boost 我們的 WebSocket 音訊串流在同時有兩位講者斷線重連時，偶爾會發生順序錯亂或連線鎖死。請從連線生命週期、asyncio.Lock 取得順序與狀態清理路徑深入排查根本原因，提出最小改動修正並補上可重現的併發測試。
   ```
 - **常見踩坑與避雷**：別拿 `/boost` 來做改字體顏色、補註解這種簡單事（殺雞用牛刀、既慢又耗額度）；同時務必附上重現條件或錯誤線索。
-- **相近功能怎麼選**：`/boost` 專注在「單一難題的深度推理與驗證」；內部會走「初版工人（Layer 0）先實作 → 挑毛病改進工人（Improvement）審查修補並重驗」兩輪自修迴圈。若任務可切分為獨立檔案平行分工用 `/swarm`，跨日大型工程用 `/teamwork`（完整 5 選 1 對比與接力組合技請見第 6 章）。
+- **相近功能怎麼選**：`/boost` 專注在「單一難題的深度推理與驗證」；內部會走「初版工人（Layer 0）先實作 → 挑毛病改進工人（Improvement）審查修補並重驗」兩輪自修迴圈。若任務可切分為獨立檔案平行分工用 `/swarm`，跨日大型工程用 `/teamwork`（完整 5 選 1 對比與接力組合技請見第 7 章）。
 
 </details>
 
@@ -344,13 +467,13 @@ def calc(a, b, t):
   [示意範本，請替換為你的遷移目標] /teamwork 請幫我們把整套後端 API 從舊版同步請求改寫為非同步架構，同時更新對應的型別檢查、整合測試與部署文件中的環境變數說明，並確保既有 API 回傳格式完全相容，完成後輸出變更摘要與測試報告。
   ```
 - **常見踩坑與避雷**：付費方案限定；啟動後會先走過第一階段範圍訪談並在 `~/teamwork_projects/{PROJECT_NAME}` 建立專屬專案，啟動成本較高，改一兩個檔案的小需求用一般對話或 `/plan` 更快更省。
-- **相近功能怎麼選**：`/teamwork` 適合多里程碑、跨日大工程（內含範圍訪談與審核閘門）；若任務切得開且想單次平行完成並互審，改用 `/swarm`（完整 5 選 1 對比請見第 6.1 節）。
+- **相近功能怎麼選**：`/teamwork` 適合多里程碑、跨日大工程（內含範圍訪談與審核閘門）；若任務切得開且想單次平行完成並互審，改用 `/swarm`（完整 5 選 1 對比請見第 7.1 節）。
 
 </details>
 
 ---
 
-### 4.3 瀏覽器、排程與旁支提問
+### 5.3 瀏覽器、排程與旁支提問
 
 #### `/browser <task>`
 - **白話功用**：讓 AI 真的打開本機 Chrome 瀏覽器幫你點按鈕、看網頁畫面、檢查有沒有破版並截圖回報。
@@ -421,7 +544,7 @@ def calc(a, b, t):
 
 ---
 
-### 4.4 客製化與套件擴充
+### 5.4 客製化與套件擴充
 
 #### `/learn [instruction]`
 - **白話功用**：把你剛才糾正過 AI 的習慣或專案規矩，整理成一份長期備忘（Rule 或 Skill），以後開新對話都會自動記得。
@@ -488,7 +611,7 @@ def calc(a, b, t):
 
 ---
 
-### 4.5 配額查詢（指定 IDE 擴充套件）
+### 5.5 配額查詢（指定 IDE 擴充套件）
 
 #### `/usage`（別名 `/quota`）
 - **白話功用**：快速看目前模型額度還剩多少（正式支援於 JetBrains、Android Studio、Zed、Xcode；Antigravity IDE 與 VS Code 請直接看介面面板）。
@@ -513,11 +636,11 @@ def calc(a, b, t):
 
 ---
 
-## 5. IDE 可用的內建 Skills（8 項）
+## 6. IDE 可用的內建 Skills（8 項）
 
 Skill 不必刻意背指令——只要用自然語言描述你想做的事，代理就會根據任務語意自動讀取對應的 `SKILL.md`；若想確保一定套用，也可以在句子中直接點名該 Skill。
 
-### 5.1 開發、GitHub 與系統設定
+### 6.1 開發、GitHub 與系統設定
 
 #### `permissioned-github`
 - **白話功用**：安全地用 Git 和 GitHub（例如檢查修改差異、準備 Pull Request 草稿），遇到沒權限的地方會老實請你授權。
@@ -605,7 +728,7 @@ Skill 不必刻意背指令——只要用自然語言描述你想做的事，�
 
 ---
 
-### 5.2 設定遷移與文件產出
+### 6.2 設定遷移與文件產出
 
 #### `migrate-agent-settings`
 - **白話功用**：把你在 Cursor、Claude Code、Codex 或 Gemini CLI 用習慣的規則、指令與工具設定，一次搬來 Antigravity。
@@ -674,7 +797,7 @@ Skill 不必刻意背指令——只要用自然語言描述你想做的事，�
 
 ---
 
-### 5.3 本機對話管理
+### 6.3 本機對話管理
 
 #### `conversations`
 - **白話功用**：幫你查看、整理、重新命名、釘選、封存或刪除本機累積的 Antigravity 對話紀錄。
@@ -699,7 +822,7 @@ Skill 不必刻意背指令——只要用自然語言描述你想做的事，�
 
 ---
 
-## 6. 多代理選擇指南與進階指令（`/swarm`、`/run-workflow`）
+## 7. 多代理選擇指南與進階指令（`/swarm`、`/run-workflow`）
 
 > **官方文件標示 vs 獨立版 Antigravity IDE 實測**：
 > - **官方文件標示**：Google Antigravity 官方文件目前將 `/swarm` 與 `/run-workflow` 正式列為 **Antigravity App 與 Antigravity CLI** 支援（App 具備側邊 Swarm 看板，CLI 具備 `/swarm board` 與 `Alt+S` 快捷鍵）。
@@ -707,7 +830,7 @@ Skill 不必刻意背指令——只要用自然語言描述你想做的事，�
 > - **第三方 IDE 擴充套件（VS Code / Visual Studio / JetBrains 等）備案**：若你在第三方編輯器擴充套件中找不到這兩個指令或缺少專用看板，請在 IDE 內建終端機執行 `agy`，或以支援 ACP 的編輯器連接 `agy acp`。
 > - **影音實戰教學**：想看這組多代理模式與全功能／額度雙開實測，推薦參考 YouTube 影片《[Gemini App 跟 Antigravity 額度分開算？雙開協作＋全功能教學](https://www.youtube.com/watch?v=c2TS9O43mx4)》。
 
-### 6.1 多代理這幾個，怎麼選？（5 選 1 速查與指標對比）
+### 7.1 多代理這幾個，怎麼選？（5 選 1 速查與指標對比）
 
 面對複雜任務時，先看你的需求長什麼樣子，一秒選出最省時間與額度的模式：
 
@@ -733,7 +856,7 @@ Skill 不必刻意背指令——只要用自然語言描述你想做的事，�
 
 </details>
 
-### 6.2 `/swarm` 與 `/run-workflow` 實戰指令
+### 7.2 `/swarm` 與 `/run-workflow` 實戰指令
 
 #### `/swarm <task>`（App / CLI 官方支援 · 獨立版 IDE 實測可用）
 - **白話功用**：派出一組各自獨立工作的 AI 小幫手（例如一位寫程式、一位寫測試、一位當審查員），在共享訊息板上分頭並進。
@@ -777,7 +900,7 @@ Skill 不必刻意背指令——只要用自然語言描述你想做的事，�
 
 </details>
 
-### 6.3 壓軸實戰 Demo：用 `/swarm` 拆 4 個角色打造天際滑翔小遊戲（Sky Glider）
+### 7.3 壓軸實戰 Demo：用 `/swarm` 拆 4 個角色打造天際滑翔小遊戲（Sky Glider）
 
 想親自看懂 `/swarm` 為什麼比單一長對話更穩、更不容易互改壞掉嗎？我們把這套多代理分工模式做成一個**零套件依賴（免 `npm install`、無外部 CDN）**的可玩範例：[`samples/swarm-sky-glider/`](./samples/swarm-sky-glider/README.md)。
 
@@ -832,7 +955,7 @@ Skill 不必刻意背指令——只要用自然語言描述你想做的事，�
 3. 切換到手機寬度 375px 檢查是否有橫向卷軸破版，並確認 Console 與 Network 全程零錯誤（0 errors）。
 ```
 
-### 6.4 黃金組合技：`/plan /grill-me` → `/swarm` → `/boost` 三階段接力
+### 7.4 黃金組合技：`/plan /grill-me` → `/swarm` → `/boost` 三階段接力
 
 規劃期可以同一句疊加，執行期則改採分回合接力——先定藍圖、再平行開發、最後局部精修，既省額度又能把品質拉到最高。
 
@@ -859,7 +982,7 @@ Skill 不必刻意背指令——只要用自然語言描述你想做的事，�
 
 ---
 
-## 7. IDE 編輯器獨有操作（3 項）
+## 8. IDE 編輯器獨有操作（3 項）
 
 #### 1. Antigravity Tab（獨立版 IDE 專屬：Autocomplete / Supercomplete / Tab to Jump / Tab to Import）
 - **白話功用**：打程式時在游標處主動浮現灰字建議，按一下 `Tab` 就幫你補完下一行、補上 import，甚至跳到下一個要改的地方。
@@ -941,12 +1064,14 @@ Skill 不必刻意背指令——只要用自然語言描述你想做的事，�
 
 ---
 
-## 8. 附錄
+## 9. 附錄
 
 ### 附錄 A：自然語言 Prompt 速查表（入門版直接複製）
 
 | 分類 | 項目 | 可直接複製的入門自然語言 Prompt |
 | :--- | :--- | :--- |
+| **安裝與設定** | 檢查本機開發環境工具（Python、Node.js、git、uv） | `請幫我檢查這台電腦目前已經安裝的基礎開發與 AI 工作流工具（例如 Python、Node.js、git、uv 等），列出各自的版本號與安裝路徑；如果發現缺少或版本過舊，請先整理成清楚的檢查報告給我看，並詢問我是否要安裝，先不要直接改動系統設定。` |
+| **安裝與設定** | 在新資料夾安裝與設定基礎工具 | `請在目前開啟的這個新工作區資料夾裡，幫我安裝並設定完成基礎練習所需的環境與工具。請只安裝真正必要的元件、在執行前用白話說明每一步指令的用途；只要遇到需要系統管理員權限、覆寫現有設定或不確定的選擇，都請先停下來問我確認再執行。` |
 | **5 分鐘上手** | 第 1 分鐘 `+` 夾檔（先用 `+ → Files` 選 `samples/meeting_notes.md`） | `請幫我把附上的會議紀錄整理成待辦事項清單。如果某項待辦沒寫到負責人或截止日，請直接標註「未註明」，不要自己猜測。` |
 | **5 分鐘上手** | 第 2 分鐘 `/plan` | `/plan 我想把目前附上的 README.md 或 samples/meeting_notes.md 整理得更清楚好讀，請先檢查內容結構，提出改寫計畫與預計改動的區塊給我審閱，先不要直接修改檔案。` |
 | **5 分鐘上手** | 第 3 分鐘 `Ctrl+I`（框選練習函式後按 `Ctrl+I`） | `把這段函式加上清楚好懂的繁體中文註解與參數型別標註，但不要改變原本的回傳結果。` |
@@ -1021,8 +1146,11 @@ Skill 不必刻意背指令——只要用自然語言描述你想做的事，�
 
 ---
 
-## 9. 延伸閱讀與參考資源
+## 10. 延伸閱讀與參考資源
 
+- **新手安裝與環境設定參考**：[AI 研究工作坊 — 01 Antigravity 安裝與設定](https://gemini960114.github.io/ai-workshop-research/zh-TW/guide/01_antigravity.html)
+- **Antigravity Settings 官方文件**：[https://antigravity.google/docs/settings](https://antigravity.google/docs/settings)
+- **Antigravity Permissions 官方文件**：[https://antigravity.google/docs/permissions](https://antigravity.google/docs/permissions)
 - **YouTube 實戰影片（三大符號）**：[別再手動翻舊紀錄了！Google Antigravity ＋、@、/ 三大符號一次打通](https://youtu.be/zxs8r2C8QpI)
 - **YouTube 實戰影片（額度雙開與全功能教學）**：[Gemini App 跟 Antigravity 額度分開算？雙開協作＋全功能教學](https://www.youtube.com/watch?v=c2TS9O43mx4)
 - **導覽網頁靈感**：[AI 研究工作坊（AI Research Workshop）](https://gemini960114.github.io/ai-workshop-research/)

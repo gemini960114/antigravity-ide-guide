@@ -8,6 +8,12 @@ window.AGY_GUIDE_DATA = {
     },
     {
       group: "入門與心法",
+      id: "setup",
+      title: "安裝與初始設定（IDE 上手必看）",
+      lead: "第一次打開 Antigravity IDE 必看：選對 Standalone 安裝檔與個人帳號登入、看懂四區塊介面與 Secondary Side Bar 右側配置、設定 Request Review / Auto / Turbo 權限與環境健檢雙 Prompt。"
+    },
+    {
+      group: "入門與心法",
       id: "quickstart",
       title: "5 分鐘快速上手",
       lead: "不用一次背完所有功能！先確認開啟資料夾與練習檔、做完 3 分鐘熱身，並收好「VitePress 風格網頁導覽」萬用 Prompt 範本。"
@@ -51,6 +57,13 @@ window.AGY_GUIDE_DATA = {
   ],
 
   decisionMap: [
+    {
+      goal: "從零剛開始：還沒裝好 Antigravity IDE，或想搞懂版面與權限設定",
+      recommendation: "安裝與初始設定（IDE 上手必看）",
+      why: "避開誤載 App / CLI、學會 Secondary Side Bar 右側配置、Request Review 安全權限與 IDE vs App 差異",
+      chapterId: "setup",
+      itemId: "sec-setup-install"
+    },
     {
       goal: "怕 AI 一上來就亂改檔案，想先看方案",
       recommendation: "/plan",
@@ -1323,7 +1336,328 @@ window.AGY_GUIDE_DATA = {
     ]
   },
 
+  setupGuide: {
+    officialVisualNote: {
+      title: "關於畫面示意圖與官方文件截圖對照",
+      body: "本頁以可點擊、支援淺／深色與手機版縮放的互動式排版示意圖（四區塊介面圖與權限卡片）呈現，因為教學網頁無法直接擷取你電腦本機的桌面軟體畫面。若需要對照最新官方介面真實截圖，請直接查看官方文件：",
+      links: [
+        {
+          label: "官方 Settings 設定說明（antigravity.google/docs/settings）",
+          url: "https://antigravity.google/docs/settings"
+        },
+        {
+          label: "官方 Permissions 權限說明（antigravity.google/docs/permissions）",
+          url: "https://antigravity.google/docs/permissions"
+        }
+      ]
+    },
+    installSteps: [
+      {
+        id: "setup-step-download",
+        stepLabel: "步驟 1",
+        title: "下載 Antigravity IDE (Standalone)，別跟 App / CLI 搞混",
+        badge: "必看避雷",
+        badgeClass: "badge-caveat",
+        summary: "前往官網 https://antigravity.google/download 下載桌機版編輯器時，請務必認明「Antigravity IDE (Standalone)」。官網頁面最上方常同時列出 Antigravity App 與 Antigravity CLI，若目標是本手冊介紹的程式碼與檔案工作區編輯器體驗，請選擇 Standalone IDE 版本。",
+        details: [
+          "Windows 使用者：請依處理器架構選擇 x64（多數 Intel / AMD 筆電桌機）或 ARM64（Snapdragon 等 ARM 裝置）。",
+          "macOS 使用者：請先點左上角蘋果選單「關於這台 Mac」確認晶片為 Apple Silicon（M 系列）或 Intel，再下載對應安裝檔。"
+        ],
+        tip: "下載完畢後依一般軟體安裝即可（macOS 拖進 Applications、Windows 執行安裝程式）。"
+      },
+      {
+        id: "setup-step-login",
+        stepLabel: "步驟 2",
+        title: "用個人 Gmail 帳號登入（免填 API Key）",
+        badge: "帳號安全",
+        badgeClass: "badge-support",
+        summary: "首次啟動會引導你登入 Google 帳號。建議使用「個人 Gmail 帳號（@gmail.com）」，登入完成即可直接使用內建模型額度，不需要另外去申請或貼上 API Key。",
+        details: [
+          "避免使用學校帳號或公司 Google Workspace 組織帳號：多數組織網域預設會關閉外部 AI 開發工具權限，容易卡在授權失敗或模型不可用。",
+          "若未來升級 Google AI Pro / Ultra 方案，只要登入同一個個人帳號即可解鎖較高配額與進階角色分配。"
+        ],
+        tip: "個人 Gmail 與 Gemini App 的額度／權限控管相互獨立，放心登入不會影響日常信箱。"
+      },
+      {
+        id: "setup-step-folder",
+        stepLabel: "步驟 3",
+        title: "建立乾淨空白資料夾，再用 File → Open Folder 開啟",
+        badge: "沙盒安全",
+        badgeClass: "badge-skill",
+        summary: "千萬不要直接打開「桌面」或「整個家目錄」！請先在桌面或工作目錄新建一個乾淨的資料夾（例如 my-first-ai-project），接著在 IDE 上方選單點選 File → Open Folder 開啟它。",
+        details: [
+          "只開啟專屬專案資料夾能把 AI 的讀取與搜尋範圍自然限定在該工作區內，既安全又不會被電腦裡不相干的檔案干擾。",
+          "若要跟著本手冊實作，可以把整個教學練習資料夾或 samples/ 放進這個工作區資料夾裡。"
+        ],
+        tip: "這步做對，後續用 @ 搜尋檔案與開啟 Terminal Sandbox 都會乾淨精準得多。"
+      },
+      {
+        id: "setup-step-cross-review",
+        stepLabel: "選用進階",
+        title: "同場加映：在 IDE 內加裝 Claude Code / Codex 擴充套件做交叉審查",
+        badge: "雙模型協作",
+        badgeClass: "badge-ide",
+        summary: "Antigravity IDE 相容主流編輯器擴充生態。熟手常會在左側 Extensions 商店額外安裝 Claude Code 或 Codex 擴充套件：主力開發交給 Antigravity Agent，寫完重大模組再請另一套擴充套件從旁做跨模型 Code Review，互補盲點。",
+        details: [
+          "完全屬於選用技巧——剛起步的新手先專心用好 Antigravity 內建面板即可，不必一次裝滿擴充套件。"
+        ],
+        tip: "擴充套件建議只裝目前真的要用的，避免右側或左側圖示過多分散注意力。"
+      }
+    ],
+    layoutZones: {
+      heading: "四區塊介面配置圖與 Secondary Side Bar 動線",
+      intro: "Antigravity IDE 把工作畫面分成左、中、右與最右側圖示列 4 個清楚區塊。學會把 AI 對話與終端機集中到右側，寫作與寫程式視野最寬敞：",
+      zones: [
+        {
+          id: "zone-explorer",
+          zoneTag: "① 左側欄",
+          title: "Files Explorer（檔案總管）",
+          enTitle: "Files Explorer",
+          badge: "資料夾樹",
+          description: "顯示目前 File → Open Folder 開啟的專案資料夾與檔案清單，點選檔案會在中間編輯區開啟。",
+          highlights: ["新增／重新命名檔案", "拖曳檔案進編輯器或 AI", "確認目前工作區根目錄"]
+        },
+        {
+          id: "zone-editor",
+          zoneTag: "② 中央主區",
+          title: "Editor（文件與程式碼編輯器）",
+          enTitle: "Editor",
+          badge: "核心工作區",
+          description: "閱讀報告、改寫 Markdown、預覽紅綠修改差異（Diff）以及直接按 Ctrl+I / Cmd+I 行內改寫的地方。",
+          highlights: ["支援多頁籤並排", "Accept / Reject 差異審查", "Antigravity Tab 智慧補全"]
+        },
+        {
+          id: "zone-agent",
+          zoneTag: "③ 右側 AI 面板",
+          title: "Right Agent Panel（AI 對話、模型與思考強度）",
+          enTitle: "Right Agent Panel",
+          badge: "Secondary Side Bar",
+          description: "與代理對話、貼上自然語言 Prompt、用 + / @ / / 鎖定檔案與模式，並在輸入框下方切換模型與 Thinking Level（Low / Med / High）。",
+          highlights: ["Model 切換＋Low / Med / High Thinking", "Queued Messages 自動排隊", "Accept / Run 動作審批按鈕"]
+        },
+        {
+          id: "zone-strip",
+          zoneTag: "④ 最右側窄欄",
+          title: "Far-Right Agent Icons（代理與工具圖示列）",
+          enTitle: "Far-Right Agent Icons",
+          badge: "快速切換",
+          description: "收納 AI Agent、擴充工具與終端機等圖示按鈕，點一下即可快速展開或收合右側面板。",
+          highlights: ["一鍵開關 AI 面板", "切換多代理與對話紀錄", "可拖曳調整面板停靠位置"]
+        }
+      ],
+      secondarySideBarTip: {
+        title: "新手介面必調技巧：把 AI 對話與終端機移到右側（Secondary Side Bar）",
+        menuPath: "View → Appearance → Secondary Side Bar",
+        summary: "預設打開有時 AI 面板或終端機佔在左側／下方會擠壓閱讀空間。建議從上方選單開啟 View → Appearance → Secondary Side Bar（或直接將面板圖示拖曳到右側邊欄），做到「左看檔案目錄、中看文章程式碼、右跟 AI 對話」的黃金三欄。",
+        detail: "小技巧：若覺得右側面板太窄或太寬，把滑鼠移到面板與編輯器之間的分隔線即可左右拖拉；寫長 Prompt 時也更不容易換行擠成一團。"
+      }
+    },
+    permissionPresets: {
+      heading: "權限預設（Permission Presets）與細部規則（Allow / Ask / Deny）",
+      intro: "剛裝好最怕 AI 還沒問過你就亂改檔或亂跑指令。Antigravity 提供 3 種權限預設模式與 3 層規則控制，新手務必從最安全的 Request Review 起步：",
+      presets: [
+        {
+          id: "preset-request-review",
+          name: "Request Review",
+          subtitle: "預設最安全 · 新手首選",
+          isDefault: true,
+          badge: "預設推薦",
+          badgeClass: "badge-support",
+          summary: "AI 唯讀瀏覽檔案通常直接進行，但只要涉及「寫入／修改檔案、執行終端指令、讀取外部網頁或呼叫外部 MCP 工具」，都會先跳出確認按鈕等你點頭。",
+          bestFor: "所有剛入門的新手、正式專案、含有重要資料或需要完全掌控改動的工作區。"
+        },
+        {
+          id: "preset-auto",
+          name: "Auto",
+          subtitle: "平衡模式 · 日常開發順手",
+          isDefault: false,
+          badge: "平衡自動",
+          badgeClass: "badge-skill",
+          summary: "允許工作區內常見的例行檔案讀寫與安全測試指令自動執行，減少頻繁點擊；但遇到越界存取、危險指令或高風險外部操作仍會停下來詢問。",
+          bestFor: "已經熟悉專案結構、正在頻繁修改並跑本地單元測試的開發與寫作過程。"
+        },
+        {
+          id: "preset-turbo",
+          name: "Turbo",
+          subtitle: "高自主模式 · 僅限沙盒／實驗",
+          isDefault: false,
+          badge: "高自主 · 慎用",
+          badgeClass: "badge-caveat",
+          summary: "大幅減少停下來詢問的次數，讓代理連續完成寫檔、安裝依賴與執行指令。",
+          bestFor: "僅建議用在「完全空白的實驗資料夾」或已做好 Git 版本備份／獨立沙盒環境，切勿對著重要個人文件資料夾開啟。"
+        }
+      ],
+      ruleGroups: [
+        {
+          action: "Allow",
+          pillClass: "rule-allow",
+          meaning: "直接放行，不跳通知",
+          example: "例如 read_file（讀取目前工作區內的文字檔與程式碼）"
+        },
+        {
+          action: "Ask",
+          pillClass: "rule-ask",
+          meaning: "執行前暫停，等你按 Accept / Run",
+          example: "例如 write_file、command(...)、read_url、mcp(...)"
+        },
+        {
+          action: "Deny",
+          pillClass: "rule-deny",
+          meaning: "一律禁止，不讓 AI 執行",
+          example: "例如鎖住特定高風險指令（rm -rf、推送遠端或讀取敏感目錄）"
+        }
+      ],
+      ruleTargets: [
+        { token: "read_file", defaultAction: "Allow", desc: "讀取工作區內的檔案內容" },
+        { token: "write_file", defaultAction: "Ask", desc: "新增或修改檔案（Request Review 下先問）" },
+        { token: "command(...)", defaultAction: "Ask", desc: "在終端機執行 Shell / Python / Node 指令" },
+        { token: "read_url", defaultAction: "Ask", desc: "連網抓取指定 URL 網頁或文件" },
+        { token: "mcp(...)", defaultAction: "Ask", desc: "呼叫已連接的外部 MCP 伺服器工具" }
+      ]
+    },
+    sharedSettings: [
+      {
+        id: "setting-thinking",
+        title: "Model 與 Thinking Level（Low / Med / High）",
+        badge: "IDE + App 共用",
+        badgeClass: "badge-skill",
+        summary: "聊天輸入框下方可直接調整模型與思考深度：",
+        detail: "日常查檔、改錯字或格式整理選 Low / Med 回應最快；遇到複雜架構規劃、多檔邏輯除錯或設計演算法時切到 High，讓代理多想幾步再動手。"
+      },
+      {
+        id: "setting-orchestrator",
+        title: "Orchestrator / Executor 雙角色分工（Pro / Ultra 方案）",
+        badge: "IDE + App 共用",
+        badgeClass: "badge-ide",
+        summary: "將「總規劃（Orchestrator）」與「實際執行（Executor）」分配給不同強弱的模型：",
+        detail: "由高推理模型擔任 Orchestrator 拆解藍圖與審查結果，把大量重複改檔或測試執行交給速度較快的 Executor，兼顧品質與額度續航（Google AI Pro / Ultra 方案適用）。"
+      },
+      {
+        id: "setting-sandbox",
+        title: "Terminal Sandbox 與非工作區檔案邊界",
+        badge: "IDE + App 共用",
+        badgeClass: "badge-support",
+        summary: "把 AI 終端機指令與讀寫範圍鎖在開啟的資料夾沙盒內：",
+        detail: "啟用 Terminal Sandbox 後，指令執行會受到工作區邊界保護；一旦代理想讀取或寫入專案資料夾以外的路徑，系統會特別跳出警告要求確認。"
+      },
+      {
+        id: "setting-queue",
+        title: "Queued Messages（AI 執行中送出的訊息自動排隊）",
+        badge: "IDE + App 共用",
+        badgeClass: "badge-support",
+        summary: "代理正在跑指令或改檔時，不用苦等它停下來才能打下一句：",
+        detail: "當你於執行期間繼續送出補充指令，訊息會進入 Queued Messages 排隊，等目前步驟告一段落自動接續處理，不會硬生生打斷進行中的步驟。"
+      }
+    ],
+    firstRunCallout: {
+      title: "首次操作必懂：Accept / Run 審批按鈕，以及 macOS 終端機「看不到密碼」正常現象",
+      items: [
+        "看到 Accept / Run 別慌：修改檔案時會出現 Accept（套用變更）與 Reject（退回原狀）；執行指令前會出現 Run（確認執行）按鈕。先掃一眼要跑的指令或紅綠差異再按確認，就能全程掌握控制權。",
+        "macOS 輸入 sudo 密碼沒有星號不是當機：如果首次安裝工具需要執行 sudo 指令，終端機要求輸入 Mac 開機密碼時，螢幕上不會出現任何圓點或星號（*），這是 macOS 的安全隱藏機制——直接盲打完整密碼並按 Enter 鍵即可。"
+      ]
+    },
+    appVsIdeSettings: {
+      heading: "IDE + App 共用設定 vs App 專屬設定（Standalone IDE 別找錯！）",
+      intro: "很多教學影片同時提到 Antigravity App 與 Antigravity IDE，但兩者的設定面板並非 100% 相同。下面幫你分清楚哪些在 Standalone IDE 找得到、哪些只有 App 版才有：",
+      rows: [
+        {
+          setting: "Permission Preset（Request Review / Auto / Turbo）",
+          scope: "IDE + App 共用",
+          scopeClass: "badge-support",
+          ideStatus: "有（設定與輸入區可調整）",
+          note: "決定寫檔、終端指令與外部存取是否需要逐項確認"
+        },
+        {
+          setting: "Allow / Ask / Deny 細部規則（read_file / write_file / command / read_url / mcp）",
+          scope: "IDE + App 共用",
+          scopeClass: "badge-support",
+          ideStatus: "有（Settings → Permissions）",
+          note: "可針對特定指令前綴或工具建立白名單／黑名單"
+        },
+        {
+          setting: "Model & Thinking Level（Low / Med / High）＋ Orchestrator / Executor",
+          scope: "IDE + App 共用",
+          scopeClass: "badge-support",
+          ideStatus: "有（面板與模型設定）",
+          note: "Pro / Ultra 方案可啟用 Orchestrator / Executor 分工"
+        },
+        {
+          setting: "Terminal Sandbox 與工作區外存取保護",
+          scope: "IDE + App 共用",
+          scopeClass: "badge-support",
+          ideStatus: "有（Settings → Terminal / Sandbox）",
+          note: "防止終端指令與檔案讀寫誤觸非工作區路徑"
+        },
+        {
+          setting: "Queued Messages（執行期間訊息排隊）",
+          scope: "IDE + App 共用",
+          scopeClass: "badge-support",
+          ideStatus: "有（對話佇列自動支援）",
+          note: "AI 忙碌時仍可先行輸入下一項補充要求"
+        },
+        {
+          setting: "Interface Layout（Knowledge Work vs Software Engineering）",
+          scope: "僅 App 專屬（App-Only）",
+          scopeClass: "badge-caveat",
+          ideStatus: "Standalone IDE 無此切換",
+          note: "Knowledge Work / Software Engineering 版面切換只存在 Antigravity App；IDE 改用 View → Appearance 調整面板"
+        },
+        {
+          setting: "Prevent Sleep（執行任務時防止電腦休眠）",
+          scope: "僅 App 專屬（App-Only）",
+          scopeClass: "badge-caveat",
+          ideStatus: "Standalone IDE 無此開關",
+          note: "若在 IDE 跑長時間任務，請從作業系統電源設定避免休眠"
+        }
+      ]
+    },
+    envCheckPrompts: [
+      {
+        id: "setup-env-check",
+        chapterId: "setup",
+        category: "安裝與設定",
+        title: "環境健檢 Prompt ①：檢查本機已安裝哪些開發工具（先唯讀回報）",
+        name: "本機環境工具健檢（Python / Node / git / uv）",
+        alias: "安裝完第一句檢查環境",
+        badge: "入門健檢",
+        badgeClass: "badge-support",
+        summary: "第一次開啟新資料夾時，請 AI 先只讀不改地檢查你電腦裡已有多少工具（Python、Node.js、git、uv 等），列出版本與執行路徑再問你下一步。",
+        when: "剛裝好 Antigravity IDE、第一次打開 my-first-ai-project，想確認電腦還缺什麼前置工具時。",
+        note: "這句只會執行唯讀版本查詢指令（如 --version / which / where），遇到 Run 確認按鈕時可安心核對後按下 Run；不會擅自安裝任何東西。",
+        prompt: "請先幫我檢查目前這台電腦已經安裝了哪些基礎開發與自動化工具，包含 Python、Node.js（含 npm）、git 與 uv（或 pip），分別列出它們的版本號、安裝位置路徑，以及是否已經加入系統 PATH。\n\n規則：先完整回報檢查結果清單即可，如果有缺少或版本過舊的工具，先條列建議並詢問我是否要安裝，先不要擅自動手安裝或修改系統設定。",
+        advanced: null
+      },
+      {
+        id: "setup-env-install",
+        chapterId: "setup",
+        category: "安裝與設定",
+        title: "環境健檢 Prompt ②：在目前新資料夾協助安裝與設定必要基礎工具",
+        name: "新資料夾環境初始化與必要工具設定",
+        alias: "手把手帶裝依賴＋逐步說明",
+        badge: "互動教學",
+        badgeClass: "badge-skill",
+        summary: "確認本機環境後，請 AI 根據你目前開啟的新資料夾需求，只安裝真正必要的元件，並在每一個指令執行前白話解釋用途，不確定的事一定先問你。",
+        when: "環境健檢發現缺少套件或需要在新資料夾建立獨立虛擬環境（例如 Python venv 或 Node 工具）準備開始練習時。",
+        note: "搭配 Request Review 權限使用最安全：AI 每跑一步安裝指令都會停下來等你按 Run，看到 macOS sudo 密碼提示時直接輸入密碼並按 Enter 即可（畫面不會顯示星號）。",
+        prompt: "我目前打開的是一個全新的專案資料夾，請依照剛才的環境檢查結果，幫我在這個資料夾內準備與設定所需的基礎執行環境（例如獨立的 Python 虛擬環境或必要的套件管理工具）。\n\n請遵守以下原則：\n1. 只安裝目前練習真正需要的必要元件，不要多裝不相干的套件。\n2. 每次準備執行終端機指令前，先用白話告訴我這行指令的用途與影響範圍，再讓我按確認。\n3. 盡量把環境與暫存限制在這個專案資料夾內，避免更動電腦全域設定。\n4. 只要有任何不確定我的作業系統權限或偏好的地方，先停下來問我再繼續。",
+        advanced: null
+      }
+    ]
+  },
+
   references: [
+    {
+      title: "新手上路實戰導覽：《01 Antigravity 安裝與設定指南》（AI Research Workshop）",
+      url: "https://gemini960114.github.io/ai-workshop-research/zh-TW/guide/01_antigravity.html"
+    },
+    {
+      title: "Google Antigravity Settings 官方設定文件",
+      url: "https://antigravity.google/docs/settings"
+    },
+    {
+      title: "Google Antigravity Permissions 官方權限與安全規則文件",
+      url: "https://antigravity.google/docs/permissions"
+    },
     {
       title: "YouTube 教學影片：《別再手動翻舊紀錄了！Google Antigravity ＋、@、/ 三大符號一次打通》",
       url: "https://youtu.be/zxs8r2C8QpI"

@@ -130,6 +130,9 @@
   }
 
   function getChapterCounts(id) {
+    if (id === "setup" && DATA.setupGuide && DATA.setupGuide.envCheckPrompts) {
+      return String(DATA.setupGuide.envCheckPrompts.length);
+    }
     if (id === "quickstart") return String(DATA.quickstartSteps.length + DATA.vitepressTemplates.length);
     if (id === "symbols") return String(DATA.symbolPrimer.length + DATA.symbolScenarios.length);
     if (id === "slash-commands") {
@@ -171,6 +174,11 @@
 
   function getAllPromptItems() {
     var list = [];
+    if (DATA.setupGuide && DATA.setupGuide.envCheckPrompts) {
+      DATA.setupGuide.envCheckPrompts.forEach(function (item) {
+        list.push(Object.assign({ chapterId: "setup" }, item));
+      });
+    }
     DATA.quickstartSteps.forEach(function (step) {
       list.push({
         id: step.id,
@@ -420,6 +428,7 @@
         '<h1>' + escapeHtml(overviewChapter.title) + '</h1>' +
         '<p>' + escapeHtml(overviewChapter.lead) + '</p>' +
         '<div class="hero-actions">' +
+          '<a href="#setup" class="btn-secondary" data-nav="setup">安裝與初始設定（從零必看）</a>' +
           '<a href="#quickstart" class="btn-primary" data-nav="quickstart">先做 5 分鐘快速上手</a>' +
           '<a href="#symbols" class="btn-secondary" data-nav="symbols">認識 + @ / 三大符號</a>' +
           '<a href="#cheatsheet" class="btn-secondary" data-nav="cheatsheet">打開 Prompt 速查表</a>' +
@@ -455,6 +464,191 @@
 
       '<h2 class="section-heading" id="sec-refs">參考影片與官方來源</h2>' +
       '<ul>' + refsHtml + '</ul>'
+    );
+  }
+
+  function renderSetupChapter() {
+    var chapter = getChapter("setup");
+    var sg = DATA.setupGuide;
+    if (!sg) return "";
+
+    var officialLinksHtml = (sg.officialVisualNote.links || []).map(function (lnk) {
+      return '<li><a href="' + escapeHtml(lnk.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(lnk.label) + ' ↗</a></li>';
+    }).join("");
+
+    var installStepsHtml = (sg.installSteps || []).map(function (st) {
+      var detailsHtml = (st.details || []).map(function (d) {
+        return '<li>' + escapeHtml(d) + '</li>';
+      }).join("");
+      return (
+        '<article class="setup-step-card" id="' + escapeHtml(st.id) + '">' +
+          '<div class="setup-step-head">' +
+            '<span class="step-pill">' + escapeHtml(st.stepLabel) + '</span>' +
+            '<span class="badge ' + escapeHtml(st.badgeClass) + '">' + escapeHtml(st.badge) + '</span>' +
+          '</div>' +
+          '<h3 class="setup-step-title">' + escapeHtml(st.title) + '</h3>' +
+          '<p class="setup-step-summary">' + escapeHtml(st.summary) + '</p>' +
+          (detailsHtml ? '<ul class="setup-step-details">' + detailsHtml + '</ul>' : '') +
+          (st.tip ? '<p class="setup-step-tip"><strong>小提醒：</strong>' + escapeHtml(st.tip) + '</p>' : '') +
+        '</article>'
+      );
+    }).join("");
+
+    var lz = sg.layoutZones || {};
+    var zonesHtml = (lz.zones || []).map(function (z) {
+      var hlHtml = (z.highlights || []).map(function (h) {
+        return '<li>' + escapeHtml(h) + '</li>';
+      }).join("");
+      var zoneClass = "ide-zone";
+      if (z.id === "zone-agent") zoneClass += " ide-zone-agent";
+      if (z.id === "zone-strip") zoneClass += " ide-zone-strip";
+      return (
+        '<div class="' + zoneClass + '" id="' + escapeHtml(z.id) + '">' +
+          '<div class="ide-zone-top">' +
+            '<span class="ide-zone-tag">' + escapeHtml(z.zoneTag) + '</span>' +
+            '<span class="ide-zone-badge">' + escapeHtml(z.badge) + '</span>' +
+          '</div>' +
+          '<h3 class="ide-zone-title">' + escapeHtml(z.title) + '</h3>' +
+          '<p class="ide-zone-desc">' + escapeHtml(z.description) + '</p>' +
+          (hlHtml ? '<ul class="ide-zone-list">' + hlHtml + '</ul>' : '') +
+        '</div>'
+      );
+    }).join("");
+
+    var tip = lz.secondarySideBarTip || {};
+    var pp = sg.permissionPresets || {};
+    var presetsHtml = (pp.presets || []).map(function (p) {
+      return (
+        '<article class="preset-card' + (p.isDefault ? ' is-default' : '') + '" id="' + escapeHtml(p.id) + '">' +
+          '<div class="preset-card-head">' +
+            '<span class="preset-name">' + escapeHtml(p.name) + '</span>' +
+            '<span class="badge ' + escapeHtml(p.badgeClass) + '">' + escapeHtml(p.badge) + '</span>' +
+          '</div>' +
+          '<div class="preset-subtitle">' + escapeHtml(p.subtitle) + '</div>' +
+          '<p class="preset-summary">' + escapeHtml(p.summary) + '</p>' +
+          '<p class="preset-best-for"><strong>適合情境：</strong>' + escapeHtml(p.bestFor) + '</p>' +
+        '</article>'
+      );
+    }).join("");
+
+    var ruleGroupsHtml = (pp.ruleGroups || []).map(function (rg) {
+      return (
+        '<div class="setup-rule-group">' +
+          '<span class="rule-pill ' + escapeHtml(rg.pillClass) + '">' + escapeHtml(rg.action) + '</span>' +
+          '<div class="setup-rule-meaning">' + escapeHtml(rg.meaning) + '</div>' +
+          '<div class="setup-rule-example">' + escapeHtml(rg.example) + '</div>' +
+        '</div>'
+      );
+    }).join("");
+
+    var ruleTargetsHtml = (pp.ruleTargets || []).map(function (rt) {
+      var pillClass = rt.defaultAction === "Allow" ? "rule-allow" : (rt.defaultAction === "Deny" ? "rule-deny" : "rule-ask");
+      return (
+        '<span class="setup-rule-target-chip">' +
+          '<code>' + escapeHtml(rt.token) + '</code>' +
+          '<span class="rule-pill ' + pillClass + '">' + escapeHtml(rt.defaultAction) + '</span>' +
+          '<span>' + escapeHtml(rt.desc) + '</span>' +
+        '</span>'
+      );
+    }).join("");
+
+    var sharedHtml = (sg.sharedSettings || []).map(function (ss) {
+      return (
+        '<article class="setup-shared-card" id="' + escapeHtml(ss.id) + '">' +
+          '<div class="setup-shared-head">' +
+            '<h3 class="setup-shared-title">' + escapeHtml(ss.title) + '</h3>' +
+            '<span class="badge ' + escapeHtml(ss.badgeClass) + '">' + escapeHtml(ss.badge) + '</span>' +
+          '</div>' +
+          '<p class="setup-shared-summary">' + escapeHtml(ss.summary) + '</p>' +
+          '<p class="setup-shared-detail">' + escapeHtml(ss.detail) + '</p>' +
+        '</article>'
+      );
+    }).join("");
+
+    var firstRun = sg.firstRunCallout || {};
+    var firstRunItemsHtml = (firstRun.items || []).map(function (it) {
+      return '<li>' + escapeHtml(it) + '</li>';
+    }).join("");
+
+    var cmp = sg.appVsIdeSettings || {};
+    var cmpRowsHtml = (cmp.rows || []).map(function (r) {
+      return (
+        '<tr>' +
+          '<td><strong>' + escapeHtml(r.setting) + '</strong></td>' +
+          '<td><span class="badge ' + escapeHtml(r.scopeClass) + '">' + escapeHtml(r.scope) + '</span></td>' +
+          '<td>' + escapeHtml(r.ideStatus) + '</td>' +
+          '<td>' + escapeHtml(r.note) + '</td>' +
+        '</tr>'
+      );
+    }).join("");
+
+    var envPromptsHtml = (sg.envCheckPrompts || []).map(function (item) {
+      return renderFeatureCard(item, "可直接複製的環境檢查／設定 Prompt");
+    }).join("");
+
+    return (
+      '<header class="doc-header">' +
+        '<h1 class="doc-title">' + escapeHtml(chapter.title) + '</h1>' +
+        '<p class="doc-lead">' + escapeHtml(chapter.lead) + '</p>' +
+      '</header>' +
+
+      '<div class="callout">' +
+        '<strong>' + escapeHtml(sg.officialVisualNote.title) + '</strong>' +
+        '<div>' + escapeHtml(sg.officialVisualNote.body) + '</div>' +
+        '<ul class="setup-official-links">' + officialLinksHtml + '</ul>' +
+      '</div>' +
+
+      '<h2 class="section-heading" id="sec-setup-install">下載安裝、個人帳號與安全沙盒資料夾</h2>' +
+      '<p class="section-desc">首次安裝最容易踩的坑是誤載 App / CLI 或直接打開整個桌面／家目錄。照這 4 個步驟設定好起點，後面每一步都會順很多：</p>' +
+      '<div class="setup-steps-grid">' + installStepsHtml + '</div>' +
+
+      '<h2 class="section-heading" id="sec-setup-layout">' + escapeHtml(lz.heading) + '</h2>' +
+      '<p class="section-desc">' + escapeHtml(lz.intro) + '</p>' +
+      '<div class="ide-wireframe" role="region" aria-label="Antigravity IDE 四區塊版面示意圖">' +
+        '<div class="ide-wireframe-titlebar">' +
+          '<span class="ide-wireframe-dots" aria-hidden="true">' +
+            '<span class="ide-dot"></span><span class="ide-dot"></span><span class="ide-dot"></span>' +
+          '</span>' +
+          '<span class="ide-wireframe-caption">Antigravity IDE Workspace Layout（4-Zone Wireframe）</span>' +
+          '<span class="ide-wireframe-menu-badge">' + escapeHtml(tip.menuPath || "View → Appearance → Secondary Side Bar") + '</span>' +
+        '</div>' +
+        '<div class="ide-wireframe-grid">' + zonesHtml + '</div>' +
+      '</div>' +
+      '<div class="callout">' +
+        '<strong>' + escapeHtml(tip.title) + '</strong>' +
+        '<div><code>' + escapeHtml(tip.menuPath) + '</code>：' + escapeHtml(tip.summary) + '</div>' +
+        (tip.detail ? '<div style="margin-top:6px;">' + escapeHtml(tip.detail) + '</div>' : '') +
+      '</div>' +
+
+      '<h2 class="section-heading" id="sec-setup-settings">' + escapeHtml(pp.heading) + '</h2>' +
+      '<p class="section-desc">' + escapeHtml(pp.intro) + '</p>' +
+      '<div class="preset-grid">' + presetsHtml + '</div>' +
+      '<div class="setup-rules-box">' +
+        '<div class="setup-rules-summary-grid">' + ruleGroupsHtml + '</div>' +
+        '<div class="setup-rule-targets">' + ruleTargetsHtml + '</div>' +
+      '</div>' +
+
+      '<h3 style="margin:22px 0 8px;font-size:17px;">IDE + App 常用核心設定</h3>' +
+      '<div class="setup-shared-grid">' + sharedHtml + '</div>' +
+
+      '<div class="callout is-amber">' +
+        '<strong>' + escapeHtml(firstRun.title) + '</strong>' +
+        '<ul style="margin:6px 0 0;padding-left:18px;">' + firstRunItemsHtml + '</ul>' +
+      '</div>' +
+
+      '<h3 style="margin:24px 0 6px;font-size:17px;">' + escapeHtml(cmp.heading) + '</h3>' +
+      '<p class="section-desc">' + escapeHtml(cmp.intro) + '</p>' +
+      '<div class="table-wrap">' +
+        '<table class="doc-table">' +
+          '<thead><tr><th>設定項目</th><th>適用範圍</th><th>Standalone IDE 有沒有？</th><th>說明與替代作法</th></tr></thead>' +
+          '<tbody>' + cmpRowsHtml + '</tbody>' +
+        '</table>' +
+      '</div>' +
+      '<p class="table-scroll-hint">提示：手機版表格可左右滑動檢視完整欄位</p>' +
+
+      '<h2 class="section-heading" id="sec-setup-tools">初次環境健檢與安裝雙 Prompt（可直接複製）</h2>' +
+      '<p class="section-desc">安裝完畢並用 <code>File → Open Folder</code> 打開你的乾淨專案資料夾後，把下面兩句依序貼進右側 AI 對話面板，就能安全確認本機環境並設定必要工具：</p>' +
+      envPromptsHtml
     );
   }
 
@@ -996,6 +1190,7 @@
     var chapter = getChapter("cheatsheet");
     var categories = [
       "全部",
+      "安裝與設定",
       "5 分鐘上手",
       "網頁導覽範本",
       "三大符號",
@@ -1225,6 +1420,9 @@
       return { chapterId: matchedItem.chapterId, targetId: matchedItem.id, openAdvanced: openAdv };
     }
 
+    if (pathPart === "sec-setup-install" || pathPart === "sec-setup-layout" || pathPart === "sec-setup-settings" || pathPart === "sec-setup-tools" || pathPart.indexOf("setup-step-") === 0 || pathPart.indexOf("preset-") === 0 || pathPart.indexOf("setting-") === 0) {
+      return { chapterId: "setup", targetId: pathPart, openAdvanced: openAdv };
+    }
     if (pathPart === "sec-combo-lab" || pathPart === "sec-plus-vs-at" || pathPart === "sec-each-symbol") {
       return { chapterId: "symbols", targetId: pathPart, openAdvanced: openAdv };
     }
@@ -1262,6 +1460,8 @@
 
     if (state.activeChapterId === "overview") {
       docArticle.innerHTML = renderOverview();
+    } else if (state.activeChapterId === "setup") {
+      docArticle.innerHTML = renderSetupChapter();
     } else if (state.activeChapterId === "quickstart") {
       docArticle.innerHTML = renderQuickstartChapter();
     } else if (state.activeChapterId === "symbols") {
@@ -1399,6 +1599,46 @@
         } : null
       });
     });
+
+    if (DATA.setupGuide) {
+      var sg = DATA.setupGuide;
+      extras.push({
+        id: "sec-setup-install",
+        chapterId: "setup",
+        category: "安裝與設定",
+        name: "下載安裝 Antigravity IDE (Standalone)、個人 Gmail 與開資料夾",
+        alias: "x64 ARM64 Apple Silicon Intel File Open Folder Claude Code Codex",
+        summary: "下載 Antigravity IDE (Standalone) 而非 App / CLI、檢查 Windows/Mac 架構、用個人 Gmail 登入並以 File → Open Folder 開啟獨立資料夾。",
+        when: "第一次安裝 Antigravity IDE、想加裝 Claude Code / Codex 交叉審查擴充套件時。",
+        note: "",
+        prompt: "",
+        advanced: null
+      });
+      extras.push({
+        id: "sec-setup-layout",
+        chapterId: "setup",
+        category: "安裝與設定",
+        name: "四區塊 IDE 介面圖與 Secondary Side Bar 右側配置",
+        alias: "View Appearance Secondary Side Bar Files Explorer Editor Right Agent Panel Far-Right Agent Icons Thinking Level",
+        summary: "認識 Files Explorer、Editor、Right Agent Panel 與 Far-Right Agent Icons，並透過 View → Appearance → Secondary Side Bar 把對話與終端機移至右側。",
+        when: "想整理 IDE 版面動線、切換 Low / Med / High Thinking Level 時。",
+        note: "",
+        prompt: "",
+        advanced: null
+      });
+      extras.push({
+        id: "sec-setup-settings",
+        chapterId: "setup",
+        category: "安裝與設定",
+        name: "權限預設（Request Review / Auto / Turbo）、Allow / Ask / Deny 與 IDE vs App 設定差異",
+        alias: "read_file write_file command read_url mcp Interface Layout Knowledge Work Software Engineering Prevent Sleep Terminal Sandbox Orchestrator Executor Queued Messages Accept Run sudo macOS",
+        summary: "比較 Request Review（預設最安全）、Auto、Turbo 與 Allow / Ask / Deny 規則；釐清 Interface Layout、Prevent Sleep 為 App-Only 設定。",
+        when: "剛裝好要設定安全權限、或在 Standalone IDE 找不到 Interface Layout / Prevent Sleep 時。",
+        note: "",
+        prompt: "",
+        advanced: null
+      });
+    }
 
     if (DATA.dualTrackRoadmap && DATA.dualTrackRoadmap.tracks) {
       extras.push({
