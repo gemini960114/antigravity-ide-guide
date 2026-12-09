@@ -2858,3 +2858,28 @@ html.dark .rule-pill.rule-deny {
     width: 70%;
   }
 }
+
+.playtest-list {
+  margin: 8px 0 0;
+  padding-left: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.playtest-list li {
+  position: relative;
+  padding-left: 22px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink-primary);
+}
+
+.playtest-list li::before {
+  content: "☐";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 14px;
+  color: var(--amber);
+}

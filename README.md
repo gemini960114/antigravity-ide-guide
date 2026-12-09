@@ -26,11 +26,11 @@ GitHub Repository（原始碼與練習檔）：**[https://github.com/gemini96011
 
 ## 章節導覽架構（5 頁精簡主線 · Markdown 與網頁版同步）
 
-1. **起步與安裝設定**：情境速查、安裝 3 步（含 GitHub ZIP 下載與 `Open Folder`）、四區版面圖（`Secondary Side Bar`）、權限預設與 IDE vs App 對照、環境健檢雙 Prompt、名詞小辭典與排錯表
-2. **10 分鐘第一個作品與實戰心法**：4 個保底觀念、**單一 HTML 記憶翻牌**（免 Vite / npm，雙擊即玩）、**四步提問心法（CSV 報價單「待確認」演練）** 與 `samples/` 練習包
+1. **起步與安裝設定**：情境速查、安裝 3 步（含 GitHub ZIP 下載與 `Open Folder`）、四區版面圖（`Secondary Side Bar`）、權限預設與 IDE vs App 對照、環境健檢雙 Prompt（含 `gh` 檢查）＋選用 `gh` 免 PAT 登入、名詞小辭典與排錯表
+2. **10 分鐘第一個作品與實戰心法**：4 個保底觀念、**單一 HTML 記憶翻牌**（免 Vite / npm，含 5 項自測驗收與選做一鍵發布 GitHub Pages）、**四步提問心法（CSV 報價單「待確認」演練）** 與 `samples/` 練習包
 3. **日常核心：三大符號、編輯器與 5 大常用指令**：`+` / `@` / `/` 實戰與實驗室、IDE 編輯器 3 大操作（Tab、`Ctrl+I`、Code Lenses）與日常 5 指令（`/plan`、`/grill-me`、`/goal`、`/browser`、`/learn`）
 4. **多代理進階（`/boost`、`/swarm` 與實戰 Demo）**：5 選 1 指南、2026-12-09 獨立版 IDE 實測紀錄、`/swarm` & `/run-workflow`、Sky Glider 4 角色 Demo 與三階段接力流程
-5. **完整參考字典、Prompt 速查表與延伸工作坊**：其餘 `6 + 1` 項指令、IDE 實測 8 項 Skills、三種介面比較、全站 Prompt 速查表、VitePress 附錄範本與 [AI 研究工作坊](https://gemini960114.github.io/ai-workshop-research/) 延伸單元 01–04
+5. **完整參考字典、Prompt 速查表與延伸工作坊**：其餘 `6 + 1` 項指令、IDE 實測 8 項 Skills、三種介面比較、全站 Prompt 速查表、VitePress 附錄範本與 [AI 研究工作坊](https://gemini960114.github.io/ai-workshop-research/)／[AI Agent Course Kit](https://gemini960114.github.io/ai-agent-course-kit/guide/03_hello_github.html) 延伸單元
 
 > 註：舊版章節與深連結網址（如 `#setup`、`#quickstart`、`#slash-commands`、`#builtin-skills`、`#cheatsheet` 等）在網頁版均自動對應導向對應的新頁與區塊。
 
@@ -54,6 +54,7 @@ cd samples/swarm-sky-glider && node --test tests/world_math.test.mjs
 
 - 本教學 GitHub Repository：[gemini960114/antigravity-ide-guide](https://github.com/gemini960114/antigravity-ide-guide)
 - 新手安裝與環境設定參考：[AI 研究工作坊 — 01 Antigravity 安裝與設定](https://gemini960114.github.io/ai-workshop-research/zh-TW/guide/01_antigravity.html)
+- GitHub CLI 與 GitHub Pages 延伸課程：[AI Agent Course Kit — 03 Hello GitHub](https://gemini960114.github.io/ai-agent-course-kit/guide/03_hello_github.html)｜[04 網頁遊戲實戰](https://gemini960114.github.io/ai-agent-course-kit/guide/04_web_game.html)
 - 官方設定說明：[Google Antigravity Settings](https://antigravity.google/docs/settings)
 - 官方權限與沙盒說明：[Google Antigravity Permissions](https://antigravity.google/docs/permissions)
 - 教學影片（`+`、`@`、`/` 符號實戰）：YouTube《[別再手動翻舊紀錄了！Google Antigravity ＋、@、/ 三大符號一次打通](https://youtu.be/zxs8r2C8QpI)》

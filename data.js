@@ -1640,43 +1640,62 @@ window.AGY_GUIDE_DATA = {
     envCheckPrompts: [
       {
         id: "setup-env-check",
-        chapterId: "setup",
+        chapterId: "start",
         category: "安裝與設定",
         title: "環境健檢 Prompt ①：檢查本機已安裝哪些開發工具（先唯讀回報）",
-        name: "本機環境工具健檢（Python / Node / git / uv）",
-        alias: "安裝完第一句檢查環境",
+        name: "本機環境工具健檢（Python / Node / git / gh / uv）",
+        alias: "安裝完第一句檢查環境 GitHub CLI",
         badge: "入門健檢",
         badgeClass: "badge-support",
-        summary: "第一次開啟新資料夾時，請 AI 先只讀不改地檢查你電腦裡已有多少工具（Python、Node.js、git、uv 等），列出版本與執行路徑再問你下一步。",
+        summary: "第一次開啟新資料夾時，請 AI 先只讀不改地檢查你電腦裡已有多少工具（Python、Node.js、git、gh GitHub CLI、uv 等），列出版本與執行路徑再問你下一步。",
         when: "剛裝好 Antigravity IDE、第一次打開 my-first-ai-project，想確認電腦還缺什麼前置工具時。",
         note: "這句只會執行唯讀版本查詢指令（如 --version / which / where），遇到 Run 確認按鈕時可安心核對後按下 Run；不會擅自安裝任何東西。",
-        prompt: "請先幫我檢查目前這台電腦已經安裝了哪些基礎開發與自動化工具，包含 Python、Node.js（含 npm）、git 與 uv（或 pip），分別列出它們的版本號、安裝位置路徑，以及是否已經加入系統 PATH。\n\n規則：先完整回報檢查結果清單即可，如果有缺少或版本過舊的工具，先條列建議並詢問我是否要安裝，先不要擅自動手安裝或修改系統設定。",
+        prompt: "請先幫我檢查目前這台電腦已經安裝了哪些基礎開發與自動化工具，包含 Python、Node.js（含 npm）、git、gh（GitHub CLI）與 uv（或 pip），分別列出它們的版本號、安裝位置路徑，以及是否已經加入系統 PATH。\n\n規則：先完整回報檢查結果清單即可，如果有缺少或版本過舊的工具，先條列建議並詢問我是否要安裝，先不要擅自動手安裝或修改系統設定。",
         advanced: {
-          prompt: "請唯讀檢查目前系統與專案環境：Python（python3 --version）、Node.js（node -v、npm -v）、git、uv，以及目前目錄的磁碟空間與虛擬環境路徑；以表格輸出「工具｜版本｜路徑｜狀態｜建議處置」，切勿安裝套件或寫入任何設定檔。",
+          prompt: "請唯讀檢查目前系統與專案環境：Python（python3 --version）、Node.js（node -v、npm -v）、git（git --version）、gh（gh --version 與 gh auth status）、uv，以及目前目錄的磁碟空間與虛擬環境路徑；以表格輸出「工具｜版本｜路徑｜狀態｜建議處置」，切勿安裝套件或寫入任何設定檔。",
           pitfalls: "請勿要求 AI「順便幫我全部裝到好」，第一次健檢先看清楚系統內已有的版本，避免把 conda、pyenv 與系統 python 混裝衝突。",
           compare: "這個階段只跑唯讀指令了解現況；確認缺漏後再用下一張環境初始化 Prompt 安裝。"
         }
       },
       {
         id: "setup-env-install",
-        chapterId: "setup",
+        chapterId: "start",
         category: "安裝與設定",
         title: "環境健檢 Prompt ②：在目前新資料夾協助安裝與設定必要基礎工具",
         name: "新資料夾環境初始化與必要工具設定",
-        alias: "手把手帶裝依賴＋逐步說明",
+        alias: "手把手帶裝依賴與 gh CLI＋逐步說明",
         badge: "互動教學",
         badgeClass: "badge-skill",
-        summary: "確認本機環境後，請 AI 根據你目前開啟的新資料夾需求，只安裝真正必要的元件，並在每一個指令執行前白話解釋用途，不確定的事一定先問你。",
-        when: "環境健檢發現缺少套件或需要在新資料夾建立獨立虛擬環境（例如 Python venv 或 Node 工具）準備開始練習時。",
+        summary: "確認本機環境後，請 AI 協助補齊缺少的基礎工具（例如 gh GitHub CLI，透過 winget / brew 安裝）或為新資料夾建立獨立環境，並在每一步指令前白話解釋用途。",
+        when: "環境健檢發現缺少基礎工具（如 gh / git / uv）或需要在新資料夾建立獨立虛擬環境準備開始練習時。",
         note: "搭配 Request Review 權限使用最安全：AI 每跑一步安裝指令都會停下來等你按 Run，看到 macOS sudo 密碼提示時直接輸入密碼並按 Enter 即可（畫面不會顯示星號）。",
-        prompt: "我目前打開的是一個全新的專案資料夾，請依照剛才的環境檢查結果，幫我在這個資料夾內準備與設定所需的基礎執行環境（例如獨立的 Python 虛擬環境或必要的套件管理工具）。\n\n請遵守以下原則：\n1. 只安裝目前練習真正需要的必要元件，不要多裝不相干的套件。\n2. 每次準備執行終端機指令前，先用白話告訴我這行指令的用途與影響範圍，再讓我按確認。\n3. 盡量把環境與暫存限制在這個專案資料夾內，避免更動電腦全域設定。\n4. 只要有任何不確定我的作業系統權限或偏好的地方，先停下來問我再繼續。",
+        prompt: "我目前打開的是一個全新的專案資料夾，請依照剛才的環境檢查結果，協助我補齊缺少的必要基礎工具（例如 gh GitHub CLI）並在這個資料夾內設定所需的執行環境（例如獨立的 Python 虛擬環境）。\n\n請遵守以下原則：\n1. 只安裝目前練習真正需要的必要元件，不要多裝不相干的套件。\n2. 每次準備執行終端機指令前，先用白話告訴我這行指令的用途與影響範圍，再讓我按確認。\n3. 專案套件盡量限制在這個資料夾內，避免無謂更動電腦全域設定。\n4. 只要有任何不確定我的作業系統權限或偏好的地方，先停下來問我再繼續。",
         advanced: {
-          prompt: "請在目前專案資料夾內建立隔離環境（例如 .venv 或獨立快取路徑），產出依賴鎖定清單並附上一行驗證指令；若需要修改系統層級全域設定，必須先列出風險並要求我明確同意。完成後列出所有新增檔案與啟用方式。",
-          pitfalls: "在 Request Review 模式下看到大量連續 Run 提示別無腦連按；若看到 pip/npm 試圖寫入全域 /usr/local 或要求 sudo，先確認是否能改用專案內虛擬環境替代。",
+          prompt: "請針對剛才缺失的基礎 CLI 工具（例如 Windows 用 winget install GitHub.cli、macOS 用 brew install gh）提出逐條指令給我確認；專案依賴則於目前目錄建立隔離環境（如 .venv），產出依賴清單與一行驗證指令，完成後列出所有異動。",
+          pitfalls: "在 Request Review 模式下看到大量連續 Run 提示別無腦連按；剛裝好 gh 或 python 若終端機還顯示找不到指令，先完全關閉 Antigravity IDE 重開即可更新 PATH。",
           compare: "單一新專案初始化可直接用本 Prompt 配合 Request Review；若要長期保留跨專案的快取與環境規範，之後可再補用 /learn 存成規則。"
         }
       }
-    ]
+    ],
+    ghLoginItem: {
+      id: "setup-gh-login",
+      chapterId: "start",
+      category: "安裝與設定",
+      title: "選用：用 gh 一次登入 GitHub（免 PAT，瀏覽器裝置碼驗證）",
+      name: "GitHub CLI（gh）免 PAT 登入與 git 身分設定",
+      alias: "gh auth login 登入與開 Repo 用 gh commit push 用 git",
+      badge: "選用設定",
+      badgeClass: "badge-skill",
+      summary: "記住一句分工：「登入 GitHub、建 Repo、開 GitHub Pages 用 gh；檔案版本紀錄（commit、push）用 git。」用瀏覽器裝置碼登入一次，這台電腦以後都免手動複製貼上 PAT 權杖。",
+      when: "已安裝 gh 與 git，想把作品推上 GitHub 或發布 GitHub Pages，又不想手動申請 Personal Access Token 時。",
+      note: "個人電腦登入過一次即可長期共用；若使用的是教室或公用電腦，離開前務必請 AI（或自己）執行 `gh auth logout` 登出帳號。",
+      prompt: "請幫我完成一次性的 GitHub CLI（gh）登入與 git 身分設定（不要使用 Personal Access Token / PAT）：\n\n1. 先確認 gh 與 git 都已安裝；若尚未安裝 gh，先告訴我安裝指令並等我確認。\n2. 在背景執行 `gh auth login --hostname github.com --git-protocol https --web`，把一次性裝置驗證碼與驗證網址顯示給我，等我在瀏覽器完成登入後再繼續。\n3. 我完成登入後，執行 `gh auth status` 確認登入成功，並執行 `gh auth setup-git` 讓後續 `git push` 直接共用 gh 憑證。\n4. 用 `gh api user` 查詢我的真實 GitHub ID 與帳號名稱，將本機 git 的 `user.name` 與 `user.email` 設為真實的 `<id>+<login>@users.noreply.github.com`（不可自行猜測），最後回報設定結果。",
+      advanced: {
+        prompt: "請檢查目前的 gh auth status 與 git config --global --list；若尚未完成裝置碼登入，請用 `gh auth login --hostname github.com --git-protocol https --web` 引導我在瀏覽器登入，接著執行 `gh auth setup-git` 並以 `gh api user` 回傳的 id 與 login 寫入 `user.name` 和 `<id>+<login>@users.noreply.github.com`，最後驗證 `git config user.name` 與 `git config user.email`。若在公用電腦操作，最後附上一行登出提醒 `gh auth logout`。",
+        pitfalls: "千萬不要把 GitHub 密碼或手抄 PAT 權杖貼進對話框；也不要讓 AI 憑印象猜測 noreply email，一定要透過 `gh api user` 查真實數字 ID。",
+        compare: "這個設定每台電腦只需做一次；如果想從零演練建立私有 Repo 與兩次 commit 推送的完整 Git 練習，請看第 5 頁延伸工作坊的《Hello GitHub》。"
+      }
+    }
   },
 
   firstProjectGame: {
@@ -1708,7 +1727,41 @@ window.AGY_GUIDE_DATA = {
       "把牌面改成水果圖案 Emoji",
       "加上最佳步數紀錄（存在瀏覽器裡）",
       "改成 20 張牌（5×4 排列）"
-    ]
+    ],
+    verifyChecklist: {
+      heading: "自己玩一輪：檢查 AI 說的「完成」是不是真的沒 Bug",
+      intro: "AI 說「已做好」不代表沒有邏輯漏洞。雙擊打開 memory-game.html 後，親自照這 5 項檢查一輪，哪條沒過就直接把現象貼給 AI 修：",
+      items: [
+        "翻到相同圖案的兩張牌會配對消除（或維持翻開並鎖定），不能再被誤點。",
+        "翻到不同圖案的兩張牌會在短暫停頓後自動蓋回去。",
+        "全部 8 組配對完成後，步數統計與計時器會立刻停止，並顯示「恭喜完成」。",
+        "點「重新開始」會把步數歸零、時間歸零，且 16 張牌會重新隨機洗牌。",
+        "快速連續點擊 3 張以上卡片時，不會同時翻開超過 2 張牌（防連點鎖定正常）。"
+      ]
+    },
+    publishPagesItem: {
+      id: "publish-github-pages",
+      chapterId: "first-project",
+      category: "10 分鐘作品與心法",
+      title: "選做：把 memory-game.html 一句話發布到 GitHub Pages（免 Vite、免建置）",
+      name: "單一 HTML 作品發布到 GitHub Pages（零設定）",
+      alias: "index.html gh repo create --public GitHub Pages 分享網址",
+      badge: "選做發布",
+      badgeClass: "badge-support",
+      summary: "因為這是單一 HTML 檔，不需要改 vite.config.js 的 base 路徑，也不用 npm run build！只要準備好 index.html、用 gh 推上公開 GitHub Repo 並啟用 Pages，1–2 分鐘就能拿到公開網址分享給朋友。",
+      when: "已完成第 1 頁的 gh 登入、玩過確認 5 項驗收清單沒 Bug，想把小遊戲變成公開網址傳到手機玩時。",
+      prep: {
+        action: "先確認已完成第 1 頁的「用 gh 一次登入 GitHub」（可用 `gh auth status` 檢查），並處於放有 `memory-game.html` 的專案資料夾：",
+        files: []
+      },
+      prompt: "請幫我把這個資料夾裡的 memory-game.html 發布成公開的 GitHub Pages 網站，讓我能用網址分享給朋友玩：\n\n1. 先執行 `gh auth status` 確認已登入；若尚未登入請先停下來提醒我完成登入。\n2. 把 memory-game.html 複製（或另存）一份為根目錄的 index.html（GitHub Pages 預設首頁，不需要引入 Vite 或任何建置步驟）。\n3. 初始化 git、建立第一次 commit，並用 `gh repo create my-memory-game --public --source . --push` 建立公開儲存庫並推送（免費 GitHub 帳號開 Pages 必須選公開儲存庫，執行前先讓我確認 Repo 名稱）。\n4. 透過 `gh api` 幫我啟用 main 分支根目錄的 GitHub Pages，完成後給我正式網址（https://<帳號>.github.io/my-memory-game/），並提醒等待約 1–2 分鐘生效。",
+      note: "免費 GitHub 帳號必須將 Repo 設為 Public 才能啟用 GitHub Pages，切勿將任何私密資料或金鑰放進該資料夾；之後每次修改遊戲只要請 AI git commit 並 git push，網址就會自動更新。",
+      advanced: {
+        prompt: "請幫我查詢剛才建立的 GitHub Pages 建置狀態（`gh api repos/<owner>/my-memory-game/pages/builds/latest`），確認 `status` 為 `built` 後，再用 /browser 開啟公開網址檢查 375px 手機版面與零 console error。",
+        pitfalls: "免費帳號若用 `--private` 建儲存庫會無法開啟 GitHub Pages；另外根目錄一定要有 `index.html`，否則網址只會顯示 README 或 404。",
+        compare: "單一 HTML 直接推上 main 根目錄最無痛；若未來想改用 Vite + React 建置並設定 vite.config.js base 路徑與音效，請見第 5 頁延伸工作坊《網頁遊戲實戰》。"
+      }
+    }
   },
 
   fourStepMindset: {
@@ -1774,10 +1827,11 @@ window.AGY_GUIDE_DATA = {
       { term: "Diff（紅綠修改差異）", meaning: "編輯器標出「紅色刪除線（舊文字）vs 綠色新增行（新文字）」的對比檢視畫面。" },
       { term: "終端機（Terminal）", meaning: "執行系統檢查或測試指令的文字視窗（如 python3 --version）；終端機輸出可用 Quote 動作帶給 AI。" },
       { term: "Skill（SKILL.md）", meaning: "寫給 AI 的任務工作說明書；只要自然語言描述對得上用途，代理就會自動讀取對應 SKILL.md 執行。" },
-      { term: "Permission Preset", meaning: "安全權限預設層級（Request Review 預設詢問、Auto 平衡放行〔企業帳號除外〕、Turbo 高度自主）。" }
+      { term: "Permission Preset", meaning: "安全權限預設層級（Request Review 預設詢問、Auto 平衡放行〔企業帳號除外〕、Turbo 高度自主）。" },
+      { term: "gh（GitHub CLI）", meaning: "GitHub 官方命令列工具：用來免 PAT 瀏覽器登入、建立 Repo 與開啟 GitHub Pages；檔案版本提交與推送則交給 git。" }
     ],
     troubleshooting: [
-      { issue: "終端機提示找不到 python / node / git / uv", action: "剛安裝完系統工具時 PATH 尚未更新：請完全關閉 Antigravity IDE 後重新開啟，再貼環境健檢 Prompt 重試。" },
+      { issue: "終端機提示找不到 python / node / git / gh / uv", action: "剛安裝完系統工具時 PATH 尚未更新：請完全關閉 Antigravity IDE 後重新開啟，再貼環境健檢 Prompt 重試。" },
       { issue: "Windows PowerShell 出現「已停用指令碼執行」", action: "Windows 預設會擋下未簽章腳本：把整段紅字錯誤訊息直接貼給右側 AI，請它協助設定目前使用者的執行原則或改用標準命令列。" },
       { issue: "macOS 終端機要求 Password: 但打字沒有畫面", action: "正常安全現象！macOS 刻意隱藏密碼長度，不會出現星號（*）或圓點（•）——直接盲打你的 Mac 開機密碼並按 Enter 即可。" },
       { issue: "無法登入或找不到 Auto 權限預設", action: "企業／商業 Google 帳號（含 Gemini Enterprise）與學校網域常受限且官方未對企業開放 Auto 預設，請改用個人 Gmail（@gmail.com）登入。" },
@@ -1788,8 +1842,8 @@ window.AGY_GUIDE_DATA = {
   },
 
   extensionWorkshops: {
-    heading: "延伸實作工作坊（AI Research Workshop 實作單元導覽）",
-    intro: "這本精簡手冊專注「Antigravity IDE 內建功能、零外部依賴即可上手」。如果你已熟練基本操作，想進一步挑戰 Vite 專案架構、安裝外部 Skills 或掃描憑證 OCR 專案，可依主題接續以下對應工作坊單元：",
+    heading: "延伸實作工作坊（AI Research Workshop & 課程實作單元導覽）",
+    intro: "這本精簡手冊專注「Antigravity IDE 內建功能、零外部依賴即可上手」。如果你已熟練基本操作，想進一步挑戰完整 Git 練習、Vite 專案架構、外部 Skills、音效或掃描憑證 OCR，可依主題接續以下對應單元：",
     items: [
       {
         id: "ws-01",
@@ -1818,6 +1872,20 @@ window.AGY_GUIDE_DATA = {
         title: "核銷憑證登錄 Excel（voucher-to-excel）",
         summary: "搭配去識別化掃描 PDF 憑證資料包演練 OCR 看圖辨識、Excel 黃／藍底標示規則、將流程存成專屬 Skill，以及雙 AI 一個填表、一個審核。",
         url: "https://gemini960114.github.io/ai-workshop-research/zh-TW/guide/04_voucher_ocr.html"
+      },
+      {
+        id: "ws-05",
+        badge: "課程單元 03 · GitHub 入門",
+        title: "Hello GitHub（gh 免 PAT 登入、私有 Repo 與兩次推送）",
+        summary: "完整演練 gh auth login 裝置碼登入、gh auth setup-git、uv init --bare 建立 hello.py，以及建立私有 Repo 與推上 GitHub 的入門流程。",
+        url: "https://gemini960114.github.io/ai-agent-course-kit/guide/03_hello_github.html"
+      },
+      {
+        id: "ws-06",
+        badge: "課程單元 04 · Vite 遊戲發布",
+        title: "網頁遊戲實戰（Vite + React 記憶翻牌、音效與 GitHub Pages）",
+        summary: "進階練習 Node.js 22 升級、Vite + React 翻牌專案、ffmpeg / edge-tts 遊戲音效製作，以及 vite.config.js base 路徑設定與 GitHub Pages 自動部署。",
+        url: "https://gemini960114.github.io/ai-agent-course-kit/guide/04_web_game.html"
       }
     ]
   },
@@ -1830,6 +1898,14 @@ window.AGY_GUIDE_DATA = {
     {
       title: "新手上路實戰導覽：《01 Antigravity 安裝與設定指南》（AI Research Workshop）",
       url: "https://gemini960114.github.io/ai-workshop-research/zh-TW/guide/01_antigravity.html"
+    },
+    {
+      title: "課程實作單元：《03 Hello GitHub：gh 登入與版本推送》（AI Agent Course Kit）",
+      url: "https://gemini960114.github.io/ai-agent-course-kit/guide/03_hello_github.html"
+    },
+    {
+      title: "課程實作單元：《04 網頁遊戲實戰：Vite 翻牌與 GitHub Pages》（AI Agent Course Kit）",
+      url: "https://gemini960114.github.io/ai-agent-course-kit/guide/04_web_game.html"
     },
     {
       title: "Google Antigravity Settings 官方設定文件",

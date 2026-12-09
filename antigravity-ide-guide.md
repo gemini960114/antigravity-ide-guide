@@ -137,7 +137,7 @@
 | **`Interface Layout`（`Knowledge Work` vs `Software Engineering`）** | **僅限 Antigravity App** | **IDE 沒有此切換開關**（IDE 改用 `View → Appearance` 調整面板） |
 | **`Prevent Sleep`（防休眠）** | **僅限 Antigravity App** | **IDE 沒有此選項**；若用 IDE 跑長任務，請由作業系統電源設定避免電腦睡眠 |
 
-### 1.5 首次操作與 2 個可直接複製的環境檢查 Prompt
+### 1.5 首次操作、環境檢查與選用 GitHub CLI（`gh`）登入
 
 #### 第一次讓 AI 動手前，看懂兩個關鍵操作習慣
 1. **看懂 `Accept` 與 `Run` 確認按鈕**：
@@ -151,12 +151,30 @@
 
 - **Prompt 1：檢查本機開發環境工具（只讀檢查，先不動手）**
   ```text
-  請幫我檢查這台電腦目前已經安裝的基礎開發與 AI 工作流工具（例如 Python、Node.js、git、uv 等），列出各自的版本號與安裝路徑；如果發現缺少或版本過舊，請先整理成清楚的檢查報告給我看，並詢問我是否要安裝，先不要直接改動系統設定。
+  請幫我檢查這台電腦目前已經安裝的基礎開發與 AI 工作流工具（例如 Python、Node.js、git、gh（GitHub CLI）、uv 等），列出各自的版本號與安裝路徑；如果發現缺少或版本過舊，請先整理成清楚的檢查報告給我看，並詢問我是否要安裝，先不要直接改動系統設定。
   ```
-- **Prompt 2：在這個新資料夾幫我安裝並設定基礎工具（步步說明、遇到不確定先問）**
+- **Prompt 2：協助補齊基礎工具並在這個新資料夾設定環境（步步說明、遇到不確定先問）**
   ```text
-  請在目前開啟的這個新工作區資料夾裡，幫我安裝並設定完成基礎練習所需的環境與工具。請只安裝真正必要的元件、在執行前用白話說明每一步指令的用途；只要遇到需要系統管理員權限、覆寫現有設定或不確定的選擇，都請先停下來問我確認再執行。
+  請依照剛才的環境檢查結果，協助我補齊缺少的必要基礎工具（例如 gh GitHub CLI，Windows 用 winget、macOS 用 brew），並在目前開啟的新工作區資料夾裡設定練習所需的執行環境。請只安裝真正必要的元件、在執行前用白話說明每一步指令的用途；只要遇到需要系統管理員權限、覆寫現有設定或不確定的選擇，都請先停下來問我確認再執行。
   ```
+
+<details>
+<summary><strong>選用：用 <code>gh</code>（GitHub CLI）一次登入 GitHub（免 PAT，瀏覽器裝置碼驗證＋git 身分設定）</strong></summary>
+
+記住一句分工：**「登入 GitHub、建 Repo、開 GitHub Pages 用 `gh`；檔案版本紀錄（`commit`、`push`）用 `git`。」** 透過瀏覽器裝置碼登入一次後，這台電腦以後推程式碼都不必手動申請與複製貼上 PAT 權杖。
+
+```text
+請幫我完成一次性的 GitHub CLI（gh）登入與 git 身分設定（不要使用 Personal Access Token / PAT）：
+
+1. 先確認 gh 與 git 都已安裝；若尚未安裝 gh，先告訴我安裝指令並等我確認。
+2. 在背景執行 `gh auth login --hostname github.com --git-protocol https --web`，把一次性裝置驗證碼與驗證網址顯示給我，等我在瀏覽器完成登入後再繼續。
+3. 我完成登入後，執行 `gh auth status` 確認登入成功，並執行 `gh auth setup-git` 讓後續 `git push` 直接共用 gh 憑證。
+4. 用 `gh api user` 查詢我的真實 GitHub ID 與帳號名稱，將本機 git 的 `user.name` 與 `user.email` 設為真實的 `<id>+<login>@users.noreply.github.com`（不可自行猜測），最後回報設定結果。
+```
+
+> **提醒**：個人電腦登入過一次即可長期共用；若使用**教室或公用電腦**，離開前務必執行 `gh auth logout` 登出帳號。如果想從零練習建私有 Repo 與兩次推送的完整 Git 入門流程，請看第 5 章工作坊《[03 Hello GitHub](https://gemini960114.github.io/ai-agent-course-kit/guide/03_hello_github.html)》。
+
+</details>
 
 ### 1.6 名詞小辭典與常見排錯表（對齊本手冊用語）
 
@@ -169,10 +187,11 @@
 | **終端機（Terminal）** | 執行系統檢查或測試指令的文字視窗；終端機輸出可用 **Quote** 動作帶給 AI |
 | **Skill（`SKILL.md`）** | 寫給 AI 的任務工作說明書；只要自然語言對得上用途，代理就會自動讀取對應 `SKILL.md` 執行 |
 | **Permission Preset** | 安全權限預設（`Request Review` 預設詢問、`Auto` 平衡放行〔企業帳號除外〕、`Turbo` 高度自主） |
+| **`gh`（GitHub CLI）** | GitHub 官方命令列工具：用來免 PAT 瀏覽器登入、建立 Repo 與開啟 GitHub Pages；檔案版本提交與推送則交給 `git` |
 
 | 常見卡關狀況 | 處理方式 |
 | :--- | :--- |
-| **終端機提示找不到 `python` / `node` / `git` / `uv`** | 剛安裝完系統工具時 PATH 尚未更新：完全關閉 Antigravity IDE 後重新開啟再貼環境健檢 Prompt |
+| **終端機提示找不到 `python` / `node` / `git` / `gh` / `uv`** | 剛安裝完系統工具時 PATH 尚未更新：完全關閉 Antigravity IDE 後重新開啟再貼環境健檢 Prompt |
 | **Windows PowerShell 出現「已停用指令碼執行」** | 將整段紅字錯誤訊息貼給右側 AI，請它協助設定目前使用者的執行原則或改用標準命令列 |
 | **macOS 終端機要求 `Password:` 但打字沒畫面** | 正常安全隱藏機制，不會顯示 `*` 或圓點；盲打你的 Mac 開機密碼並按 Enter 即可 |
 | **無法登入或找不到 `Auto` 權限預設** | 企業／商業帳號（含 Gemini Enterprise）與學校網域常受限且不開放 `Auto` 預設，請改用個人 Gmail（`@gmail.com`） |
@@ -205,8 +224,32 @@
 4. 整個遊戲介面使用繁體中文，手機與電腦版面都能正常點擊。
 ```
 
+- **自己玩一輪：檢查 AI 說的「完成」是不是真的沒 Bug**（雙擊打開 `memory-game.html` 後親自實測這 5 件事，哪條沒過就直接把現象貼給 AI 修）：
+  - [ ] 翻到相同圖案的兩張牌會配對消除（或維持翻開並鎖定），不能再被誤點。
+  - [ ] 翻到不同圖案的兩張牌會在短暫停頓後自動蓋回去。
+  - [ ] 全部 8 組配對完成後，步數統計與計時器會立刻停止，並顯示「恭喜完成」。
+  - [ ] 點「重新開始」會把步數歸零、時間歸零，且 16 張牌會重新隨機洗牌。
+  - [ ] 快速連續點擊 3 張以上卡片時，不會同時翻開超過 2 張牌（防連點鎖定正常）。
 - **玩完想接著改？直接再補一句白話就行**：例如「把牌面改成水果圖案 Emoji」「加上最佳步數紀錄（存在瀏覽器裡）」「改成 20 張牌（5×4 排列）」。
-- **Vite 專案版留在工作坊**：想練習 Vite + 本機開發伺服器架構或比較外部 `frontend-design` Skill 的視覺升級，請看第 5 章 [延伸實作工作坊（單元 01 / 02）](#54-延伸實作工作坊ai-research-workshop-實作單元導覽)。
+- **Vite 專案版留在工作坊**：想練習 Vite + 本機開發伺服器架構或比較外部 `frontend-design` Skill 的視覺升級，請看第 5 章 [延伸實作工作坊（單元 01 / 02）](#54-延伸實作工作坊ai-research-workshop-與課程實作單元導覽)。
+
+<details>
+<summary><strong>選做：把 <code>memory-game.html</code> 一句話發布到 GitHub Pages（免 Vite、直接產生分享網址）</strong></summary>
+
+因為是**單一 HTML 檔**，**不需要**改 `vite.config.js` 的 `base` 路徑，也不用跑 `npm run build`！只要先完成第 [1.5 節](#15-首次操作環境檢查與選用-github-cli-gh登入) 的 `gh` 一次登入，在放有 `memory-game.html` 的資料夾貼入下方 Prompt：
+
+```text
+請幫我把這個資料夾裡的 memory-game.html 發布成公開的 GitHub Pages 網站，讓我能用網址分享給朋友玩：
+
+1. 先執行 `gh auth status` 確認已登入；若尚未登入請先停下來提醒我完成登入。
+2. 把 memory-game.html 複製（或另存）一份為根目錄的 index.html（GitHub Pages 預設首頁，不需要引入 Vite 或任何建置步驟）。
+3. 初始化 git、建立第一次 commit，並用 `gh repo create my-memory-game --public --source . --push` 建立公開儲存庫並推送（免費 GitHub 帳號開 Pages 必須選公開儲存庫，執行前先讓我確認 Repo 名稱）。
+4. 透過 `gh api` 幫我啟用 main 分支根目錄的 GitHub Pages，完成後給我正式網址（https://<帳號>.github.io/my-memory-game/），並提醒等待約 1–2 分鐘生效。
+```
+
+> **提醒**：免費 GitHub 帳號必須將 Repo 設為 **Public（公開）** 才能開啟 GitHub Pages，切勿將任何私密資料或金鑰放進該資料夾；之後改完遊戲只要請 AI `git commit` 並 `git push`，網址就會自動更新。
+
+</details>
 
 ### 2.3 四步提問心法：不讓 AI 亂猜的標準流程（用現有 CSV 報價單演練）
 
@@ -1130,13 +1173,22 @@ Antigravity 三個介面共用同一套本機個人設定根目錄（`~/.gemini/
 為方便在 GitHub 直接複製貼上而不必橫向捲動表格，以下將全手冊入門 Prompt 依使用分類整理成獨立程式碼區塊：
 
 #### 安裝與設定
-- **檢查本機開發環境工具（Python、Node.js、git、uv）**：
+- **檢查本機開發環境工具（Python、Node.js、git、gh、uv）**：
 ```text
-請幫我檢查這台電腦目前已經安裝的基礎開發與 AI 工作流工具（例如 Python、Node.js、git、uv 等），列出各自的版本號與安裝路徑；如果發現缺少或版本過舊，請先整理成清楚的檢查報告給我看，並詢問我是否要安裝，先不要直接改動系統設定。
+請幫我檢查這台電腦目前已經安裝的基礎開發與 AI 工作流工具（例如 Python、Node.js、git、gh（GitHub CLI）、uv 等），列出各自的版本號與安裝路徑；如果發現缺少或版本過舊，請先整理成清楚的檢查報告給我看，並詢問我是否要安裝，先不要直接改動系統設定。
 ```
-- **在新資料夾安裝與設定基礎工具**：
+- **在新資料夾協助補齊基礎工具並設定環境**：
 ```text
-請在目前開啟的這個新工作區資料夾裡，幫我安裝並設定完成基礎練習所需的環境與工具。請只安裝真正必要的元件、在執行前用白話說明每一步指令的用途；只要遇到需要系統管理員權限、覆寫現有設定或不確定的選擇，都請先停下來問我確認再執行。
+請依照剛才的環境檢查結果，協助我補齊缺少的必要基礎工具（例如 gh GitHub CLI，Windows 用 winget、macOS 用 brew），並在目前開啟的新工作區資料夾裡設定練習所需的執行環境。請只安裝真正必要的元件、在執行前用白話說明每一步指令的用途；只要遇到需要系統管理員權限、覆寫現有設定或不確定的選擇，都請先停下來問我確認再執行。
+```
+- **用 `gh`（GitHub CLI）一次登入 GitHub（免 PAT，瀏覽器裝置碼驗證＋git 身分設定）**：
+```text
+請幫我完成一次性的 GitHub CLI（gh）登入與 git 身分設定（不要使用 Personal Access Token / PAT）：
+
+1. 先確認 gh 與 git 都已安裝；若尚未安裝 gh，先告訴我安裝指令並等我確認。
+2. 在背景執行 `gh auth login --hostname github.com --git-protocol https --web`，把一次性裝置驗證碼與驗證網址顯示給我，等我在瀏覽器完成登入後再繼續。
+3. 我完成登入後，執行 `gh auth status` 確認登入成功，並執行 `gh auth setup-git` 讓後續 `git push` 直接共用 gh 憑證。
+4. 用 `gh api user` 查詢我的真實 GitHub ID 與帳號名稱，將本機 git 的 `user.name` 與 `user.email` 設為真實的 `<id>+<login>@users.noreply.github.com`（不可自行猜測），最後回報設定結果。
 ```
 
 #### 10 分鐘第一個作品與實戰心法
@@ -1149,6 +1201,15 @@ Antigravity 三個介面共用同一套本機個人設定根目錄（`~/.gemini/
 2. 總共 16 張牌隨機排列，翻到相同的兩張就消除，上方顯示目前步數與計時。
 3. 全部配對消除後顯示「恭喜完成」提示與「重新開始」按鈕。
 4. 整個遊戲介面使用繁體中文，手機與電腦版面都能正常點擊。
+```
+- **選做：把單一 HTML `memory-game.html` 發布到 GitHub Pages（免 Vite、免建置）**：
+```text
+請幫我把這個資料夾裡的 memory-game.html 發布成公開的 GitHub Pages 網站，讓我能用網址分享給朋友玩：
+
+1. 先執行 `gh auth status` 確認已登入；若尚未登入請先停下來提醒我完成登入。
+2. 把 memory-game.html 複製（或另存）一份為根目錄的 index.html（GitHub Pages 預設首頁，不需要引入 Vite 或任何建置步驟）。
+3. 初始化 git、建立第一次 commit，並用 `gh repo create my-memory-game --public --source . --push` 建立公開儲存庫並推送（免費 GitHub 帳號開 Pages 必須選公開儲存庫，執行前先讓我確認 Repo 名稱）。
+4. 透過 `gh api` 幫我啟用 main 分支根目錄的 GitHub Pages，完成後給我正式網址（https://<帳號>.github.io/my-memory-game/），並提醒等待約 1–2 分鐘生效。
 ```
 - **四步提問心法：CSV 報價單例外規則核對**（先用 `+ → Files` 選 `2026_Q4_price_list.csv` 與 `client_request_draft.md`）：
 ```text
@@ -1366,9 +1427,9 @@ Antigravity 三個介面共用同一套本機個人設定根目錄（`~/.gemini/
 
 ---
 
-### 5.4 延伸實作工作坊（AI Research Workshop 實作單元導覽）
+### 5.4 延伸實作工作坊（AI Research Workshop & 課程實作單元導覽）
 
-本精簡手冊專注「Antigravity IDE 內建功能、零外部依賴即可上手」。已熟練基礎操作後，可依需求前往實作工作坊挑戰進階專案：
+本精簡手冊專注「Antigravity IDE 內建功能、零外部依賴即可上手」。已熟練基礎操作後，可依需求前往工作坊與課程單元挑戰進階專案：
 
 | 工作坊單元 | 主題 | 重點內容與和本手冊的分工 | 前往連結 |
 | :--- | :--- | :--- | :--- |
@@ -1376,11 +1437,14 @@ Antigravity 三個介面共用同一套本機個人設定根目錄（`~/.gemini/
 | **單元 02** | 前端設計（`frontend-design` Skill） | 示範 `npx skills add` 安裝外部 Anthropic 開源 Skill，並用記憶翻牌對比前後質感 | [單元 02 前端設計](https://gemini960114.github.io/ai-workshop-research/zh-TW/guide/02_frontend_design.html) |
 | **單元 03** | Office 文件處理（4 外部 Skills） | 搭配 LibreOffice (`soffice`) 串聯 Excel／簡報／Word／PDF（日常單檔用本手冊內建 `document_deliverables` 即可） | [單元 03 Office 文件](https://gemini960114.github.io/ai-workshop-research/zh-TW/guide/03_office_skills.html) |
 | **單元 04** | 核銷憑證登錄 Excel（`voucher-to-excel`） | 掃描無文字層 PDF OCR、儲存格黃／藍底標示、存成 Skill 與雙 AI 互審 | [單元 04 核銷憑證](https://gemini960114.github.io/ai-workshop-research/zh-TW/guide/04_voucher_ocr.html) |
+| **課程單元 03** | Hello GitHub（`gh` 登入與版本推送） | 從零演練 `gh` 免 PAT 裝置碼登入、`uv init --bare`、建私有 Repo 與兩次推送 | [03 Hello GitHub](https://gemini960114.github.io/ai-agent-course-kit/guide/03_hello_github.html) |
+| **課程單元 04** | 網頁遊戲實戰（Vite 翻牌與 Pages） | 演練 Node.js 22 升級、Vite + React 翻牌、`ffmpeg`/`edge-tts` 音效與 GitHub Pages | [04 網頁遊戲實戰](https://gemini960114.github.io/ai-agent-course-kit/guide/04_web_game.html) |
 
 ### 5.5 延伸閱讀、參考來源與授權條款
 
 - **本教學 GitHub Repository（原始碼與練習檔）**：[https://github.com/gemini960114/antigravity-ide-guide](https://github.com/gemini960114/antigravity-ide-guide)
 - **新手安裝與環境設定參考**：[AI 研究工作坊 — 01 Antigravity 安裝與設定](https://gemini960114.github.io/ai-workshop-research/zh-TW/guide/01_antigravity.html)
+- **GitHub CLI 與 GitHub Pages 課程單元參考**：[AI Agent Course Kit — 03 Hello GitHub](https://gemini960114.github.io/ai-agent-course-kit/guide/03_hello_github.html)｜[04 網頁遊戲實戰](https://gemini960114.github.io/ai-agent-course-kit/guide/04_web_game.html)
 - **Antigravity Settings 官方文件**：[https://antigravity.google/docs/settings](https://antigravity.google/docs/settings)
 - **Antigravity Permissions 官方文件**：[https://antigravity.google/docs/permissions](https://antigravity.google/docs/permissions)
 - **YouTube 實戰影片（三大符號）**：[別再手動翻舊紀錄了！Google Antigravity ＋、@、/ 三大符號一次打通](https://youtu.be/zxs8r2C8QpI)

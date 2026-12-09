@@ -154,10 +154,11 @@
 
   function getChapterCounts(id) {
     if (id === "start" && DATA.setupGuide && DATA.setupGuide.envCheckPrompts) {
-      return String(DATA.setupGuide.envCheckPrompts.length);
+      return String(DATA.setupGuide.envCheckPrompts.length + (DATA.setupGuide.ghLoginItem ? 1 : 0));
     }
     if (id === "first-project") {
-      return String(2 + (DATA.quickstartSteps ? DATA.quickstartSteps.length : 0));
+      var fpCount = 2 + (DATA.firstProjectGame && DATA.firstProjectGame.publishPagesItem ? 1 : 0);
+      return String(fpCount + (DATA.quickstartSteps ? DATA.quickstartSteps.length : 0));
     }
     if (id === "daily-core") {
       return String(DATA.symbolPrimer.length + DATA.editorFeatures.length + TOP5_COMMAND_IDS.length);
@@ -200,11 +201,17 @@
     var list = [];
     if (DATA.setupGuide && DATA.setupGuide.envCheckPrompts) {
       DATA.setupGuide.envCheckPrompts.forEach(function (item) {
-        list.push(Object.assign({ chapterId: "start" }, item));
+        list.push(Object.assign({}, item, { chapterId: "start" }));
       });
     }
+    if (DATA.setupGuide && DATA.setupGuide.ghLoginItem) {
+      list.push(Object.assign({}, DATA.setupGuide.ghLoginItem, { chapterId: "start" }));
+    }
     if (DATA.firstProjectGame && DATA.firstProjectGame.item) {
-      list.push(Object.assign({ chapterId: "first-project" }, DATA.firstProjectGame.item));
+      list.push(Object.assign({}, DATA.firstProjectGame.item, { chapterId: "first-project" }));
+    }
+    if (DATA.firstProjectGame && DATA.firstProjectGame.publishPagesItem) {
+      list.push(Object.assign({}, DATA.firstProjectGame.publishPagesItem, { chapterId: "first-project" }));
     }
     if (DATA.fourStepMindset && DATA.fourStepMindset.promptItem) {
       list.push(Object.assign({ chapterId: "first-project" }, DATA.fourStepMindset.promptItem));
@@ -556,6 +563,14 @@
     var envPromptsHtml = (sg.envCheckPrompts || []).map(function (item) {
       return renderFeatureCard(item, "可直接複製的環境檢查／設定 Prompt");
     }).join("");
+    var ghLoginDrawerHtml = sg.ghLoginItem
+      ? '<details class="advanced-drawer" id="drawer-setup-gh-login" style="margin-top:18px;margin-bottom:24px;">' +
+          '<summary class="advanced-drawer-summary">選用：用 gh 一次登入 GitHub（免 PAT，瀏覽器裝置碼驗證＋git 身分設定）</summary>' +
+          '<div class="advanced-drawer-body">' +
+            renderFeatureCard(sg.ghLoginItem, "一次性 GitHub CLI 登入與身分設定 Prompt") +
+          '</div>' +
+        '</details>'
+      : "";
 
     return (
       '<h2 class="section-heading" id="sec-setup-install">下載安裝、個人帳號與安全沙盒資料夾</h2>' +
@@ -632,9 +647,10 @@
         '</div>' +
       '</details>' +
 
-      '<h2 class="section-heading" id="sec-setup-tools">初次環境健檢與安裝雙 Prompt（可直接複製）</h2>' +
-      '<p class="section-desc">安裝完畢並用 <code>File → Open Folder</code> 打開你的乾淨專案資料夾後，把下面兩句依序貼進右側 AI 對話面板，就能安全確認本機環境並設定必要工具：</p>' +
-      envPromptsHtml
+      '<h2 class="section-heading" id="sec-setup-tools">初次環境健檢、工具安裝與 GitHub 登入（可直接複製）</h2>' +
+      '<p class="section-desc">安裝完畢並用 <code>File → Open Folder</code> 打開你的乾淨專案資料夾後，把下面環境檢查句依序貼進右側 AI 對話面板；如需把作品推上 GitHub 或 Pages，可再展開下方選用的 <code>gh</code> 免 PAT 登入教學：</p>' +
+      envPromptsHtml +
+      ghLoginDrawerHtml
     );
   }
 
@@ -733,9 +749,31 @@
 
     var fp = DATA.firstProjectGame || {};
     var fpHtml = fp.item ? renderFeatureCard(fp.item, "10 分鐘做出記憶翻牌（單一 HTML 檔）") : "";
+    var verifyHtml = "";
+    if (fp.verifyChecklist && fp.verifyChecklist.items && fp.verifyChecklist.items.length > 0) {
+      var verifyItemsHtml = fp.verifyChecklist.items.map(function (txt) {
+        return '<li>' + escapeHtml(txt) + '</li>';
+      }).join("");
+      verifyHtml = (
+        '<div class="callout is-amber" id="sec-memory-verify" style="margin-top:16px;">' +
+          '<strong>' + escapeHtml(fp.verifyChecklist.heading) + '</strong>' +
+          '<div>' + escapeHtml(fp.verifyChecklist.intro) + '</div>' +
+          '<ul class="playtest-list">' + verifyItemsHtml + '</ul>' +
+        '</div>'
+      );
+    }
     var followUpChips = (fp.followUpIdeas || []).map(function (idea) {
       return '<span class="followup-chip">「' + escapeHtml(idea) + '」</span>';
     }).join("");
+    var publishPagesDrawerHtml = fp.publishPagesItem
+      ? '<details class="advanced-drawer" id="drawer-publish-pages" style="margin-top:16px;margin-bottom:24px;">' +
+          '<summary class="advanced-drawer-summary">選做：把 memory-game.html 一句話發布到 GitHub Pages（免 Vite、直接產生分享網址）</summary>' +
+          '<div class="advanced-drawer-body">' +
+            '<p class="section-desc" style="margin-top:0;margin-bottom:12px;">還沒完成本機 GitHub 登入嗎？可先看第 1 頁「<a href="#start/setup-gh-login" data-jump-chapter="start" data-jump-item="setup-gh-login">用 gh 一次登入 GitHub（免 PAT）</a>」。</p>' +
+            renderFeatureCard(fp.publishPagesItem, "步驟 2：單一 HTML 發布 GitHub Pages Prompt") +
+          '</div>' +
+        '</details>'
+      : "";
 
     var fsm = DATA.fourStepMindset || {};
     var mindsetCardsHtml = (fsm.steps || []).map(function (st) {
@@ -810,6 +848,7 @@
       '<h2 class="section-heading" id="sec-memory-game">' + escapeHtml(fp.heading || "第一個作品：單一 HTML 檔「記憶翻牌」") + '</h2>' +
       '<p class="section-desc">' + escapeHtml(fp.intro || "") + '</p>' +
       fpHtml +
+      verifyHtml +
       (followUpChips
         ? '<div class="callout">' +
             '<strong>玩完想接著改？直接再補一句白話就行（Vite 專案版留在延伸工作坊）</strong>' +
@@ -817,6 +856,7 @@
             '<div style="margin-top:8px;">若想進一步練習 <code>Vite</code> 開發伺服器架構或比較外部 <code>frontend-design</code> Skill 美化效果，可看「<a href="#reference/sec-workshops" data-jump-chapter="reference" data-jump-item="sec-workshops">延伸實作工作坊（單元 01 / 02）</a>」。</div>' +
           '</div>'
         : '') +
+      publishPagesDrawerHtml +
 
       '<h2 class="section-heading" id="sec-four-steps">' + escapeHtml(fsm.heading || "四步提問心法（CSV 報價單演練）") + '</h2>' +
       '<p class="section-desc">' + escapeHtml(fsm.intro || "") + '</p>' +
@@ -1681,10 +1721,10 @@
       return { chapterId: matchedItem.chapterId, targetId: matchedItem.id, openAdvanced: openAdv };
     }
 
-    if (pathPart === "sec-setup-install" || pathPart === "sec-setup-layout" || pathPart === "sec-setup-settings" || pathPart === "sec-setup-tools" || pathPart === "sec-glossary" || pathPart === "sec-decision-map" || pathPart === "drawer-setup-advanced-settings" || pathPart === "drawer-setup-rules" || pathPart === "drawer-setup-cross-review" || pathPart.indexOf("setup-step-") === 0 || pathPart.indexOf("preset-") === 0 || pathPart.indexOf("setting-") === 0) {
+    if (pathPart === "sec-setup-install" || pathPart === "sec-setup-layout" || pathPart === "sec-setup-settings" || pathPart === "sec-setup-tools" || pathPart === "sec-glossary" || pathPart === "sec-decision-map" || pathPart === "drawer-setup-advanced-settings" || pathPart === "drawer-setup-rules" || pathPart === "drawer-setup-cross-review" || pathPart === "drawer-setup-gh-login" || pathPart.indexOf("setup-step-") === 0 || pathPart.indexOf("preset-") === 0 || pathPart.indexOf("setting-") === 0) {
       return { chapterId: "start", targetId: pathPart, openAdvanced: openAdv };
     }
-    if (pathPart === "sec-memory-game" || pathPart === "sec-four-steps" || pathPart === "sec-samples-pack" || pathPart === "sec-warmup" || pathPart === "sec-dayzero" || pathPart === "sec-dual-track") {
+    if (pathPart === "sec-memory-game" || pathPart === "sec-memory-verify" || pathPart === "drawer-publish-pages" || pathPart === "sec-four-steps" || pathPart === "sec-samples-pack" || pathPart === "sec-warmup" || pathPart === "sec-dayzero" || pathPart === "sec-dual-track") {
       return { chapterId: "first-project", targetId: pathPart, openAdvanced: openAdv };
     }
     if (pathPart === "sec-combo-lab" || pathPart === "sec-plus-vs-at" || pathPart === "sec-each-symbol" || pathPart === "sec-symbols" || pathPart === "sec-editor-ops" || pathPart === "sec-ide-ops" || pathPart === "sec-top5-commands" || pathPart === "drawer-plus-vs-at" || pathPart === "cmd-plan") {
