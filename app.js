@@ -117,6 +117,25 @@
     return "";
   }
 
+  function renderPrepBox(prep) {
+    if (!prep) return "";
+    var filesHtml = (prep.files || []).map(function (f) {
+      return (
+        '<a class="sample-pill" href="' + escapeHtml(f.path) + '" download>' +
+          '<span>↓</span>' +
+          '<span>' + escapeHtml(f.label) + '</span>' +
+        '</a>'
+      );
+    }).join("");
+    return (
+      '<div class="prep-box">' +
+        '<div class="prep-title">步驟 1：先準備檔案與點擊「+」選檔</div>' +
+        '<p class="prep-action">' + escapeHtml(prep.action) + '</p>' +
+        (filesHtml ? '<div class="prep-files">' + filesHtml + '</div>' : '') +
+      '</div>'
+    );
+  }
+
   function getAllPromptItems() {
     var list = [];
     DATA.quickstartSteps.forEach(function (step) {
@@ -131,6 +150,7 @@
         badgeClass: "badge-support",
         summary: step.summary,
         when: step.expected,
+        prep: step.prep || null,
         prompt: step.prompt,
         advanced: null
       });
@@ -157,6 +177,7 @@
         badgeClass: "badge-support",
         summary: sc.description,
         when: "同時串聯多種來源與模式時",
+        prep: sc.prep || null,
         prompt: sc.rawPrompt,
         advanced: null
       });
@@ -209,6 +230,7 @@
   }
 
   function renderFeatureCard(item, promptLabel) {
+    var effectiveLabel = item.prep ? "步驟 2：實際貼進對話框的 Prompt" : (promptLabel || "入門自然語言 Prompt");
     return (
       '<article class="feature-entry" id="item-' + escapeHtml(item.id) + '">' +
         '<div class="feature-head">' +
@@ -220,7 +242,8 @@
         '</div>' +
         '<p class="feature-summary">' + escapeHtml(item.summary) + '</p>' +
         (item.when ? '<p class="feature-when"><strong>什麼時候用：</strong>' + escapeHtml(item.when) + '</p>' : '') +
-        renderPromptBox(item.prompt, promptLabel || "入門自然語言 Prompt") +
+        renderPrepBox(item.prep) +
+        renderPromptBox(item.prompt, effectiveLabel) +
         (item.note ? '<p class="feature-note"><strong>新手重點：</strong>' + escapeHtml(item.note) + '</p>' : '') +
         renderAdvancedDrawer(item.advanced) +
       '</article>'
@@ -305,10 +328,29 @@
             '<h3 style="margin:0;font-size:17.5px;">' + escapeHtml(step.title) + '</h3>' +
           '</div>' +
           '<p class="feature-summary">' + escapeHtml(step.summary) + '</p>' +
-          renderPromptBox(step.prompt, "直接複製練習的入門 Prompt") +
+          renderPrepBox(step.prep) +
+          renderPromptBox(step.prompt, step.prep ? "步驟 2：實際貼進對話框的 Prompt" : "直接複製練習的入門 Prompt") +
           '<div class="quickstart-expected"><strong>執行後會看到什麼：</strong>' + escapeHtml(step.expected) + '</div>' +
           '<p class="feature-note"><strong>為什麼比乾打字更準：</strong>' + escapeHtml(step.whyBetter) + '</p>' +
         '</article>'
+      );
+    }).join("");
+
+    var samplesHtml = DATA.sampleFiles.map(function (sf) {
+      return (
+        '<div class="sample-card">' +
+          '<div>' +
+            '<div class="sample-card-head">' +
+              '<span class="sample-card-name">' + escapeHtml(sf.name) + '</span>' +
+              '<span class="cheatsheet-cat">' + escapeHtml(sf.format) + '</span>' +
+            '</div>' +
+            '<p class="sample-card-desc">' + escapeHtml(sf.description) + '</p>' +
+          '</div>' +
+          '<div class="sample-card-foot">' +
+            '<span>' + escapeHtml(sf.usedIn) + '</span>' +
+            '<a class="sample-pill" href="' + escapeHtml(sf.path) + '" download>↓ 下載</a>' +
+          '</div>' +
+        '</div>'
       );
     }).join("");
 
@@ -321,6 +363,9 @@
         '<h1 class="doc-title">' + escapeHtml(chapter.title) + '</h1>' +
         '<p class="doc-lead">' + escapeHtml(chapter.lead) + '</p>' +
       '</header>' +
+      '<h2 class="section-heading" id="sec-samples-pack">先下載實作練習檔案包（<code>samples/</code>）</h2>' +
+      '<p class="section-desc">不用自己造假資料！我們已依教學情境準備好真實的 CSV 與 Markdown 檔案，點選下載後即可直接用 IDE 的 <code>+ → Files</code> 實作（完整陷阱與解答說明見 <a href="samples/README.md" target="_blank" rel="noopener noreferrer">samples/README.md</a>）：</p>' +
+      '<div class="sample-grid">' + samplesHtml + '</div>' +
       '<h2 class="section-heading" id="sec-warmup">三分鐘零壓力熱身</h2>' +
       '<p class="section-desc">第一次打開 Antigravity IDE 時，只要照順序做完這三步，就能掌握 80% 的日常順暢手感：</p>' +
       stepsHtml +
@@ -375,9 +420,10 @@
             '<span class="token-chip token-plus">+ 加掛檔案與媒體</span>' +
             '<span class="token-chip token-at">@ 句中點名舊對話與程式碼</span>' +
           '</div>' +
+          renderPrepBox(active.prep) +
           '<div class="prompt-box">' +
             '<div class="prompt-box-bar">' +
-              '<span>可複製完整自然語言 Prompt</span>' +
+              '<span>' + (active.prep ? "步驟 2：實際貼進對話框的 Prompt" : "可複製完整自然語言 Prompt") + '</span>' +
               '<button type="button" class="copy-btn" data-label="複製 Prompt" data-copy="' + escapeHtml(active.rawPrompt) + '">複製 Prompt</button>' +
             '</div>' +
             '<div class="prompt-pre">' + highlightedHtml + '</div>' +
@@ -399,10 +445,31 @@
         badgeClass: item.badgeClass,
         summary: item.summary,
         when: item.when,
+        prep: item.prep || null,
         prompt: item.prompt,
         note: item.note,
         advanced: item.advanced
       });
+    }).join("");
+
+    var plusMenuRows = DATA.plusMenuItems.map(function (row) {
+      return (
+        '<tr>' +
+          '<td><strong><code>' + escapeHtml(row.option) + '</code></strong></td>' +
+          '<td>' + escapeHtml(row.behavior) + '</td>' +
+          '<td>' + escapeHtml(row.detail) + '</td>' +
+        '</tr>'
+      );
+    }).join("");
+
+    var plusVsAtRows = DATA.plusVsAtRows.map(function (row) {
+      return (
+        '<tr>' +
+          '<td><strong>' + escapeHtml(row.aspect) + '</strong></td>' +
+          '<td>' + escapeHtml(row.plusCol) + '</td>' +
+          '<td>' + escapeHtml(row.atCol) + '</td>' +
+        '</tr>'
+      );
     }).join("");
 
     return (
@@ -412,6 +479,20 @@
       '</header>' +
       '<h2 class="section-heading" id="sec-each-symbol">個別符號用法與 Prompt 範例</h2>' +
       cardsHtml +
+      '<h2 class="section-heading" id="sec-plus-vs-at">弄懂「+（Add Context）」選單與 @file 的實際差異</h2>' +
+      '<p class="section-desc">很多新手好奇點「+」會不會把電腦檔案上傳到 GitHub 或寫進專案裡，以及它跟在句子裡打 <code>@file</code> 有什麼不同：</p>' +
+      '<div class="table-wrap">' +
+        '<table class="doc-table">' +
+          '<thead><tr><th>+ 選單項目</th><th>會不會上傳？</th><th>實際行為說明</th></tr></thead>' +
+          '<tbody>' + plusMenuRows + '</tbody>' +
+        '</table>' +
+      '</div>' +
+      '<div class="table-wrap">' +
+        '<table class="doc-table">' +
+          '<thead><tr><th>比較項目</th><th>+ → Files（Add Context）</th><th>@file（Mentions）</th></tr></thead>' +
+          '<tbody>' + plusVsAtRows + '</tbody>' +
+        '</table>' +
+      '</div>' +
       '<h2 class="section-heading" id="sec-combo-lab">綜合實戰：一次打通 +、@、/</h2>' +
       '<p class="section-desc">參考 YouTube 教學影片示範：與其來回解釋背景，不如在同一個輸入框內一次鎖定模式、原料與歷史脈絡。</p>' +
       renderSymbolLab()
@@ -547,6 +628,7 @@
             '</div>' +
             '<a href="#' + escapeHtml(item.chapterId) + '" class="topbar-link" data-jump-chapter="' + escapeHtml(item.chapterId) + '" data-jump-item="' + escapeHtml(item.id) + '">看詳細說明</a>' +
           '</div>' +
+          renderPrepBox(item.prep) +
           renderPromptBox(item.prompt, item.summary) +
           advDrawer +
         '</div>'

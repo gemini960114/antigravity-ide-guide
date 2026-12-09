@@ -16,6 +16,7 @@
   - **`+` / `@` / `/` 符號互動實驗室**
   - **`Ctrl+K` / `Cmd+K` 全文搜尋**（涵蓋入門與進階避雷關鍵字）、**Prompt 速查表篩選**、**深淺色切換**與**一鍵複製**
 - [antigravity-ide-guide.md](./antigravity-ide-guide.md)：完整可編輯的繁體中文 Markdown 手冊，與網頁版內容同步。
+- [samples/](./samples/README.md)：實作練習檔案包（含 `2026_Q4_price_list.csv`、`client_request_draft.md`、`pricing_rules.md`、`meeting_notes.md`、`monthly_expenses.csv` 與參考解答），可直接搭配 IDE 的 `+ → Files` 與 `@` 練習。
 
 ## 本機預覽方式
 

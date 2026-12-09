@@ -135,10 +135,16 @@ window.AGY_GUIDE_DATA = {
       id: "qs-step-1",
       stepLabel: "第 1 分鐘",
       title: "不讓 AI 瞎猜：用 + 夾帶真實檔案再發問",
-      summary: "打開聊天室別急著乾打字。先點輸入框旁的 + 夾帶手邊的 CSV、Markdown 或程式碼檔案，讓 AI 只看真實資料回答。",
-      prompt: "我透過 + 夾帶了「會議紀錄.md」。請幫我整理成 3 個重點待辦事項，如果文件裡沒寫到負責人或截止日，請直接標註「未註明」，不要自己猜測。",
-      expected: "AI 會只依據夾帶檔案條列重點，並明確標出缺漏欄位，不會自己腦補不存在的人名與日期。",
-      whyBetter: "新手最常遇到的錯覺是「AI 應該知道我在講哪份資料」；先用 + 把原料裝進來並要求「未寫明就標註」，準確率立刻翻倍。"
+      summary: "打開聊天室別急著乾打字。先點輸入框旁的 + → Files 夾帶真實檔案，再送出自然語言請求，AI 就只會看這份原檔回答。",
+      prep: {
+        action: "先點輸入框左下角「+」→「Files」，選擇我們準備好的練習檔 samples/meeting_notes.md（確認輸入框上方出現該檔案標籤）。",
+        files: [
+          { label: "下載 meeting_notes.md", path: "samples/meeting_notes.md" }
+        ]
+      },
+      prompt: "請幫我把附上的會議紀錄整理成待辦事項清單。如果某項待辦沒寫到負責人或截止日，請直接標註「未註明」，不要自己猜測。",
+      expected: "AI 會只依據夾帶檔案列出 4 項待辦，並正確抓出「確認手機 375px 破版」缺截止日、「API 錯誤文案」缺負責人。",
+      whyBetter: "新手最常遇到的誤解是把動作寫進文字裡；實際操作時先點 + 把真實檔案掛進來，Prompt 只要直接告訴它「根據附上的檔案做什麼」就夠了。"
     },
     {
       id: "qs-step-2",
@@ -187,6 +193,100 @@ window.AGY_GUIDE_DATA = {
     }
   ],
 
+  sampleFiles: [
+    {
+      name: "meeting_notes.md",
+      path: "samples/meeting_notes.md",
+      format: "Markdown",
+      usedIn: "5 分鐘快速上手（第 1 分鐘）",
+      description: "產品週會紀錄，刻意遺漏 1 筆負責人與 1 筆截止日，測試 AI 是否能誠實標註「未註明」。"
+    },
+    {
+      name: "2026_Q4_price_list.csv",
+      path: "samples/2026_Q4_price_list.csv",
+      format: "CSV",
+      usedIn: "+ 加掛檔案 / 跨檔報價核對",
+      description: "Q4 標準價目表，含品項編號、標準單價與最低訂購量（MOQ）。"
+    },
+    {
+      name: "client_request_draft.md",
+      path: "samples/client_request_draft.md",
+      format: "Markdown",
+      usedIn: "+ 加掛檔案 / 跨檔報價核對",
+      description: "客戶 ABC 需求草稿（模擬教學影片情境），埋入舊單價、未達 MOQ、未列品項與急件等衝突。"
+    },
+    {
+      name: "pricing_rules.md",
+      path: "samples/pricing_rules.md",
+      format: "Markdown",
+      usedIn: "跨檔報價核對（@ 引用規則）",
+      description: "公司數量折扣級距、急件處理費與未列品項處理規範。"
+    },
+    {
+      name: "monthly_expenses.csv",
+      path: "samples/monthly_expenses.csv",
+      format: "CSV",
+      usedIn: "document_deliverables Skill",
+      description: "10 筆團隊月度開銷明細，用來練習一鍵產出含 Excel 公式的 .xlsx 報表。"
+    }
+  ],
+
+  plusMenuItems: [
+    {
+      option: "Files",
+      behavior: "附加並隨這回合訊息送給模型",
+      detail: "打開檔案總管挑選本機任意位置的文件、CSV、PDF 或圖片（也可直接拖曳或 Ctrl+V 貼上）。圖片與附件會送給這回合的 AI 看，但不會複製進你的專案資料夾，也不會自動上傳到 GitHub。"
+    },
+    {
+      option: "Folder",
+      behavior: "把本機資料夾加入上下文路徑",
+      detail: "讓代理知道該資料夾的路徑並按需讀取，不會一次把整個資料夾全部硬塞進 Prompt。"
+    },
+    {
+      option: "@ Mentions",
+      behavior: "滑鼠捷徑（同打字輸入 @）",
+      detail: "直接叫出 @ 選單，效果與打字輸入 @ 完全相同，不會額外上傳檔案。"
+    },
+    {
+      option: "/ Actions",
+      behavior: "滑鼠捷徑（同打字輸入 /）",
+      detail: "直接叫出 / 斜線指令選單，用來切換工作模式。"
+    },
+    {
+      option: "Browser",
+      behavior: "附加目前瀏覽器分頁內容",
+      detail: "把當前瀏覽器開啟的網頁畫面或內容掛成這回合參考來源。"
+    },
+    {
+      option: "Drive（Set up）",
+      behavior: "連結 Google Drive 雲端文件",
+      detail: "綁定帳號後，可直接拉取雲端硬碟上的 Docs、Sheets 或 Slides。"
+    }
+  ],
+
+  plusVsAtRows: [
+    {
+      aspect: "主要定位",
+      plusCol: "像寄信「夾帶附件」，適合把截圖、PDF 或專案資料夾以外的檔案掛進這回合",
+      atCol: "嵌在句子裡的「精準點名」，直接指代專案內檔案（例：照 @a.py 改 @b.py）"
+    },
+    {
+      aspect: "支援來源",
+      plusCol: "電腦任意位置的檔案與圖片／影音媒體（或 Drive／Browser）",
+      atCol: "目前工作區內的檔案／資料夾（模糊搜尋），外加 @rules: 與 @conversation:"
+    },
+    {
+      aspect: "AI 實際收到什麼",
+      plusCol: "圖片與媒體內容會隨該回合訊息傳給模型看；不改動本機原檔也不會推上 GitHub",
+      atCol: "官方機制：只傳完整路徑（不會硬塞全文），代理需要時才讀檔；@rules: 則傳規則全文"
+    },
+    {
+      aspect: "什麼時候該用",
+      plusCol: "要 AI 看畫面截圖、非專案內部的 PDF／Excel，或不想記路徑只想點選檔案時",
+      atCol: "打字不離鍵盤、要明確指定修改哪個程式檔，或延續昨天討論（@conversation）時"
+    }
+  ],
+
   platformComparison: [
     {
       surface: "Antigravity IDE / 擴充套件",
@@ -213,14 +313,28 @@ window.AGY_GUIDE_DATA = {
       badgeClass: "badge-support",
       category: "三大符號",
       title: "+ 加掛檔案與媒體（Add Context）",
-      summary: "在送出訊息前先夾帶手邊的 CSV、Excel、PDF、筆記或截圖，讓 AI 讀「眼前這份最新原檔」。",
-      when: "比對價目表、整理會議紀錄、看報表或把畫面錯誤截圖貼給 AI 診斷時。",
-      prompt: "我透過 + 夾帶了「2026_Q4_報價單.xlsx」和「客戶需求草稿.md」。請比對客戶要的品項跟報價單上的單價，列出有漏算或寫錯的地方；沒寫到的項目先標註「待確認」，不要自己猜。",
-      note: "先用 + 把真實檔案掛進來，比打三百字口頭描述還要準。",
+      summary: "點擊輸入框的「+ → Files」，把圖片、截圖、PDF 或本機檔案掛進這回合，讓 AI 看見最新原始資料。",
+      when: "比對價目表、整理會議紀錄、看報表或把畫面錯誤截圖貼給 AI 診斷時（即使檔案不在目前專案資料夾也能選）。",
+      prep: {
+        action: "先點「+」→「Files」，把 samples/2026_Q4_price_list.csv 與 samples/client_request_draft.md 選進對話框。",
+        files: [
+          { label: "下載 2026_Q4_price_list.csv", path: "samples/2026_Q4_price_list.csv" },
+          { label: "下載 client_request_draft.md", path: "samples/client_request_draft.md" }
+        ]
+      },
+      prompt: "請比對我附上的這兩份檔案（2026_Q4_price_list.csv 與 client_request_draft.md），逐筆檢查客戶要的品項、數量與標準單價，列出有誤用舊價、未達最低訂購量或找不到品項的衝突；沒寫到的價格先標註「待確認」，不要自己猜。",
+      note: "「+」是實際用滑鼠選檔的動作，不是文字咒語！選好檔讓標籤出現在輸入框後，再貼上 Prompt 即可。",
       advanced: {
-        prompt: "我透過 + 夾帶了「batch03_metrics.csv」與「baseline_config.yaml」。請只根據這兩份檔案的欄位精確計算各組誤差率，輸出對照表並指出與 baseline_config.yaml 門檻不符的異常列。",
-        pitfalls: "別只夾帶檔案卻不說明各檔角色（例如誰是標準答案、誰是待檢查資料）；若檔名版本很多，務必在句中指定以哪一份為準。",
-        compare: "+ 用於載入「非文字檔案（PDF / Excel / 圖片）」或額外媒體原料；純文字程式碼檔案若已在工作區內，句中直接用 @ 點名通常更快。"
+        prep: {
+          action: "先點「+」→「Files」夾帶 2026_Q4_price_list.csv 與 client_request_draft.md（若檔案已在專案內，也可改用 @samples/...）。",
+          files: [
+            { label: "2026_Q4_price_list.csv", path: "samples/2026_Q4_price_list.csv" },
+            { label: "client_request_draft.md", path: "samples/client_request_draft.md" }
+          ]
+        },
+        prompt: "請只根據我附上的 2026_Q4_price_list.csv（標準價目表）與 client_request_draft.md（客戶需求），輸出欄位為「品項｜客戶需求｜標準單價｜MOQ 狀態｜差異說明」的核對表，凡價目表找不到的品項標記為「待確認（未列於價目表）」。",
+        pitfalls: "1) 別只複製範例文字卻忘了先點 + 選檔；2) 附多份檔案時要在句中寫明誰是標準基準、誰是待核對資料；3) 切勿夾帶含密碼或私鑰的檔案。",
+        compare: "+ → Files 適合「不在工作區內的檔案、PDF、Excel 或截圖」；若純文字檔就在目前專案裡，句子裡直接用 @file 更省 Context（只傳路徑按需讀取）。"
       }
     },
     {
@@ -263,21 +377,27 @@ window.AGY_GUIDE_DATA = {
     {
       id: "quote-check",
       tabLabel: "情境一：跨檔核對報價單",
-      title: "一次鎖定最新報價、客戶需求與公司規則",
-      description: "借鏡教學影片《＋、@、/ 三大符號一次打通》實戰場景：用 + 裝載最新 CSV 與 PDF，用 @ 點名公司折扣規則檔，再用 /plan 先產出風險檢查清單。",
+      title: "模擬影片實戰：一次鎖定最新價目表、客戶需求與折扣規則",
+      description: "重現教學影片《＋、@、/ 三大符號一次打通》報價單危機：先用 + → Files 掛上真實的價目表與客戶需求，再在句子裡用 @ 點名公司規則檔，並加上 /plan 先產出風險檢查清單。",
+      prep: {
+        action: "先點輸入框「+」→「Files」選取 samples/2026_Q4_price_list.csv 與 samples/client_request_draft.md，接著在輸入框輸入下面這段（@pricing_rules.md 請從 @ 選單挑選）：",
+        files: [
+          { label: "下載 2026_Q4_price_list.csv", path: "samples/2026_Q4_price_list.csv" },
+          { label: "下載 client_request_draft.md", path: "samples/client_request_draft.md" },
+          { label: "下載 pricing_rules.md", path: "samples/pricing_rules.md" }
+        ]
+      },
       segments: [
         { type: "slash", text: "/plan" },
-        { type: "plain", text: " 我透過 " },
-        { type: "plus", text: "+ 夾帶了「最新廠商報價_12月.csv」與「客戶_ABC_客製需求.pdf」" },
-        { type: "plain", text: "，並請參考 " },
-        { type: "at", text: "@docs/pricing_rules.md" },
-        { type: "plain", text: " 的折扣計算標準。\n請先幫我比對這三份來源的品項名稱與最低訂購量，整理出一份風險與缺口檢查清單，確認沒問題後再幫我生成給客戶的報價摘要。" }
+        { type: "plain", text: " 請根據我附上的最新價目表與客戶需求草稿，並套用 " },
+        { type: "at", text: "@samples/pricing_rules.md" },
+        { type: "plain", text: " 的折扣與 MOQ 規範。\n幫我逐筆核對單價、最低訂購量與急件風險，先整理出一份風險檢查清單給我確認（未列於價目表的品項標記「待確認」），確認沒問題後再生成正式報價摘要。" }
       ],
-      rawPrompt: "/plan 我透過 + 夾帶了「最新廠商報價_12月.csv」與「客戶_ABC_客製需求.pdf」，並請參考 @docs/pricing_rules.md 的折扣計算標準。\n請先幫我比對這三份來源的品項名稱與最低訂購量，整理出一份風險與缺口檢查清單，確認沒問題後再幫我生成給客戶的報價摘要。",
+      rawPrompt: "/plan 請根據我附上的最新價目表與客戶需求草稿，並套用 @samples/pricing_rules.md 的折扣與 MOQ 規範。\n幫我逐筆核對單價、最低訂購量與急件風險，先整理出一份風險檢查清單給我確認（未列於價目表的品項標記「待確認」），確認沒問題後再生成正式報價摘要。",
       breakdown: [
-        "+ 符號：鎖定 12 月最新 CSV 與客戶需求 PDF，避免 AI 參考舊版目錄。",
-        "@ 符號：句中直接掛上公司內部的 pricing_rules.md 折扣規則。",
-        "/plan：要求代理先輸出比對風險與檢查清單，確認無誤才生成最終報價摘要。"
+        "+ → Files（前導動作）：先夾帶 2026_Q4_price_list.csv 與 client_request_draft.md 兩份真實檔案。",
+        "@samples/pricing_rules.md：在句中直接點名公司內部折扣規則，只傳路徑不浪費上下文。",
+        "/plan：強制代理先列出單價差異、MOQ 不足與缺項清單讓你核對，確認無誤才生成最終報價摘要。"
       ]
     },
     {
@@ -302,22 +422,27 @@ window.AGY_GUIDE_DATA = {
     },
     {
       id: "lab-report",
-      tabLabel: "情境三：實驗數據轉 Word 簡報",
-      title: "參考研究工作坊模式：數據核對後直接出正式文件",
-      description: "結合 + 夾帶實驗原始 PDF 與 CSV，搭配 @ 引用撰寫規範，讓代理核對完數字後自動呼叫文件產出能力。",
+      tabLabel: "情境三：週會紀錄與開銷轉報表",
+      title: "從真實 CSV / Markdown 直接產出可驗收報告",
+      description: "先用 + → Files 附上開銷明細 CSV 與週會紀錄，再在句中用 @ 點名格式規則並以 /goal 設定明確驗收標準。",
+      prep: {
+        action: "先點「+」→「Files」夾帶 samples/monthly_expenses.csv 與 samples/meeting_notes.md（若專案內有規則檔可從 @ 選單挑選）：",
+        files: [
+          { label: "下載 monthly_expenses.csv", path: "samples/monthly_expenses.csv" },
+          { label: "下載 meeting_notes.md", path: "samples/meeting_notes.md" }
+        ]
+      },
       segments: [
         { type: "slash", text: "/goal" },
-        { type: "plain", text: " 請讀取我透過 " },
-        { type: "plus", text: "+ 夾帶的「實驗數據_batch03.csv」與「論文方法參考.pdf」" },
-        { type: "plain", text: "，並遵守 " },
-        { type: "at", text: "@.agents/rules/report-style.md" },
-        { type: "plain", text: " 的格式規範，幫我整理實驗對照表並產出一份「實驗週報.docx」，產出後請自動檢查表格欄位沒有截斷。" }
+        { type: "plain", text: " 請根據我附上的月度開銷明細與週會紀錄，遵守 " },
+        { type: "at", text: "@samples/pricing_rules.md" },
+        { type: "plain", text: " 的核對原則，幫我彙整一份「月度營運摘要.docx」，內容包含各類別費用加總表與待辦進度，產出後請視覺檢查表格欄位沒有文字截斷。" }
       ],
-      rawPrompt: "/goal 請讀取我透過 + 夾帶的「實驗數據_batch03.csv」與「論文方法參考.pdf」，並遵守 @.agents/rules/report-style.md 的格式規範，幫我整理實驗對照表並產出一份「實驗週報.docx」，產出後請自動檢查表格欄位沒有截斷。",
+      rawPrompt: "/goal 請根據我附上的月度開銷明細與週會紀錄，遵守 @samples/pricing_rules.md 的核對原則，幫我彙整一份「月度營運摘要.docx」，內容包含各類別費用加總表與待辦進度，產出後請視覺檢查表格欄位沒有文字截斷。",
       breakdown: [
+        "+ → Files（前導動作）：把實際資料檔 monthly_expenses.csv 與 meeting_notes.md 掛入本回合。",
         "/goal：明確定義「產出 docx 且檢查表格未截斷」為完成條件，讓代理自主做到驗收結束。",
-        "+ 符號：傳入數據 CSV 與 PDF 文獻來源。",
-        "@ 符號：套用專案自訂的報告格式規則檔。"
+        "@ 符號：句中直接點名專案內的規則檔作為撰寫或核對依據。"
       ]
     }
   ],
@@ -687,11 +812,17 @@ window.AGY_GUIDE_DATA = {
           badgeClass: "badge-skill",
           category: "內建 Skills",
           summary: "幫你直接做出 Word（.docx）、Excel（.xlsx）、簡報（.pptx）或 PDF，而且會自己檢查排版有沒有切到字。",
-          when: "要把會議筆記、實驗數據 CSV 或專案報告變成可以直接寄給主管／客戶的正式 Office 檔時。",
-          prompt: "我用 + 夾帶了一張「本月開銷明細.csv」，請幫我做成一份乾淨好讀的「本月報表.xlsx」，要有分類加總表格（請用 Excel 公式計算），產出後幫我檢查排版正不正常。",
+          when: "要把會議筆記、開銷明細 CSV 或專案報告變成可以直接寄給主管／客戶的正式 Office 檔時。",
+          prep: {
+            action: "先點「+」→「Files」選擇 samples/monthly_expenses.csv 掛進輸入框：",
+            files: [
+              { label: "下載 monthly_expenses.csv", path: "samples/monthly_expenses.csv" }
+            ]
+          },
+          prompt: "請根據我附上的這份 monthly_expenses.csv，幫我做成一份乾淨好讀的「本月報表.xlsx」，要有「明細」與「各類別加總統計」兩個分頁（統計欄請用 Excel SUMIF 公式計算），產出後幫我檢查排版正不正常。",
           note: "它會盡量用真正的試算表公式算加總，而不是寫死一個數字進去。",
           advanced: {
-            prompt: "請根據我透過 + 夾帶的「專案測試紀錄.csv」與現有範本，直接在原範本上填入數據生成「專案驗收摘要.xlsx」，所有統計欄位必須使用 Excel 公式（SUM / AVERAGE / COUNTIF）而非寫死數值；同時轉出一份「驗收摘要.pdf」並以工具視覺檢查每一頁渲染畫面確認無文字重疊或表格截斷。",
+            prompt: "請根據我附上的 monthly_expenses.csv 與現有範本，直接在原範本上填入數據生成「月度費用驗收報告.xlsx」，所有統計欄位必須使用 Excel 公式（SUM / AVERAGE / SUMIF）而非寫死數值；同時轉出一份「月度費用驗收報告.pdf」並以工具視覺檢查每一頁渲染畫面確認無文字重疊或表格截斷。",
             pitfalls: "單純的 Markdown、JSON、CSV 或互動式 HTML 網頁不需要這支 Skill；另外若已有公司公版 .xlsx/.docx/.pptx 範本，務必一併用 + 附上請它「就地編輯範本」而非重畫。",
             compare: "想做出正式列印或寄給客戶的 Office / PDF 用 document_deliverables；想在瀏覽器互動操作、搜尋與複製則做成純靜態 HTML（如本導覽站）。"
           }
